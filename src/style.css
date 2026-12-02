@@ -3206,6 +3206,10 @@ html[data-theme="dark"] .admin-rail-service {
   background: linear-gradient(160deg, var(--accent-deep) 0%, var(--dastak-teal-deep) 100%);
 }
 
+.admin-rail-service-renewal .admin-rail-service-icon {
+  background: linear-gradient(160deg, #e0b35a 0%, #b45309 100%);
+}
+
 .admin-rail-service-arms .admin-rail-service-icon {
   background: linear-gradient(160deg, #1b6b63 0%, #0e4f5c 100%);
 }
@@ -6783,7 +6787,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
 
 .admin-ov-summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
   margin-bottom: 0;
 }

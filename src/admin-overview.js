@@ -25,6 +25,12 @@ import {
   fetchPermitList as fetchRtaPermitList,
 } from "./rta-permits.js";
 import { listArmsLicenseSummaries, fetchArmsLicenseList } from "./arms-licenses.js";
+import {
+  listSavedPermitTokens as listSavedRenewalTokens,
+  getPermitForEdit as getRenewalForEdit,
+  isPermitSaved as isRenewalSaved,
+  fetchPermitList as fetchRenewalList,
+} from "./pta-renewal-permits.js";
 
 function escapeHtml(text) {
   return String(text)
@@ -166,6 +172,12 @@ function quietEventLabel(event) {
       return "RTA print";
     case EVENT_TYPES.RTA_SAVE:
       return "RTA saved";
+    case EVENT_TYPES.RENEWAL_VIEW:
+      return event.success === false ? "PTA renewal not found" : "PTA renewal preview";
+    case EVENT_TYPES.RENEWAL_PRINT:
+      return "PTA renewal print";
+    case EVENT_TYPES.RENEWAL_SAVE:
+      return "PTA renewal saved";
     case EVENT_TYPES.TRACK_LOOKUP:
       return event.success ? "Track found" : "Track not found";
     case EVENT_TYPES.VERIFY_LOOKUP:
@@ -193,6 +205,10 @@ export function buildLocalPermitOverviewRows() {
 
 export function buildLocalRtaPermitOverviewRows() {
   return buildPermitTrackingRows(listSavedRtaPermitTokens(), getRtaPermitForEdit, isRtaPermitSaved, "rta");
+}
+
+export function buildLocalRenewalOverviewRows() {
+  return buildPermitTrackingRows(listSavedRenewalTokens(), getRenewalForEdit, isRenewalSaved, "renewal");
 }
 
 export function buildLocalArmsOverviewRows() {
@@ -269,6 +285,7 @@ function renderActivityChartOverview(buckets) {
 }
 
 function editorHref(row) {
+  if (row.kind === "renewal") return `/admin/dashboard?view=pta-renewals&token=${encodeURIComponent(row.token)}`;
   if (row.kind === "arms") return `/admin/dashboard?view=arms-licenses&token=${encodeURIComponent(row.token)}`;
   if (row.kind === "rta") return `/admin/dashboard?view=rta-permits&token=${encodeURIComponent(row.token)}`;
   return row.kind === "permit"
@@ -277,6 +294,7 @@ function editorHref(row) {
 }
 
 function overviewKindLabel(kind) {
+  if (kind === "renewal") return "PTA renewal";
   if (kind === "arms") return "Arms";
   if (kind === "rta") return "RTA";
   if (kind === "permit") return "PTA";
@@ -292,20 +310,23 @@ function attentionBanner(copy, href, goLabel) {
       </a>`;
 }
 
-export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [], armsRows = []) {
+export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [], armsRows = [], renewalRows = []) {
   const fitnessRows = rows;
   const permitList = permitRows;
   const rtaList = rtaPermitRows;
   const armsList = armsRows;
-  const overallRows = [...fitnessRows, ...permitList, ...rtaList, ...armsList];
+  const renewalList = renewalRows;
+  const overallRows = [...fitnessRows, ...permitList, ...rtaList, ...armsList, ...renewalList];
   const publish = computeRegistryPublishCounts(fitnessRows);
   const permitPublish = computeRegistryPublishCounts(permitList);
   const rtaPublish = computeRegistryPublishCounts(rtaList);
   const armsPublish = computeRegistryPublishCounts(armsList);
+  const renewalPublish = computeRegistryPublishCounts(renewalList);
   const fitness = countByFitness(fitnessRows);
   const permits = countByFitness(permitList);
   const rtaPermits = countByFitness(rtaList);
   const arms = countByFitness(armsList);
+  const renewals = countByFitness(renewalList);
   const buckets = dailyActivityBuckets(7);
   const recent = getAnalyticsEvents(8);
 
@@ -342,6 +363,9 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
   const armsBits = [];
   if (arms.expiring) armsBits.push(`${arms.expiring} expiring within 30 days`);
   if (arms.expired) armsBits.push(`${arms.expired} already expired`);
+  const renewalBits = [];
+  if (renewals.expiring) renewalBits.push(`${renewals.expiring} expiring within 30 days`);
+  if (renewals.expired) renewalBits.push(`${renewals.expired} already expired`);
   const attentionItems = [
     fitnessBits.length
       ? attentionBanner(
@@ -368,6 +392,13 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
       ? attentionBanner(
           `<strong>Arms licenses need attention.</strong> ${escapeHtml(armsBits.join(" · "))}.`,
           "/admin/dashboard?view=arms-licenses",
+          "Review"
+        )
+      : "",
+    renewalBits.length
+      ? attentionBanner(
+          `<strong>PTA renewals need attention.</strong> ${escapeHtml(renewalBits.join(" · "))}.`,
+          "/admin/dashboard?view=pta-renewals",
           "Review"
         )
       : "",
@@ -433,6 +464,16 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
           <p class="admin-ov-summary-sub">${permits.active + permits.renewal} valid · ${permitPublish.live} live · ${permitPublish.local} local</p>
           ${summaryPills(permitPublish.live, permits.expiring, permits.expired)}
           <span class="admin-ov-summary-open">Open PTA</span>
+        </a>
+        <a class="admin-ov-summary-card admin-ov-card-orange" href="/admin/dashboard?view=pta-renewals">
+          <div class="admin-ov-summary-top">
+            <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h10"/>`)}</span>
+            <p class="admin-ov-summary-label">PTA renewals</p>
+          </div>
+          <p class="admin-ov-summary-value">${renewalList.length}</p>
+          <p class="admin-ov-summary-sub">${renewals.active + renewals.renewal} valid · ${renewalPublish.live} live · ${renewalPublish.local} local</p>
+          ${summaryPills(renewalPublish.live, renewals.expiring, renewals.expired)}
+          <span class="admin-ov-summary-open">Open renewals</span>
         </a>
         <a class="admin-ov-summary-card admin-ov-card-plum" href="/admin/dashboard?view=rta-permits">
           <div class="admin-ov-summary-top">
@@ -518,10 +559,12 @@ export async function fetchOverviewRowsMerged() {
   const localPermits = buildLocalPermitOverviewRows();
   const localRtaPermits = buildLocalRtaPermitOverviewRows();
   const localArms = buildLocalArmsOverviewRows();
+  const localRenewals = buildLocalRenewalOverviewRows();
   let rows = localRows;
   let permitRows = localPermits;
   let rtaPermitRows = localRtaPermits;
   let armsLicenseRows = localArms;
+  let renewalPermitRows = localRenewals;
   let listItems = [];
   try {
     const data = await fetchAdminCertificateList({ page: 1, limit: 100, filters: {} });
@@ -539,6 +582,12 @@ export async function fetchOverviewRowsMerged() {
   try {
     const items = await fetchRtaPermitList();
     rtaPermitRows = mergePermitAnalyticsRows(localRtaPermits, items, "rta");
+  } catch {
+    /* offline / no API */
+  }
+  try {
+    const items = await fetchRenewalList();
+    renewalPermitRows = mergePermitAnalyticsRows(localRenewals, items, "renewal");
   } catch {
     /* offline / no API */
   }
@@ -565,5 +614,5 @@ export async function fetchOverviewRowsMerged() {
   } catch {
     /* offline / no API */
   }
-  return { rows, permitRows, rtaPermitRows, armsLicenseRows, listItems };
+  return { rows, permitRows, rtaPermitRows, armsLicenseRows, renewalPermitRows, listItems };
 }

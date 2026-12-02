@@ -84,6 +84,27 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
+    if (pathname === "/api/pta-renewals") {
+      const { onRequestGet: renewalGet, onRequestPut: renewalPut } = await import("../functions/api/pta-renewals.js");
+      const context = { env, request };
+      if (request.method === "GET") return renewalGet(context);
+      if (request.method === "PUT") return renewalPut(context);
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+
+    const renewalPrefix = "/api/pta-renewal/";
+    if (pathname.startsWith(renewalPrefix)) {
+      const slug = decodeURIComponent(pathname.slice(renewalPrefix.length).split("/")[0] || "");
+      const { onRequestGet: renewalItemGet, onRequestPut: renewalItemPut, onRequestDelete: renewalItemDelete } = await import(
+        "../functions/api/pta-renewal/[slug].js"
+      );
+      const context = { env, request, params: { slug } };
+      if (request.method === "GET") return renewalItemGet(context);
+      if (request.method === "PUT") return renewalItemPut(context);
+      if (request.method === "DELETE") return renewalItemDelete(context);
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+
     const rtaPermitPrefix = "/api/rta-permit/";
     if (pathname.startsWith(rtaPermitPrefix)) {
       const slug = decodeURIComponent(pathname.slice(rtaPermitPrefix.length).split("/")[0] || "");

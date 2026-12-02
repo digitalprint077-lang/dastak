@@ -38,6 +38,7 @@ function mergePublishedCertificatesPlugin() {
 
       const localPermits = new Map();
       const localRtaPermits = new Map();
+      const localPtaRenewals = new Map();
       const localArmsLicenses = new Map();
 
       const permitListPayload = (store) =>
@@ -179,6 +180,56 @@ function mergePublishedCertificatesPlugin() {
           }
           if (req.method === "DELETE") {
             localRtaPermits.delete(slug);
+            res.statusCode = 204;
+            res.end();
+            return;
+          }
+        }
+        if (url === "/api/pta-renewals" && req.method === "GET") {
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json");
+          res.end(JSON.stringify({ version: 1, items: permitListPayload(localPtaRenewals) }));
+          return;
+        }
+        if (url.startsWith("/api/pta-renewal/")) {
+          const slug = decodeURIComponent(url.replace(/^\/api\/pta-renewal\//, "").split("?")[0]);
+          if (req.method === "GET") {
+            const hit = findStoredPermit(localPtaRenewals, slug);
+            if (!hit) {
+              res.statusCode = 404;
+              res.setHeader("Content-Type", "application/json");
+              res.end(JSON.stringify({ error: "not_found" }));
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify(hit));
+            return;
+          }
+          if (req.method === "PUT") {
+            if (req.headers["x-admin-sync-key"] !== adminKey) {
+              res.statusCode = 401;
+              res.end("Unauthorized");
+              return;
+            }
+            try {
+              const incoming = JSON.parse(await readBody(req));
+              localPtaRenewals.set(slug, {
+                token: slug,
+                status: incoming.status || "Issued",
+                values: incoming.values || {},
+              });
+              res.statusCode = 204;
+              res.setHeader("X-Publish-Via", "local");
+              res.end();
+            } catch (err) {
+              res.statusCode = 500;
+              res.end(String(err?.message || err));
+            }
+            return;
+          }
+          if (req.method === "DELETE") {
+            localPtaRenewals.delete(slug);
             res.statusCode = 204;
             res.end();
             return;

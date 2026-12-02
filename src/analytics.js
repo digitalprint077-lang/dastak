@@ -13,18 +13,36 @@ export const EVENT_TYPES = {
   RTA_VIEW: "rta_view",
   RTA_PRINT: "rta_print",
   RTA_SAVE: "rta_save",
+  RENEWAL_VIEW: "renewal_view",
+  RENEWAL_PRINT: "renewal_print",
+  RENEWAL_SAVE: "renewal_save",
 };
 
 function isViewType(type) {
-  return type === EVENT_TYPES.CERT_VIEW || type === EVENT_TYPES.PERMIT_VIEW || type === EVENT_TYPES.RTA_VIEW;
+  return (
+    type === EVENT_TYPES.CERT_VIEW ||
+    type === EVENT_TYPES.PERMIT_VIEW ||
+    type === EVENT_TYPES.RTA_VIEW ||
+    type === EVENT_TYPES.RENEWAL_VIEW
+  );
 }
 
 function isPrintType(type) {
-  return type === EVENT_TYPES.CERT_PRINT || type === EVENT_TYPES.PERMIT_PRINT || type === EVENT_TYPES.RTA_PRINT;
+  return (
+    type === EVENT_TYPES.CERT_PRINT ||
+    type === EVENT_TYPES.PERMIT_PRINT ||
+    type === EVENT_TYPES.RTA_PRINT ||
+    type === EVENT_TYPES.RENEWAL_PRINT
+  );
 }
 
 function isSaveType(type) {
-  return type === EVENT_TYPES.ADMIN_SAVE || type === EVENT_TYPES.PERMIT_SAVE || type === EVENT_TYPES.RTA_SAVE;
+  return (
+    type === EVENT_TYPES.ADMIN_SAVE ||
+    type === EVENT_TYPES.PERMIT_SAVE ||
+    type === EVENT_TYPES.RTA_SAVE ||
+    type === EVENT_TYPES.RENEWAL_SAVE
+  );
 }
 
 function isLookupType(type) {
@@ -32,7 +50,10 @@ function isLookupType(type) {
 }
 
 export function eventRecordKind(event) {
-  if (event?.kind === "permit" || event?.kind === "fitness" || event?.kind === "rta" || event?.kind === "arms") return event.kind;
+  if (event?.kind === "permit" || event?.kind === "fitness" || event?.kind === "rta" || event?.kind === "arms" || event?.kind === "renewal") {
+    return event.kind;
+  }
+  if (String(event?.type || "").startsWith("renewal_")) return "renewal";
   if (String(event?.type || "").startsWith("rta_")) return "rta";
   if (String(event?.type || "").startsWith("permit_")) return "permit";
   return "fitness";
@@ -234,7 +255,7 @@ export function exportAnalyticsCsv(rows) {
     headers.join(","),
     ...rows.map((r) =>
       [
-        r.kind === "rta" ? "RTA Permit" : r.kind === "permit" ? "Permit" : "Fitness",
+        r.kind === "renewal" ? "PTA Renewal" : r.kind === "rta" ? "RTA Permit" : r.kind === "permit" ? "Permit" : r.kind === "arms" ? "Arms" : "Fitness",
         r.trackingId,
         r.applicant,
         r.district,
@@ -466,6 +487,12 @@ export function formatEventLabel(event) {
       return "RTA permit print layout opened";
     case EVENT_TYPES.RTA_SAVE:
       return "RTA permit saved in admin";
+    case EVENT_TYPES.RENEWAL_VIEW:
+      return event.success === false ? "PTA renewal view (not found)" : "PTA renewal preview opened";
+    case EVENT_TYPES.RENEWAL_PRINT:
+      return "PTA renewal print layout opened";
+    case EVENT_TYPES.RENEWAL_SAVE:
+      return "PTA renewal saved in admin";
     default:
       return event.type || "Event";
   }

@@ -106,6 +106,7 @@ import {
   buildLocalPermitOverviewRows,
   buildLocalRtaPermitOverviewRows,
   buildLocalArmsOverviewRows,
+  buildLocalRenewalOverviewRows,
   renderAdminOverviewPage,
   fetchOverviewRowsMerged,
   startAdminOverviewClock,
@@ -113,6 +114,7 @@ import {
 import { amountToWords } from "./amount-words.js";
 import { renderA4PrintPage, renderA4PrintMissing } from "./print-a4.js";
 import { renderPermitPrintPage, renderPermitPrintMissing } from "./permit-print.js";
+import { renderPermitPrintPage as renderRenewalPrintPage, renderPermitPrintMissing as renderRenewalPrintMissing } from "./pta-renewal-print.js";
 import { renderPermitPrintPage as renderRtaPermitPrintPage, renderPermitPrintMissing as renderRtaPermitPrintMissing } from "./rta-permit-print.js";
 import { qrDataUrlWithLogo } from "./qr-with-logo.js";
 import {
@@ -196,6 +198,23 @@ import {
   validatePermitRequired as validateRtaPermitRequired,
 } from "./rta-permits.js";
 import {
+  generatePermitLinkId as generateRenewalLinkId,
+  getPermitForEdit as getRenewalForEdit,
+  getPublicPermit as getPublicRenewal,
+  hydratePublicPermit as hydratePublicRenewal,
+  listSavedPermitTokens as listSavedRenewalTokens,
+  newPermitTemplate as newRenewalTemplate,
+  publicPermitPath as publicRenewalPath,
+  readPermitFormValues as readRenewalFormValues,
+  fillPermitValidityFields as fillRenewalValidityFields,
+  savePermit as saveRenewal,
+  deletePermit as deleteRenewal,
+  fetchPermitList as fetchRenewalList,
+  findPermitTokenByField as findRenewalTokenByField,
+  isPermitSaved as isRenewalSaved,
+  validatePermitRequired as validateRenewalRequired,
+} from "./pta-renewal-permits.js";
+import {
   bindPermitPhotoInput,
   bindPermitChoiceSelects,
   renderPermitEditor,
@@ -211,6 +230,14 @@ import {
   renderPermitPreview as renderRtaPermitPreview,
   renderPermitRegistry as renderRtaPermitRegistry,
 } from "./rta-permit-ui.js";
+import {
+  bindPermitPhotoInput as bindRenewalPhotoInput,
+  bindPermitChoiceSelects as bindRenewalChoiceSelects,
+  renderPermitEditor as renderRenewalEditor,
+  renderPermitNotFound as renderRenewalNotFound,
+  renderPermitPreview as renderRenewalPreview,
+  renderPermitRegistry as renderRenewalRegistry,
+} from "./pta-renewal-ui.js";
 import {
   generateArmsLinkId,
   getArmsLicenseForEdit,
@@ -476,6 +503,7 @@ const LICENSE_TYPES = [
   { value: "arms_business_license", label: "Arms Business License" },
   { value: "drlv_license", label: "Driving License" },
   { value: "routepermits", label: "Route Permit" },
+  { value: "ptarenewal", label: "PTA Renewal" },
   { value: "rtapermits", label: "RTA Permit" },
   { value: "wildlife_license", label: "WildLife License" },
   { value: "bslv_license", label: "Bus Stand License" },
@@ -669,13 +697,18 @@ function getAdminView() {
   if (view === "registry") return "registry";
   if (view === "permits") return "permits";
   if (view === "rta-permits") return "rta-permits";
+  if (view === "pta-renewals") return "pta-renewals";
+  if (view === "pta-renewal-analytics") return "pta-renewal-analytics";
   if (view === "arms-licenses") return "arms-licenses";
   return "overview";
 }
 
 function analyticsDashboardPath(kind = "fitness", extra = {}) {
   const params = new URLSearchParams();
-  params.set("view", kind === "rta" ? "rta-permit-analytics" : kind === "permit" ? "permit-analytics" : "analytics");
+  params.set(
+    "view",
+    kind === "renewal" ? "pta-renewal-analytics" : kind === "rta" ? "rta-permit-analytics" : kind === "permit" ? "permit-analytics" : "analytics"
+  );
   if (extra.period) params.set("period", String(extra.period));
   if (extra.track) params.set("track", extra.track);
   if (extra.filter) params.set("filter", extra.filter);
@@ -704,11 +737,11 @@ function adminRailServiceSummary(icon, title, hint) {
 }
 
 function adminContextIcon(activeView) {
-  if (activeView === "analytics" || activeView === "permit-analytics" || activeView === "rta-permit-analytics") {
+  if (activeView === "analytics" || activeView === "permit-analytics" || activeView === "rta-permit-analytics" || activeView === "pta-renewal-analytics") {
     return iconAnalytics();
   }
   if (activeView === "registry" || activeView === "certificates") return iconCertificate();
-  if (activeView === "permits" || activeView === "permit-editor") return iconRoutePermit();
+  if (activeView === "permits" || activeView === "permit-editor" || activeView === "pta-renewals" || activeView === "pta-renewal-editor") return iconRoutePermit();
   if (activeView === "rta-permits" || activeView === "rta-permit-editor") return iconRtaPermit();
   if (activeView === "arms-licenses" || activeView === "arms-license-editor") return iconArmsLicense();
   return iconDashboard();
@@ -718,6 +751,7 @@ function adminRailNav(activeView) {
   const editorOpen = activeView === "certificates";
   const certsActive = activeView === "registry" || activeView === "analytics" || editorOpen;
   const permitsActive = activeView === "permits" || activeView === "permit-editor" || activeView === "permit-analytics";
+  const renewalActive = activeView === "pta-renewals" || activeView === "pta-renewal-editor" || activeView === "pta-renewal-analytics";
   const rtaActive = activeView === "rta-permits" || activeView === "rta-permit-editor" || activeView === "rta-permit-analytics";
   const armsActive = activeView === "arms-licenses" || activeView === "arms-license-editor";
   const railOpen = window.matchMedia("(max-width: 767px)").matches ? "" : " open";
@@ -758,6 +792,16 @@ function adminRailNav(activeView) {
             </button>
           </nav>
         </details>
+        <details class="admin-rail-menu admin-rail-service admin-rail-service-renewal${renewalActive ? " is-active" : ""}"${renewalActive ? railOpen : ""}>
+          ${adminRailServiceSummary(iconRoutePermit(), "PTA Renewals", "Stage carriage")}
+          <nav class="admin-rail-subnav" aria-label="PTA renewal workspace">
+            ${link("/admin/dashboard?view=pta-renewals", "Registry", iconRegistry(), activeView === "pta-renewals" || activeView === "pta-renewal-editor")}
+            ${link("/admin/dashboard?view=pta-renewal-analytics", "Analytics", iconAnalytics(), activeView === "pta-renewal-analytics")}
+            <button type="button" class="admin-rail-link admin-rail-sublink admin-rail-link-btn" data-action="admin-create-pta-renewal">
+              ${adminRailLinkContent(iconPlus(), "New renewal")}
+            </button>
+          </nav>
+        </details>
         <details class="admin-rail-menu admin-rail-service admin-rail-service-rta${rtaActive ? " is-active" : ""}"${rtaActive ? railOpen : ""}>
           ${adminRailServiceSummary(iconRtaPermit(), "RTA Permits", "Regional permits")}
           <nav class="admin-rail-subnav" aria-label="RTA permit workspace">
@@ -784,7 +828,7 @@ function adminRailNav(activeView) {
 
 function adminDashboardShell(mainHtml, activeView = "overview") {
   const pageTitle =
-    activeView === "analytics" || activeView === "permit-analytics" || activeView === "rta-permit-analytics"
+    activeView === "analytics" || activeView === "permit-analytics" || activeView === "rta-permit-analytics" || activeView === "pta-renewal-analytics"
       ? "Analytics & reports"
       : activeView === "registry"
         ? "Certificate registry"
@@ -792,14 +836,18 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
           ? "Edit certificate"
           : activeView === "permits" || activeView === "permit-editor"
             ? "PTA permits"
-            : activeView === "rta-permits" || activeView === "rta-permit-editor"
+              : activeView === "rta-permits" || activeView === "rta-permit-editor"
               ? "RTA permits"
+              : activeView === "pta-renewals" || activeView === "pta-renewal-editor"
+                ? "PTA renewals"
               : activeView === "arms-licenses" || activeView === "arms-license-editor"
                 ? "Arms licenses"
             : "Dashboard";
   const editorOpen = activeView === "certificates" && isAdminEditorOpen();
   const pageLead =
-    activeView === "rta-permit-analytics"
+    activeView === "pta-renewal-analytics"
+      ? "PTA renewal views, prints, expiry, and activity counted on this browser."
+      : activeView === "rta-permit-analytics"
       ? "RTA permit views, prints, expiry, and activity counted on this browser."
       : activeView === "permit-analytics"
       ? "PTA permit views, prints, expiry, and activity counted on this browser."
@@ -815,6 +863,10 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
               ? "Issue and manage RTA permits separately from PTA and fitness records."
               : activeView === "rta-permit-editor"
                 ? "Edit RTA permit fields and save. Public preview uses /rtapermits."
+                : activeView === "pta-renewals"
+                  ? "Issue stage carriage renewals. Print uses P.St.P No, Section-48, and the entered route."
+                  : activeView === "pta-renewal-editor"
+                    ? "Edit PTA renewal fields and save. Public preview uses /ptarenewal."
                 : activeView === "arms-licenses"
                   ? "Issue and manage arms licenses with eCitizen-style public preview."
                   : activeView === "arms-license-editor"
@@ -867,6 +919,8 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
                   ? `<button class="btn btn-primary admin-context-cta" type="button" data-action="admin-create-permit">${iconPlus()} New permit</button>`
                   : activeView === "rta-permits" || activeView === "rta-permit-editor"
                     ? `<button class="btn btn-primary admin-context-cta" type="button" data-action="admin-create-rta-permit">${iconPlus()} New permit</button>`
+                    : activeView === "pta-renewals" || activeView === "pta-renewal-editor"
+                      ? `<button class="btn btn-primary admin-context-cta" type="button" data-action="admin-create-pta-renewal">${iconPlus()} New renewal</button>`
                     : activeView === "arms-licenses" || activeView === "arms-license-editor"
                       ? `<button class="btn btn-primary admin-context-cta" type="button" data-action="admin-create-arms-license">${iconPlus()} New license</button>`
                   : ""
@@ -1493,6 +1547,20 @@ async function handleTrackApplication(form) {
     navigate(publicRtaPermitPath(rtaPermitToken));
     return;
   }
+  const renewalToken =
+    findRenewalTokenByField("Tracking ID", trackingId) ||
+    findRenewalTokenByField("Route Permit No", trackingId);
+  if (!token && renewalToken) {
+    recordLookupAttempt();
+    recordAnalyticsEvent(EVENT_TYPES.TRACK_LOOKUP, {
+      success: true,
+      trackingId,
+      token: renewalToken,
+      kind: "renewal",
+    });
+    navigate(publicRenewalPath(renewalToken));
+    return;
+  }
   if (!token) {
     recordAnalyticsEvent(EVENT_TYPES.TRACK_LOOKUP, {
       success: false,
@@ -1612,6 +1680,30 @@ async function handleVerifyLicense(form) {
       kind: "arms",
     });
     showToast("No arms license found for this tracking ID / license number and CNIC");
+    return;
+  }
+  if (licenseType === "ptarenewal") {
+    await hydratePublicRenewal(documentNumber);
+    const renewalToken =
+      findRenewalTokenByField("Tracking ID", documentNumber) ||
+      findRenewalTokenByField("Route Permit No", documentNumber);
+    const renewal = renewalToken ? getPublicRenewal(renewalToken) : null;
+    if (renewal) {
+      recordAnalyticsEvent(EVENT_TYPES.VERIFY_LOOKUP, {
+        success: true,
+        licenseType,
+        token: renewal.token,
+        kind: "renewal",
+      });
+      navigate(publicRenewalPath(renewal.token));
+      return;
+    }
+    recordAnalyticsEvent(EVENT_TYPES.VERIFY_LOOKUP, {
+      success: false,
+      licenseType,
+      kind: "renewal",
+    });
+    showToast("No PTA renewal found for this P.St.P / tracking number");
     return;
   }
   if (licenseType === "routepermits") {
@@ -2274,6 +2366,8 @@ function isAdminEditorOpen() {
     view === "rta-permits" ||
     view === "rta-permit-analytics" ||
     view === "arms-licenses" ||
+    view === "pta-renewals" ||
+    view === "pta-renewal-analytics" ||
     view === "analytics"
   )
     return false;
@@ -2287,6 +2381,16 @@ function isPermitSectionOpen() {
 
 function isPermitEditorOpen() {
   if (!isPermitSectionOpen()) return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get("create") === "1" || Boolean(params.get("token")?.trim());
+}
+
+function isRenewalSectionOpen() {
+  return new URLSearchParams(window.location.search).get("view") === "pta-renewals";
+}
+
+function isRenewalEditorOpen() {
+  if (!isRenewalSectionOpen()) return false;
   const params = new URLSearchParams(window.location.search);
   return params.get("create") === "1" || Boolean(params.get("token")?.trim());
 }
@@ -2634,6 +2738,7 @@ function sortAnalyticsRows(rows) {
 }
 
 function analyticsEditorHref(row) {
+  if (row.kind === "renewal") return `/admin/dashboard?view=pta-renewals&token=${encodeURIComponent(row.token)}`;
   if (row.kind === "rta") return `/admin/dashboard?view=rta-permits&token=${encodeURIComponent(row.token)}`;
   return row.kind === "permit"
     ? `/admin/dashboard?view=permits&token=${encodeURIComponent(row.token)}`
@@ -2653,7 +2758,7 @@ function renderAnalyticsTrackingRows(rows, options = {}) {
       ]
         .filter(Boolean)
         .join(" ");
-      const kind = row.kind === "rta" ? "rta" : row.kind === "permit" ? "permit" : "fitness";
+      const kind = row.kind === "renewal" ? "renewal" : row.kind === "rta" ? "rta" : row.kind === "permit" ? "permit" : "fitness";
       return `
         <tr class="analytics-track-row" data-token="${escapeHtml(row.token)}" data-kind="${kind}" data-days-left="${row.daysLeft ?? ""}" data-analytics-tags="${filterTags}">
           <td><code class="analytics-code">${escapeHtml(row.trackingId)}</code></td>
@@ -2690,23 +2795,27 @@ async function populateAnalyticsFromServer() {
   const countEl = document.getElementById("analytics-table-count");
   if (!body) return;
   const kind = readAnalyticsPageKind();
-  if (kind === "permit" || kind === "rta") {
-    const isRta = kind === "rta";
+  if (kind === "permit" || kind === "rta" || kind === "renewal") {
     const localPermits = sortAnalyticsRows(
-      isRta
-        ? buildPermitTrackingRows(listSavedRtaPermitTokens(), getRtaPermitForEdit, isRtaPermitSaved, "rta")
-        : buildPermitTrackingRows(listSavedPermitTokens(), getPermitForEdit, isPermitSaved)
+      kind === "renewal"
+        ? buildPermitTrackingRows(listSavedRenewalTokens(), getRenewalForEdit, isRenewalSaved, "renewal")
+        : kind === "rta"
+          ? buildPermitTrackingRows(listSavedRtaPermitTokens(), getRtaPermitForEdit, isRtaPermitSaved, "rta")
+          : buildPermitTrackingRows(listSavedPermitTokens(), getPermitForEdit, isPermitSaved)
     );
     let mergedPermits = localPermits;
     try {
-      const items = isRta ? await fetchRtaPermitList() : await fetchPermitList();
+      const items =
+        kind === "renewal" ? await fetchRenewalList() : kind === "rta" ? await fetchRtaPermitList() : await fetchPermitList();
       mergedPermits = sortAnalyticsRows(mergePermitAnalyticsRows(localPermits, items, kind));
     } catch {
       /* offline / no API */
     }
+    const emptyCopy =
+      kind === "renewal" ? "No PTA renewals match." : kind === "rta" ? "No RTA permits match." : "No route permits match.";
     body.innerHTML =
       renderAnalyticsTrackingRows(mergedPermits, { includePermitNo: true }) ||
-      `<tr><td colspan="12" class="analytics-muted">${isRta ? "No RTA permits match." : "No route permits match."}</td></tr>`;
+      `<tr><td colspan="12" class="analytics-muted">${emptyCopy}</td></tr>`;
     cacheAnalyticsRows(mergedPermits);
     if (countEl) {
       countEl.textContent = `${mergedPermits.length} record${mergedPermits.length === 1 ? "" : "s"} · click a row to open`;
@@ -2735,19 +2844,22 @@ async function populateAnalyticsFromServer() {
 
 function readAnalyticsPageKind() {
   const kind = document.getElementById("analytics-page")?.getAttribute("data-analytics-kind");
-  if (kind === "permit" || kind === "rta") return kind;
+  if (kind === "permit" || kind === "rta" || kind === "renewal") return kind;
   return "fitness";
 }
 
 function renderAnalyticsDashboard(kind = "fitness") {
   const isPermit = kind === "permit";
   const isRta = kind === "rta";
-  const isPermitLike = isPermit || isRta;
+  const isRenewal = kind === "renewal";
+  const isPermitLike = isPermit || isRta || isRenewal;
   const periodDays = readAnalyticsPeriodDays();
   sessionStorage.setItem(ANALYTICS_PERIOD_KEY, String(periodDays));
 
   const rows = sortAnalyticsRows(
-    isRta
+    isRenewal
+      ? buildPermitTrackingRows(listSavedRenewalTokens(), getRenewalForEdit, isRenewalSaved, "renewal")
+      : isRta
       ? buildPermitTrackingRows(listSavedRtaPermitTokens(), getRtaPermitForEdit, isRtaPermitSaved, "rta")
       : isPermit
       ? buildPermitTrackingRows(listSavedPermitTokens(), getPermitForEdit, isPermitSaved)
@@ -2800,7 +2912,13 @@ function renderAnalyticsDashboard(kind = "fitness") {
       ? `${metrics.successfulLookups7d} matched · ${metrics.lookupSuccessRate}% hit`
       : `${metrics.successfulLookups7d} matched`;
   const activeCount = Math.max(0, metrics.total - metrics.expired - metrics.expiringSoon);
-  const attentionLabel = isRta ? "RTA permits need attention." : isPermit ? "Permits need attention." : "Fitness needs attention.";
+  const attentionLabel = isRenewal
+    ? "PTA renewals need attention."
+    : isRta
+      ? "RTA permits need attention."
+      : isPermit
+        ? "Permits need attention."
+        : "Fitness needs attention.";
   const attentionHtml =
     metrics.expiringSoon || metrics.expired
       ? `
@@ -2811,15 +2929,33 @@ function renderAnalyticsDashboard(kind = "fitness") {
       </button>`
       : "";
 
-  const tableTitle = isRta ? "RTA permit activity" : isPermit ? "Permit activity" : "Certificate activity";
-  const emptyTable = isRta ? "No RTA permits yet." : isPermit ? "No route permits yet." : "No certificates yet.";
+  const tableTitle = isRenewal
+    ? "PTA renewal activity"
+    : isRta
+      ? "RTA permit activity"
+      : isPermit
+        ? "Permit activity"
+        : "Certificate activity";
+  const emptyTable = isRenewal
+    ? "No PTA renewals yet."
+    : isRta
+      ? "No RTA permits yet."
+      : isPermit
+        ? "No route permits yet."
+        : "No certificates yet.";
   const colSpan = isPermitLike ? 12 : 11;
   const personCol = isPermitLike ? "Holder" : "Applicant";
   const healthCol = isPermitLike ? "Validity" : "Fitness";
-  const registryLabel = isRta ? "RTA permit registry" : isPermit ? "Permit registry" : "Registry";
-  const riskLabel = isRta ? "RTA permit risk" : isPermit ? "Permit risk" : "Fitness risk";
+  const registryLabel = isRenewal ? "PTA renewal registry" : isRta ? "RTA permit registry" : isPermit ? "Permit registry" : "Registry";
+  const riskLabel = isRenewal ? "PTA renewal risk" : isRta ? "RTA permit risk" : isPermit ? "Permit risk" : "Fitness risk";
   const riskSub = isPermitLike ? "Expiring within 30 days" : "Expiring within 30 days";
-  const districtDesc = isRta ? "RTA permits in the current list" : isPermit ? "Permits in the current list" : "Certificates in the current list";
+  const districtDesc = isRenewal
+    ? "PTA renewals in the current list"
+    : isRta
+      ? "RTA permits in the current list"
+      : isPermit
+        ? "Permits in the current list"
+        : "Certificates in the current list";
   const searchPlaceholder = isPermitLike
     ? "Search tracking ID, holder, permit no, district…"
     : "Search tracking ID, name, district…";
@@ -2974,6 +3110,10 @@ function bindAnalyticsTableInteractions() {
       const token = row.getAttribute("data-token");
       if (!token) return;
       const kind = row.getAttribute("data-kind");
+      if (kind === "renewal") {
+        navigate(`/admin/dashboard?view=pta-renewals&token=${encodeURIComponent(token)}`);
+        return;
+      }
       if (kind === "permit") {
         navigate(`/admin/dashboard?view=permits&token=${encodeURIComponent(token)}`);
         return;
@@ -3016,6 +3156,19 @@ function adminDashboardPage() {
   }
   if (view === "rta-permit-analytics") {
     return adminDashboardShell(renderAnalyticsDashboard("rta"), "rta-permit-analytics");
+  }
+  if (view === "pta-renewal-analytics") {
+    return adminDashboardShell(renderAnalyticsDashboard("renewal"), "pta-renewal-analytics");
+  }
+  if (view === "pta-renewals") {
+    if (isRenewalEditorOpen()) {
+      const params = new URLSearchParams(window.location.search);
+      const isCreate = params.get("create") === "1";
+      const token = isCreate ? generateRenewalLinkId() : params.get("token")?.trim();
+      const data = isCreate ? newRenewalTemplate() : getRenewalForEdit(token);
+      return adminDashboardShell(renderRenewalEditor(token, data, isCreate), "pta-renewal-editor");
+    }
+    return adminDashboardShell(renderRenewalRegistry(listRenewalRegistryCache), "pta-renewals");
   }
   if (view === "rta-permits") {
     if (isRtaPermitEditorOpen()) {
@@ -3061,7 +3214,8 @@ function adminDashboardPage() {
       buildLocalOverviewRows(),
       buildLocalPermitOverviewRows(),
       buildLocalRtaPermitOverviewRows(),
-      buildLocalArmsOverviewRows()
+      buildLocalArmsOverviewRows(),
+      buildLocalRenewalOverviewRows()
     ),
     "overview"
   );
@@ -3159,7 +3313,7 @@ function certificatePage(token) {
 }
 
 async function mountPrintQr() {
-  const img = document.getElementById("cert-qr") || document.getElementById("permit-qr");
+  const img = document.getElementById("cert-qr") || document.getElementById("permit-qr") || document.getElementById("pta-renewal-qr");
   if (!img) return;
   const url = img.getAttribute("data-url");
   if (!url) return;
@@ -3266,6 +3420,44 @@ async function savePermitFromEditor() {
   } catch (err) {
     console.error("Permit save failed", err);
     showToast("Could not save route permit");
+    hideSaveProgress();
+  } finally {
+    setSaveFormBusy(false);
+    saveInFlight = false;
+  }
+}
+
+async function saveRenewalFromEditor() {
+  const form = document.getElementById("pta-renewal-editor");
+  if (!form || saveInFlight) return;
+  const token = form.querySelector('[name="linkToken"]')?.value?.trim();
+  if (!token) {
+    showToast("Renewal link ID is required");
+    return;
+  }
+  const payload = readRenewalFormValues(form);
+  const required = validateRenewalRequired(payload.values);
+  if (!required.ok) {
+    showToast(`Required: ${required.missing.join(", ")}`);
+    return;
+  }
+  saveInFlight = true;
+  setSaveFormBusy(true);
+  showAdminProgress("save", "Saving PTA renewal…", 20);
+  try {
+    const result = await saveRenewal(token, payload);
+    recordAnalyticsEvent(EVENT_TYPES.RENEWAL_SAVE, {
+      token,
+      trackingId: payload.values["Tracking ID"] || payload.values["Route Permit No"],
+      kind: "renewal",
+    });
+    showAdminProgress("save", result.publishedOnline ? "Published" : "Saved on this device", 100);
+    showToast(result.publishedOnline ? "PTA renewal saved" : "Saved locally — live publish when D1 is bound");
+    window.setTimeout(hideSaveProgress, 400);
+    navigate(`/admin/dashboard?view=pta-renewals&token=${encodeURIComponent(token)}`, { skipDirtyCheck: true });
+  } catch (err) {
+    console.error("PTA renewal save failed", err);
+    showToast("Could not save PTA renewal");
     hideSaveProgress();
   } finally {
     setSaveFormBusy(false);
@@ -3782,6 +3974,7 @@ function navigate(path, { skipDirtyCheck = false } = {}) {
 }
 
 let listPermitRegistryCache = [];
+let listRenewalRegistryCache = [];
 let listRtaPermitRegistryCache = [];
 let listArmsLicenseRegistryCache = [];
 let dataActionClickBound = false;
@@ -4010,6 +4203,21 @@ async function handleDataActionClick(el, event) {
     if (!pdfToken) return;
     await downloadRegistryPdfs([pdfToken]);
   }
+  if (action === "download-pta-renewal-pdf") {
+    const pdfToken =
+      el.getAttribute("data-token") ||
+      document.querySelector("#pta-renewal-editor [name='linkToken']")?.value?.trim();
+    if (!pdfToken) return;
+    showToast("Preparing PTA renewal PDF…");
+    try {
+      const { downloadPermitPdf } = await import("./pta-renewal-print.js");
+      await downloadPermitPdf(pdfToken);
+      showToast("PTA renewal PDF downloaded");
+    } catch (err) {
+      console.error(err);
+      showToast("PTA renewal PDF failed — use Print A4");
+    }
+  }
   if (action === "download-permit-pdf") {
     const pdfToken =
       el.getAttribute("data-token") ||
@@ -4161,6 +4369,10 @@ async function handleDataActionClick(el, event) {
     if (!confirmLeaveDirtyEditor()) return;
     navigate("/admin/dashboard?view=permits&create=1");
   }
+  if (action === "admin-create-pta-renewal") {
+    if (!confirmLeaveDirtyEditor()) return;
+    navigate("/admin/dashboard?view=pta-renewals&create=1");
+  }
   if (action === "admin-create-rta-permit") {
     if (!confirmLeaveDirtyEditor()) return;
     navigate("/admin/dashboard?view=rta-permits&create=1");
@@ -4168,6 +4380,21 @@ async function handleDataActionClick(el, event) {
   if (action === "admin-create-arms-license") {
     if (!confirmLeaveDirtyEditor()) return;
     navigate("/admin/dashboard?view=arms-licenses&create=1");
+  }
+  if (action === "delete-pta-renewal") {
+    const token = el.getAttribute("data-delete-token")?.trim();
+    if (!token) return;
+    const snapshot = getRenewalForEdit(token);
+    if (
+      !window.confirm(
+        `Delete PTA renewal for ${snapshot.values["Permit Holder"] || token}?\nP.St.P No: ${snapshot.values["Route Permit No"] || "—"}\n\nThis does not change fitness certificates, PTA permits, or RTA permits.`
+      )
+    ) {
+      return;
+    }
+    await deleteRenewal(token);
+    showToast("PTA renewal deleted");
+    navigate("/admin/dashboard?view=pta-renewals", { skipDirtyCheck: true });
   }
   if (action === "delete-permit") {
     const token = el.getAttribute("data-delete-token")?.trim();
@@ -4335,7 +4562,13 @@ async function handleDataActionClick(el, event) {
       }
       const kind = readAnalyticsPageKind();
       const filename =
-        kind === "rta" ? "dastak-rta-permit-analytics.csv" : kind === "permit" ? "dastak-permit-analytics.csv" : "dastak-analytics.csv";
+        kind === "renewal"
+          ? "dastak-pta-renewal-analytics.csv"
+          : kind === "rta"
+            ? "dastak-rta-permit-analytics.csv"
+            : kind === "permit"
+              ? "dastak-permit-analytics.csv"
+              : "dastak-analytics.csv";
       downloadTextFile(filename, exportAnalyticsCsv(rows), "text/csv");
       showToast("Analytics CSV downloaded");
     } catch {
@@ -4425,12 +4658,14 @@ function bindActions() {
       if (
         action === "delete-cert" ||
         action === "delete-permit" ||
+        action === "delete-pta-renewal" ||
         action === "delete-rta-permit" ||
         action === "delete-arms-license" ||
         action === "renew-cert" ||
         action === "renew-cert-registry" ||
         action === "download-pdf" ||
         action === "download-permit-pdf" ||
+        action === "download-pta-renewal-pdf" ||
         action === "download-rta-permit-pdf" ||
         action === "registry-select" ||
         action === "registry-select-page" ||
@@ -4463,6 +4698,8 @@ function bindActions() {
       if (!docInput) return;
       if (typeSel?.value === "arms_license") {
         docInput.placeholder = "Enter tracking ID or license number";
+      } else if (typeSel?.value === "ptarenewal") {
+        docInput.placeholder = "Enter P.St.P number";
       } else if (typeSel?.value === "routepermits" || typeSel?.value === "rtapermits") {
         docInput.placeholder = "Enter P.Pu.C / route permit number";
       } else {
@@ -4510,6 +4747,23 @@ function bindActions() {
     permitForm.addEventListener("submit", (event) => {
       event.preventDefault();
       void savePermitFromEditor();
+    });
+  }
+
+  const renewalForm = document.getElementById("pta-renewal-editor");
+  if (renewalForm) {
+    bindRenewalPhotoInput();
+    bindRenewalChoiceSelects();
+    fillRenewalValidityFields(renewalForm);
+    updatePermitExpiryHint(renewalForm);
+    renewalForm.addEventListener("change", (event) => {
+      if (event.target.getAttribute("name") !== "Issue Date") return;
+      fillRenewalValidityFields(renewalForm);
+      updatePermitExpiryHint(renewalForm);
+    });
+    renewalForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void saveRenewalFromEditor();
     });
   }
 
@@ -4646,9 +4900,9 @@ function bindActions() {
   bindAdminOverviewLinks();
   if (document.getElementById("admin-overview-page")) {
     void (async () => {
-      const { rows, permitRows, rtaPermitRows, armsLicenseRows } = await fetchOverviewRowsMerged();
+      const { rows, permitRows, rtaPermitRows, armsLicenseRows, renewalPermitRows } = await fetchOverviewRowsMerged();
       const page = document.getElementById("admin-overview-page");
-      if (page) page.outerHTML = renderAdminOverviewPage(rows, permitRows, rtaPermitRows, armsLicenseRows);
+      if (page) page.outerHTML = renderAdminOverviewPage(rows, permitRows, rtaPermitRows, armsLicenseRows, renewalPermitRows);
       bindAdminOverviewLinks();
     })();
   }
@@ -4709,6 +4963,7 @@ async function render() {
   const isPrintRoute =
     /^\/vehiclefitness\/[^/]+\/print$/.test(path) ||
     /^\/routepermits\/[^/]+\/print$/.test(path) ||
+    /^\/ptarenewal\/[^/]+\/print$/.test(path) ||
     /^\/rtapermits\/[^/]+\/print$/.test(path);
   if (!isPrintRoute) {
     document.documentElement.classList.remove("is-print-route");
@@ -4742,6 +4997,35 @@ async function render() {
     }
     recordAnalyticsEvent(EVENT_TYPES.CERT_PRINT, { token: printToken, success: true });
     app.innerHTML = renderA4PrintPage(printToken);
+    bindActions();
+    mountPrintQr();
+    hideAppLoader(true);
+    return;
+  }
+
+  const renewalPrintMatch = path.match(/^\/ptarenewal\/([^/]+)\/print$/);
+  if (renewalPrintMatch) {
+    const printSlug = safePathSlug(renewalPrintMatch[1]);
+    await hydratePublicRenewal(printSlug);
+    const permit = getPublicRenewal(printSlug);
+    if (!permit) {
+      recordAnalyticsEvent(EVENT_TYPES.RENEWAL_PRINT, {
+        token: printSlug,
+        success: false,
+        kind: "renewal",
+      });
+      app.innerHTML = renderRenewalPrintMissing(printSlug);
+      bindActions();
+      hideAppLoader(true);
+      return;
+    }
+    recordAnalyticsEvent(EVENT_TYPES.RENEWAL_PRINT, {
+      token: permit.token,
+      success: true,
+      kind: "renewal",
+      trackingId: permit.values?.["Tracking ID"] || permit.values?.["Route Permit No"],
+    });
+    app.innerHTML = renderRenewalPrintPage(permit.token);
     bindActions();
     mountPrintQr();
     hideAppLoader(true);
@@ -4848,6 +5132,27 @@ async function render() {
     return;
   }
 
+  const renewalMatch = path.match(/^\/ptarenewal\/([^/]+)$/);
+  if (renewalMatch) {
+    const permitSlug = safePathSlug(renewalMatch[1]);
+    await hydratePublicRenewal(permitSlug);
+    const permit = getPublicRenewal(permitSlug);
+    recordAnalyticsEvent(EVENT_TYPES.RENEWAL_VIEW, {
+      token: permit?.token || permitSlug,
+      success: !!permit,
+      kind: "renewal",
+      trackingId: permit?.values?.["Tracking ID"] || permit?.values?.["Route Permit No"],
+    });
+    app.innerHTML = permit
+      ? renderRenewalPreview((html, options) => layout(html, options), permit)
+      : renderRenewalNotFound((html, options) => layout(html, options), permitSlug);
+    bindActions();
+    syncThemeToggleUI();
+    applyDocumentLang();
+    scheduleHideAppLoader();
+    return;
+  }
+
   const permitMatch = path.match(/^\/routepermits\/([^/]+)$/);
   if (permitMatch) {
     const permitSlug = safePathSlug(permitMatch[1]);
@@ -4887,6 +5192,9 @@ async function render() {
     }
     if (isAdminLoggedIn() && isPermitSectionOpen() && !isPermitEditorOpen()) {
       listPermitRegistryCache = await fetchPermitList();
+    }
+    if (isAdminLoggedIn() && isRenewalSectionOpen() && !isRenewalEditorOpen()) {
+      listRenewalRegistryCache = await fetchRenewalList();
     }
     if (isAdminLoggedIn() && isRtaPermitSectionOpen() && !isRtaPermitEditorOpen()) {
       listRtaPermitRegistryCache = await fetchRtaPermitList();
