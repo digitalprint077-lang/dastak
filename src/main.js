@@ -2,6 +2,7 @@ import "./style.css";
 import "./print-a4.css";
 import "./permit-print.css";
 import { hideAppLoader, showAppLoader } from "./loader.js";
+import { bindFormMenus } from "./form-menu.js";
 import { showSaveProgress, showAdminProgress, hideSaveProgress, setSaveFormBusy } from "./save-progress.js";
 import { applyTheme, syncThemeToggleUI, themeToggleButton, toggleTheme } from "./theme.js";
 import {
@@ -4786,6 +4787,7 @@ function bindActions() {
 
   const permitForm = document.getElementById("permit-editor");
   if (permitForm) {
+    bindFormMenus(permitForm);
     bindPermitPhotoInput();
     bindPermitChoiceSelects();
     fillPermitValidityFields(permitForm);
@@ -4803,6 +4805,7 @@ function bindActions() {
 
   const renewalForm = document.getElementById("pta-renewal-editor");
   if (renewalForm) {
+    bindFormMenus(renewalForm);
     bindRenewalPhotoInput();
     bindRenewalChoiceSelects();
     fillRenewalValidityFields(renewalForm);
@@ -4820,6 +4823,7 @@ function bindActions() {
 
   const rtaPermitForm = document.getElementById("rta-permit-editor");
   if (rtaPermitForm) {
+    bindFormMenus(rtaPermitForm);
     bindRtaPermitPhotoInput();
     bindRtaPermitChoiceSelects();
     fillRtaPermitValidityFields(rtaPermitForm);
@@ -4839,6 +4843,7 @@ function bindActions() {
 
   const armsLicenseForm = document.getElementById("arms-license-editor");
   if (armsLicenseForm) {
+    bindFormMenus(armsLicenseForm);
     bindArmsLicensePhotoInput();
     fillArmsValidityFields(armsLicenseForm);
     armsLicenseForm.addEventListener("change", (event) => {
@@ -4853,6 +4858,7 @@ function bindActions() {
 
   const form = document.getElementById("cert-editor");
   if (form) {
+    bindFormMenus(form);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (event.submitter?.closest("[data-fitness-fee-editor]")) return;
