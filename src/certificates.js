@@ -62,6 +62,7 @@ export const PRINT_FIELD_LABELS = [
   "Vehicle Fuel Type",
   "Amount",
   "Amount In Words",
+  "Late Months",
   "Renewal From",
   "Renewal To",
 ];
@@ -316,7 +317,40 @@ export function applyFitnessFee(values, token = "", monthsOverride) {
   if (!fee) return values;
   values.Amount = String(fee.amount);
   values["Amount In Words"] = amountToWords(fee.amount);
+  values["Late Months"] = String(fee.months);
   return values;
+}
+
+/** Months implied by a saved amount, so reopening the editor does not drop the monthly fine. */
+export function inferFitnessLateMonths(amount, kind, service) {
+  const base = computeFitnessFee({ kind, service, months: 0 });
+  if (!base) return null;
+  const target = Math.round(Number(String(amount ?? "").replace(/,/g, "").trim()));
+  if (!Number.isFinite(target)) return null;
+  if (!base.renewal || base.monthlyFine <= 0) return target === base.ownFee ? 0 : null;
+  const extra = target - base.ownFee;
+  if (extra < 0) return null;
+  if (extra === 0) return 0;
+  const exact = extra / base.monthlyFine;
+  if (Number.isInteger(exact)) return exact;
+  return Math.max(1, Math.round(exact));
+}
+
+/** Keep Amount, words, and late months on this device so A4 print matches the calculator. */
+export function patchStoredFitnessFee(token, fee) {
+  const id = String(token ?? "").trim();
+  if (!id || !fee) return;
+  const stored = readStoredPayload(id);
+  const published = findPublishedEntry(id)?.payload;
+  const base = stored || (published ? { status: published.status, values: published.values } : null);
+  if (!base?.values) return;
+  const values = {
+    ...base.values,
+    Amount: String(fee.amount),
+    "Amount In Words": amountToWords(fee.amount),
+    "Late Months": String(fee.months),
+  };
+  localStorage.setItem(`${STORAGE_PREFIX}${id}`, JSON.stringify({ status: base.status || "Issued", values }));
 }
 
 /** Model year options for admin dropdown (newest first). */
@@ -351,6 +385,7 @@ const DEFAULT_VALUES = {
   "Vehicle Fuel Type": "PETROL",
   Amount: "1500",
   "Amount In Words": "ONE THOUSAND FIVE HUNDRED ONLY",
+  "Late Months": "",
   "Renewal From": "",
   "Renewal To": "",
 };
@@ -1021,8 +1056,20 @@ export function getPrintData(token, origin = publicSiteOrigin()) {
   const district = v("District") || "Peshawar";
   const renewalFrom = v("Renewal From") || formatPrintDate(v("Issue Date"));
   const renewalTo = v("Renewal To") || formatPrintDate(v("Expiry Date"));
-  const amount = v("Amount");
-  const amountWords = v("Amount In Words");
+  let amount = v("Amount");
+  let amountWords = v("Amount In Words");
+  const lateMonths = Number(v("Late Months"));
+  if (Number.isFinite(lateMonths) && lateMonths > 0) {
+    const liveFee = computeFitnessFee({
+      kind: values["Vehicle Kind"],
+      service: values.Service || values["Certificate Type"],
+      months: lateMonths,
+    });
+    if (liveFee) {
+      amount = String(liveFee.amount);
+      amountWords = amountToWords(liveFee.amount);
+    }
+  }
   const amountPrint = formatAmountPrintLines(amount, amountWords);
   const amountLine =
     amountPrint.line2 != null

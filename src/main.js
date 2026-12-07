@@ -75,6 +75,8 @@ import {
   normalizeVehicleKind,
   serviceToCertificateType,
   computeFitnessFee,
+  inferFitnessLateMonths,
+  patchStoredFitnessFee,
   formatFitnessRupees,
   getFitnessFeeSchedule,
   saveFitnessFeeSchedule,
@@ -2465,7 +2467,7 @@ function renderFormSections(data) {
         return html;
       })
       .join("");
-    const extra = section.title === "Vehicle" ? fitnessFeeCalculatorHtml() : "";
+    const extra = section.title === "Vehicle" ? fitnessFeeCalculatorHtml(data.values["Late Months"]) : "";
     return `
       <section class="admin-form-panel${panelClass}" id="admin-section-${slug}" data-form-section="${slug}">
         ${renderFormSectionHead(index + 2, section.title, section.desc, toggleBtn)}
@@ -3643,7 +3645,9 @@ function syncAmountInWords(form, amountRaw) {
   wordsInput.value = amountToWords(amountRaw);
 }
 
-function fitnessFeeCalculatorHtml() {
+function fitnessFeeCalculatorHtml(storedMonths) {
+  const stored = String(storedMonths ?? "").trim();
+  const monthsValue = stored !== "" ? stored : "0";
   return `
     <aside class="fitness-fee-calc form-field-span" data-fitness-fee-calc>
       <div class="fitness-fee-calc-head">
@@ -3745,7 +3749,9 @@ function fitnessFeeCalculatorHtml() {
               min="0"
               max="120"
               step="1"
-              value="0"
+              name="Late Months"
+              value="${escapeHtml(monthsValue)}"
+              data-stored-months="${escapeHtml(stored)}"
               inputmode="numeric"
               data-fitness-late-months
             />
@@ -3861,7 +3867,7 @@ function paintFitnessFeeCalculator(form, fee, { previousExpiry = "", fromMonthsI
   }
 }
 
-function syncFitnessFee(form, { fromMonthsInput = false } = {}) {
+function syncFitnessFee(form, { fromMonthsInput = false, preserveAmount = false } = {}) {
   if (!form) return;
   const token = form.querySelector('[name="linkToken"]')?.value?.trim() || "";
   const kind = form.querySelector(`[name="${cssEscape("Vehicle Kind")}"]`)?.value;
@@ -3870,20 +3876,65 @@ function syncFitnessFee(form, { fromMonthsInput = false } = {}) {
   const registration = form.querySelector(`[name="${cssEscape("Registration Number")}"]`)?.value;
   const previousExpiry = findPreviousFitnessExpiry(token, registration);
   const monthsInput = form.querySelector("[data-fitness-late-months]");
+  if (fromMonthsInput && monthsInput) monthsInput.dataset.userSet = "1";
+  const manual = fromMonthsInput || monthsInput?.dataset.userSet === "1";
+  const amountInput = form.querySelector(`[name="${cssEscape("Amount")}"]`);
+  const wordsInput = form.querySelector(`[name="${cssEscape("Amount In Words")}"]`);
+  const keptAmount = amountInput?.value ?? "";
+  const keptWords = wordsInput?.value ?? "";
   const fee = computeFitnessFee({
     kind,
     service,
     previousExpiry,
     issueDate,
-    months: fromMonthsInput ? monthsInput?.value : undefined,
+    months: manual ? monthsInput?.value : undefined,
   });
-  paintFitnessFeeCalculator(form, fee, { previousExpiry, fromMonthsInput });
+  paintFitnessFeeCalculator(form, fee, { previousExpiry, fromMonthsInput: manual });
   if (!fee) return;
-  const amountInput = form.querySelector(`[name="${cssEscape("Amount")}"]`);
+  if (preserveAmount) {
+    if (amountInput) amountInput.value = keptAmount;
+    if (wordsInput) wordsInput.value = keptWords;
+    return;
+  }
   if (amountInput && amountInput.value !== String(fee.amount)) {
     amountInput.value = String(fee.amount);
   }
   syncAmountInWords(form, fee.amount);
+  if (manual) patchStoredFitnessFee(token, fee);
+}
+
+function initFitnessFeeForm(form) {
+  const monthsInput = form.querySelector("[data-fitness-late-months]");
+  if (!monthsInput) return;
+  const amount = form.querySelector(`[name="${cssEscape("Amount")}"]`)?.value ?? "";
+  const kind = form.querySelector(`[name="${cssEscape("Vehicle Kind")}"]`)?.value;
+  const service = form.querySelector(`[name="${cssEscape("Service")}"]`)?.value;
+  const stored = monthsInput.getAttribute("data-stored-months") ?? "";
+  if (stored !== "" && Number(stored) > 0) {
+    monthsInput.value = stored;
+    monthsInput.dataset.userSet = "1";
+    syncFitnessFee(form, { fromMonthsInput: true });
+    return;
+  }
+  const inferred = inferFitnessLateMonths(amount, kind, service);
+  if (inferred != null && inferred > 0) {
+    monthsInput.value = String(inferred);
+    monthsInput.dataset.userSet = "1";
+    syncFitnessFee(form, { fromMonthsInput: true });
+    return;
+  }
+  const auto = computeFitnessFee({
+    kind,
+    service,
+    previousExpiry: findPreviousFitnessExpiry(
+      form.querySelector('[name="linkToken"]')?.value?.trim() || "",
+      form.querySelector(`[name="${cssEscape("Registration Number")}"]`)?.value
+    ),
+    issueDate: form.querySelector(`[name="${cssEscape("Issue Date")}"]`)?.value,
+  });
+  const saved = Math.round(Number(String(amount).replace(/,/g, "").trim()));
+  const keepSaved = auto && Number.isFinite(saved) && String(amount).trim() !== "" && saved !== auto.amount;
+  syncFitnessFee(form, { preserveAmount: Boolean(keepSaved) });
 }
 
 function adjustFitnessLateMonths(form, delta) {
@@ -4880,7 +4931,7 @@ function bindActions() {
     syncLadenWeightCustomField(form);
     syncCertificateTypeFromService(form);
     updateExpiryHint(form);
-    syncFitnessFee(form);
+    initFitnessFeeForm(form);
     const editorToken = form.querySelector('[name="linkToken"]')?.value?.trim() || getEditorToken();
     updateDuplicateRegistrationAlert(form, editorToken);
     resetEditorFormBaseline();
