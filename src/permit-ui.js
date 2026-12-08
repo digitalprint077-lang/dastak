@@ -15,6 +15,14 @@ import {
   printPermitPath,
 } from "./permits.js";
 import { aggregateTokenStats, getAnalyticsEvents } from "./analytics.js";
+import {
+  bindServiceRegistry,
+  registryPdfIcon,
+  registryPrintIcon,
+  renderRegistryRow,
+  renderServiceRegistry,
+  summarizeRegistry,
+} from "./admin-registry-view.js";
 
 function escapeHtml(text) {
   return String(text ?? "")
@@ -298,47 +306,54 @@ export function bindPermitChoiceSelects() {
   });
 }
 
+const PERMIT_REGISTRY_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V16"/><path d="M4 16h16"/><path d="M7 10h4"/><path d="M13 10h4"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/><path d="M5 13h14"/></svg>`;
+
 export function renderPermitRegistry(items) {
-  const rows = (items || [])
-    .map(
-      (item) => `
-      <div class="cert-list-item-row">
-        <a class="cert-list-item" href="/admin/dashboard?view=permits&token=${encodeURIComponent(item.token)}">
-          <span class="cert-list-avatar">${escapeHtml(String(item.holder || "?").slice(0, 1).toUpperCase())}</span>
-          <span class="cert-list-body">
-            <strong>${escapeHtml(item.holder || "Untitled permit")}</strong>
-            <span class="cert-list-meta">${escapeHtml(item.permitNo || "—")} · ${escapeHtml(item.registration || "—")}</span>
-            <span class="cert-list-district">${escapeHtml(item.district || "")} · ${escapeHtml(item.status || "Issued")}</span>
-          </span>
-        </a>
-        <div class="cert-list-row-actions">
-          <a class="cert-list-action-btn" href="${printPermitPath(item.token)}" target="_blank" rel="noreferrer" title="Print A4">Print</a>
-          <button class="cert-list-action-btn" type="button" data-action="download-permit-pdf" data-token="${escapeHtml(item.token)}" title="Download PDF">PDF</button>
-        </div>
-      </div>
-    `
+  const list = items || [];
+  const rowsHtml = list
+    .map((item, index) =>
+      renderRegistryRow({
+        href: `/admin/dashboard?view=permits&token=${encodeURIComponent(item.token)}`,
+        name: item.holder || "Untitled permit",
+        primary: item.registration || "No registration",
+        chip: item.permitNo || "",
+        district: item.district || "",
+        issueDate: item.issueDate || "",
+        expiryDate: item.expiryDate || "",
+        status: item.status || "Issued",
+        trackingId: item.trackingId || "",
+        token: item.token,
+        index,
+        actionsHtml: `
+          <a class="cert-list-action-btn" href="${printPermitPath(item.token)}" target="_blank" rel="noreferrer" title="Print A4" aria-label="Print ${escapeHtml(item.holder || "permit")}">${registryPrintIcon()}</a>
+          <button class="cert-list-action-btn" type="button" data-action="download-permit-pdf" data-token="${escapeHtml(item.token)}" title="Download PDF" aria-label="Download PDF for ${escapeHtml(item.holder || "permit")}">${registryPdfIcon()}</button>
+        `,
+      })
     )
     .join("");
 
-  return `
-    <div class="admin-registry-page">
-      <section class="admin-list-panel admin-list-panel-full">
-        <div class="admin-list-panel-head">
-          <div>
-            <h2 class="admin-list-panel-title"><span class="admin-title-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/></svg></span>PTA permit registry</h2>
-            <p class="admin-list-lead">Search and open a permit. Fitness certificates stay in their own registry.</p>
-          </div>
-          <button class="btn btn-primary admin-context-cta" type="button" data-action="admin-create-permit">+ New permit</button>
-        </div>
-        <div class="cert-list" id="permit-list">
-          ${
-            rows ||
-            `<p class="muted admin-empty-copy">No route permits yet. Create one to issue a public /routepermits link.</p>`
-          }
-        </div>
-      </section>
-    </div>
-  `;
+  return renderServiceRegistry({
+    panelId: "pta-permit-registry",
+    title: "PTA permits",
+    iconHtml: PERMIT_REGISTRY_ICON,
+    singular: "permit",
+    plural: "permits",
+    createLabel: "+ New permit",
+    createAction: "admin-create-permit",
+    searchPlaceholder: "Search name, registration, or permit number…",
+    listId: "pta-permit-list",
+    count: list.length,
+    stats: summarizeRegistry(list),
+    rowsHtml,
+    emptyTitle: "No PTA permits yet",
+    emptyBody: "Create one to issue a public /routepermits link.",
+    districts: PERMIT_DISTRICT_OPTIONS,
+    statuses: PERMIT_STATUS_OPTIONS,
+  });
+}
+
+export function bindPermitRegistry() {
+  bindServiceRegistry("pta-permit-registry", { singular: "permit", plural: "permits" });
 }
 
 export function renderPermitEditor(token, data, isCreate) {

@@ -224,6 +224,7 @@ import {
   renderPermitNotFound,
   renderPermitPreview,
   renderPermitRegistry,
+  bindPermitRegistry,
 } from "./permit-ui.js";
 import {
   bindPermitPhotoInput as bindRtaPermitPhotoInput,
@@ -232,6 +233,7 @@ import {
   renderPermitNotFound as renderRtaPermitNotFound,
   renderPermitPreview as renderRtaPermitPreview,
   renderPermitRegistry as renderRtaPermitRegistry,
+  bindRtaPermitRegistry,
 } from "./rta-permit-ui.js";
 import {
   bindPermitPhotoInput as bindRenewalPhotoInput,
@@ -240,6 +242,7 @@ import {
   renderPermitNotFound as renderRenewalNotFound,
   renderPermitPreview as renderRenewalPreview,
   renderPermitRegistry as renderRenewalRegistry,
+  bindRenewalRegistry,
 } from "./pta-renewal-ui.js";
 import {
   generateArmsLinkId,
@@ -430,7 +433,7 @@ function iconDashboard() {
 
 function iconCertificate() {
   return iconSvg(
-    `<path d="M7 3h8l4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v5h5"/><circle cx="12" cy="14.5" r="2.4"/><path d="m10.6 16.4-.8 3.2 2.2-1 2.2 1-.8-3.2"/>`
+    `<path d="M7 3.5h7.5L19 8v12.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20.5V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4.5"/><path d="m9 14.5 2 2 4-4"/>`
   );
 }
 
@@ -450,16 +453,26 @@ function iconMap() {
 
 function iconRoutePermit() {
   return iconSvg(
-    `<circle cx="6" cy="7" r="2.2"/><path d="M8.2 7h3.2c2 0 3.4 1.4 4.8 5.2"/><circle cx="18" cy="17" r="2.2"/><path d="M3 17h4.4a4.2 4.2 0 0 0 4.2-3.2"/>`
+    `<path d="M5 16V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V16"/><path d="M4 16h16"/><path d="M7 10h4"/><path d="M13 10h4"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/><path d="M5 13h14"/>`
+  );
+}
+
+function iconPtaRenewal() {
+  return iconSvg(
+    `<path d="M20 12a8 8 0 0 1-13.5 5.8"/><path d="M4 12a8 8 0 0 1 13.5-5.8"/><path d="M4 16.5V12h4.5"/><path d="M20 7.5V12h-4.5"/>`
   );
 }
 
 function iconRtaPermit() {
-  return iconSvg(`<path d="M3 10.5 12 4l9 6.5"/><path d="M5 10v9h14v-9"/><path d="M9 19v-6h6v6"/>`);
+  return iconSvg(
+    `<path d="M12 21s6.5-5.4 6.5-10a6.5 6.5 0 1 0-13 0c0 4.6 6.5 10 6.5 10z"/><circle cx="12" cy="11" r="2.2"/>`
+  );
 }
 
 function iconArmsLicense() {
-  return iconSvg(`<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`);
+  return iconSvg(
+    `<path d="M12 3 5.5 6v5.5c0 4.6 2.8 7.2 6.5 8.5 3.7-1.3 6.5-3.9 6.5-8.5V6L12 3z"/><path d="m9 12 2 2 4-4"/>`
+  );
 }
 
 function iconSearch() {
@@ -744,7 +757,8 @@ function adminContextIcon(activeView) {
     return iconAnalytics();
   }
   if (activeView === "registry" || activeView === "certificates") return iconCertificate();
-  if (activeView === "permits" || activeView === "permit-editor" || activeView === "pta-renewals" || activeView === "pta-renewal-editor") return iconRoutePermit();
+  if (activeView === "permits" || activeView === "permit-editor") return iconRoutePermit();
+  if (activeView === "pta-renewals" || activeView === "pta-renewal-editor") return iconPtaRenewal();
   if (activeView === "rta-permits" || activeView === "rta-permit-editor") return iconRtaPermit();
   if (activeView === "arms-licenses" || activeView === "arms-license-editor") return iconArmsLicense();
   return iconDashboard();
@@ -796,7 +810,7 @@ function adminRailNav(activeView) {
           </nav>
         </details>
         <details class="admin-rail-menu admin-rail-service admin-rail-service-renewal${renewalActive ? " is-active" : ""}"${renewalActive ? railOpen : ""}>
-          ${adminRailServiceSummary(iconRoutePermit(), "PTA Renewals", "Stage carriage")}
+          ${adminRailServiceSummary(iconPtaRenewal(), "PTA Renewals", "Stage carriage")}
           <nav class="admin-rail-subnav" aria-label="PTA renewal workspace">
             ${link("/admin/dashboard?view=pta-renewals", "Registry", iconRegistry(), activeView === "pta-renewals" || activeView === "pta-renewal-editor")}
             ${link("/admin/dashboard?view=pta-renewal-analytics", "Analytics", iconAnalytics(), activeView === "pta-renewal-analytics")}
@@ -4842,6 +4856,9 @@ function bindActions() {
   }
 
   bindArmsLicenseRegistry();
+  bindPermitRegistry();
+  bindRenewalRegistry();
+  bindRtaPermitRegistry();
 
   const armsLicenseForm = document.getElementById("arms-license-editor");
   if (armsLicenseForm) {
