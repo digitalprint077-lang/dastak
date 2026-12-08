@@ -151,6 +151,23 @@ function summaryPills(live, expiring, expired) {
   `;
 }
 
+function serviceCard({ tone, href, icon, label, sub, count, live, expiring, expired }) {
+  return `
+    <a class="admin-ov-summary-card admin-ov-card-${tone}" href="${href}">
+      <span class="admin-ov-card-top">
+        <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(icon)}</span>
+        <span class="admin-ov-summary-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+      </span>
+      <p class="admin-ov-summary-value">${count}</p>
+      <span class="admin-ov-summary-main">
+        <p class="admin-ov-summary-label">${label}</p>
+        <p class="admin-ov-summary-sub">${sub}</p>
+      </span>
+      ${summaryPills(live, expiring, expired)}
+    </a>
+  `;
+}
+
 function quietEventLabel(event) {
   switch (event.type) {
     case EVENT_TYPES.CERT_VIEW:
@@ -464,56 +481,61 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
       ${attentionHtml}
 
       <div class="admin-ov-summary-grid">
-        <a class="admin-ov-summary-card admin-ov-card-green" href="/admin/dashboard?view=registry">
-          <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(`<path d="M7 3.5h7.5L19 8v12.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20.5V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4.5"/><path d="m9 14.5 2 2 4-4"/>`)}</span>
-          <span class="admin-ov-summary-main">
-            <p class="admin-ov-summary-label">Fitness certificates</p>
-            <p class="admin-ov-summary-sub">${fitness.active + fitness.renewal} fit to operate · ${publish.local} on this device</p>
-          </span>
-          ${summaryPills(publish.live, fitness.expiring, fitness.expired)}
-          <p class="admin-ov-summary-value">${fitnessRows.length}</p>
-          <span class="admin-ov-summary-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-        </a>
-        <a class="admin-ov-summary-card admin-ov-card-navy" href="/admin/dashboard?view=permits">
-          <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(`<path d="M5 16V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V16"/><path d="M4 16h16"/><path d="M7 10h4"/><path d="M13 10h4"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/><path d="M5 13h14"/>`)}</span>
-          <span class="admin-ov-summary-main">
-            <p class="admin-ov-summary-label">PTA permits</p>
-            <p class="admin-ov-summary-sub">${permits.active + permits.renewal} valid · ${permitPublish.local} on this device</p>
-          </span>
-          ${summaryPills(permitPublish.live, permits.expiring, permits.expired)}
-          <p class="admin-ov-summary-value">${permitList.length}</p>
-          <span class="admin-ov-summary-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-        </a>
-        <a class="admin-ov-summary-card admin-ov-card-orange" href="/admin/dashboard?view=pta-renewals">
-          <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(`<path d="M20 12a8 8 0 0 1-13.5 5.8"/><path d="M4 12a8 8 0 0 1 13.5-5.8"/><path d="M4 16.5V12h4.5"/><path d="M20 7.5V12h-4.5"/>`)}</span>
-          <span class="admin-ov-summary-main">
-            <p class="admin-ov-summary-label">PTA renewals</p>
-            <p class="admin-ov-summary-sub">${renewals.active + renewals.renewal} valid · ${renewalPublish.local} on this device</p>
-          </span>
-          ${summaryPills(renewalPublish.live, renewals.expiring, renewals.expired)}
-          <p class="admin-ov-summary-value">${renewalList.length}</p>
-          <span class="admin-ov-summary-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-        </a>
-        <a class="admin-ov-summary-card admin-ov-card-plum" href="/admin/dashboard?view=rta-permits">
-          <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(`<path d="M12 21s6.5-5.4 6.5-10a6.5 6.5 0 1 0-13 0c0 4.6 6.5 10 6.5 10z"/><circle cx="12" cy="11" r="2.2"/>`)}</span>
-          <span class="admin-ov-summary-main">
-            <p class="admin-ov-summary-label">RTA permits</p>
-            <p class="admin-ov-summary-sub">${rtaPermits.active + rtaPermits.renewal} valid · ${rtaPublish.local} on this device</p>
-          </span>
-          ${summaryPills(rtaPublish.live, rtaPermits.expiring, rtaPermits.expired)}
-          <p class="admin-ov-summary-value">${rtaList.length}</p>
-          <span class="admin-ov-summary-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-        </a>
-        <a class="admin-ov-summary-card admin-ov-card-teal" href="/admin/dashboard?view=arms-licenses">
-          <span class="admin-ov-summary-icon" aria-hidden="true">${ovIcon(`<path d="M12 3 5.5 6v5.5c0 4.6 2.8 7.2 6.5 8.5 3.7-1.3 6.5-3.9 6.5-8.5V6L12 3z"/><path d="m9 12 2 2 4-4"/>`)}</span>
-          <span class="admin-ov-summary-main">
-            <p class="admin-ov-summary-label">Arms licenses</p>
-            <p class="admin-ov-summary-sub">${arms.active + arms.renewal} valid · ${armsPublish.local} on this device</p>
-          </span>
-          ${summaryPills(armsPublish.live, arms.expiring, arms.expired)}
-          <p class="admin-ov-summary-value">${armsList.length}</p>
-          <span class="admin-ov-summary-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-        </a>
+        ${serviceCard({
+          tone: "green",
+          href: "/admin/dashboard?view=registry",
+          icon: `<path d="M7 3.5h7.5L19 8v12.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20.5V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4.5"/><path d="m9 14.5 2 2 4-4"/>`,
+          label: "Fitness certificates",
+          sub: `${fitness.active + fitness.renewal} fit to operate · ${publish.local} on this device`,
+          count: fitnessRows.length,
+          live: publish.live,
+          expiring: fitness.expiring,
+          expired: fitness.expired,
+        })}
+        ${serviceCard({
+          tone: "navy",
+          href: "/admin/dashboard?view=permits",
+          icon: `<path d="M5 16V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V16"/><path d="M4 16h16"/><path d="M7 10h4"/><path d="M13 10h4"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/><path d="M5 13h14"/>`,
+          label: "PTA permits",
+          sub: `${permits.active + permits.renewal} valid · ${permitPublish.local} on this device`,
+          count: permitList.length,
+          live: permitPublish.live,
+          expiring: permits.expiring,
+          expired: permits.expired,
+        })}
+        ${serviceCard({
+          tone: "orange",
+          href: "/admin/dashboard?view=pta-renewals",
+          icon: `<path d="M20 12a8 8 0 0 1-13.5 5.8"/><path d="M4 12a8 8 0 0 1 13.5-5.8"/><path d="M4 16.5V12h4.5"/><path d="M20 7.5V12h-4.5"/>`,
+          label: "PTA renewals",
+          sub: `${renewals.active + renewals.renewal} valid · ${renewalPublish.local} on this device`,
+          count: renewalList.length,
+          live: renewalPublish.live,
+          expiring: renewals.expiring,
+          expired: renewals.expired,
+        })}
+        ${serviceCard({
+          tone: "plum",
+          href: "/admin/dashboard?view=rta-permits",
+          icon: `<path d="M12 21s6.5-5.4 6.5-10a6.5 6.5 0 1 0-13 0c0 4.6 6.5 10 6.5 10z"/><circle cx="12" cy="11" r="2.2"/>`,
+          label: "RTA permits",
+          sub: `${rtaPermits.active + rtaPermits.renewal} valid · ${rtaPublish.local} on this device`,
+          count: rtaList.length,
+          live: rtaPublish.live,
+          expiring: rtaPermits.expiring,
+          expired: rtaPermits.expired,
+        })}
+        ${serviceCard({
+          tone: "teal",
+          href: "/admin/dashboard?view=arms-licenses",
+          icon: `<path d="M12 3 5.5 6v5.5c0 4.6 2.8 7.2 6.5 8.5 3.7-1.3 6.5-3.9 6.5-8.5V6L12 3z"/><path d="m9 12 2 2 4-4"/>`,
+          label: "Arms licenses",
+          sub: `${arms.active + arms.renewal} valid · ${armsPublish.local} on this device`,
+          count: armsList.length,
+          live: armsPublish.live,
+          expiring: arms.expiring,
+          expired: arms.expired,
+        })}
       </div>
 
       <div class="admin-ov-stage">
