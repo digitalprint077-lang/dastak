@@ -6815,13 +6815,13 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 24px;
-  padding: 22px 24px;
+  gap: 18px 28px;
+  padding: 22px 26px;
   border-radius: 22px;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--logo-from, #10c8b0) 12%, var(--admin-surface)) 0%, var(--admin-surface) 48%, color-mix(in srgb, var(--logo-to, #20d098) 8%, var(--admin-surface)) 100%);
-  border: 1px solid var(--admin-border);
-  box-shadow: 0 12px 28px rgba(17, 17, 17, 0.05);
+  background: linear-gradient(115deg, #0c3f38 0%, #127a68 58%, #1aaa78 100%);
+  border: none;
+  box-shadow: 0 16px 36px rgba(12, 63, 56, 0.22);
+  color: #fff;
 }
 
 .admin-ov-hello {
@@ -6837,9 +6837,49 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   min-width: 12.5rem;
   padding: 12px 16px 13px;
   border-radius: 16px;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-surface);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent), 0 8px 18px rgba(16, 200, 176, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+.admin-ov-mast-stats {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 10px 6px 10px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-ov-mast-stats div {
+  min-width: 4.6rem;
+  padding: 0 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.admin-ov-mast-stats div:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.admin-ov-mast-stats dt {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.admin-ov-mast-stats dd {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
 }
 
 .admin-ov-clock-label {
@@ -6847,7 +6887,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-deep, #12a87c);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .admin-ov-clock-face {
@@ -6864,7 +6904,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   letter-spacing: 0.06em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--ink, #1a1a1a);
+  color: #fff;
   font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
 }
 
@@ -6872,7 +6912,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   display: inline-block;
   width: 0.42em;
   text-align: center;
-  color: var(--accent, #20d098);
+  color: rgba(255, 255, 255, 0.82);
   animation: admin-ov-clock-blink 1s steps(1, end) infinite;
 }
 
@@ -6887,13 +6927,13 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: var(--accent-deep, #12a87c);
+  color: #fff;
 }
 
 .admin-ov-clock-meta [data-clock-zone] {
   font-size: 11px;
   font-weight: 700;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 @keyframes admin-ov-clock-blink {
@@ -6919,7 +6959,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-deep, #12a87c);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .admin-ov-greet {
@@ -6927,13 +6967,13 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   font-size: 1.85rem;
   font-weight: 800;
   letter-spacing: -0.045em;
-  color: var(--ink, #1a1a1a);
+  color: #fff;
 }
 
 .admin-ov-date {
   margin: 0;
   font-size: 14px;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.74);
 }
 
 .admin-ov-shortcuts {
@@ -7045,41 +7085,77 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
 }
 
 .admin-ov-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   margin-bottom: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--admin-surface);
 }
 
-@media (min-width: 1201px) and (max-width: 1540px) {
-  .admin-ov-summary-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .admin-ov-summary-card:nth-child(-n + 3) {
-    grid-column: span 2;
-  }
-
-  .admin-ov-summary-card:nth-child(n + 4) {
-    grid-column: span 3;
-  }
+.admin-ov-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+  gap: 14px;
+  align-items: start;
 }
 
-@media (min-width: 1541px) {
-  .admin-ov-summary-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 1200px) {
-  .admin-ov-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.admin-ov-stage-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 @media (max-width: 1100px) {
-  .admin-ov-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .admin-ov-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .admin-ov-summary-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon main value"
+      "pills pills open";
+    row-gap: 10px;
+  }
+
+  .admin-ov-summary-icon {
+    grid-area: icon;
+  }
+
+  .admin-ov-summary-main {
+    grid-area: main;
+  }
+
+  .admin-ov-summary-value {
+    grid-area: value;
+  }
+
+  .admin-ov-pills {
+    grid-area: pills;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
+
+  .admin-ov-pill {
+    padding: 3px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .admin-ov-summary-open {
+    grid-area: open;
+    justify-self: end;
+  }
+
+  .admin-ov-mast-stats {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
@@ -7103,54 +7179,64 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
 }
 
 .admin-ov-summary-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  border-radius: 20px;
-  padding: 18px 20px 16px;
-  border: 1px solid var(--admin-border);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.045);
-  background: var(--admin-surface);
+  display: grid;
+  grid-template-columns: auto minmax(150px, 1.15fr) auto 3.4rem 32px;
+  align-items: center;
+  gap: 12px 18px;
+  min-height: 74px;
+  border-radius: 0;
+  padding: 12px 16px 12px 18px;
+  border: none;
+  border-bottom: 1px solid var(--admin-border);
+  box-shadow: none;
+  background: transparent;
   position: relative;
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease;
+}
+
+.admin-ov-summary-card:last-child {
+  border-bottom: none;
 }
 
 .admin-ov-summary-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(16, 200, 176, 0.12);
-  border-color: color-mix(in srgb, var(--logo-to, #20d098) 42%, var(--admin-border));
+  background: color-mix(in srgb, var(--logo-to, #20d098) 8%, var(--admin-surface));
 }
 
 .admin-ov-summary-card::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: 10px;
+  bottom: 10px;
   left: 0;
-  right: 0;
-  height: 4px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
 }
 
 .admin-ov-card-teal::before {
-  background: linear-gradient(90deg, var(--logo-from, #10c8b0), var(--logo-to, #20d098));
+  background: #0e7490;
 }
 
 .admin-ov-card-green::before {
-  background: linear-gradient(90deg, var(--logo-to, #20d098), var(--accent-deep, #12a87c));
+  background: #12a87c;
 }
 
 .admin-ov-card-orange::before {
-  background: linear-gradient(90deg, #e0b35a, #f59e0b);
+  background: #d97706;
 }
 
 .admin-ov-card-navy::before {
-  background: linear-gradient(90deg, var(--accent-deep, #12a87c), var(--logo-from, #10c8b0));
+  background: #0f766e;
 }
 
 .admin-ov-card-plum::before {
-  background: linear-gradient(90deg, #7ad4c4, var(--logo-to, #20d098));
+  background: #14756a;
+}
+
+.admin-ov-summary-main {
+  min-width: 0;
 }
 
 .admin-ov-summary-top {
@@ -7162,60 +7248,61 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
 
 .admin-ov-summary-icon {
   display: flex;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 12px;
   flex-shrink: 0;
 }
 
 .admin-ov-card-teal .admin-ov-summary-icon {
-  background: color-mix(in srgb, var(--logo-from, #10c8b0) 16%, #fff);
-  color: var(--accent-deep, #12a87c);
+  background: color-mix(in srgb, #0891b2 16%, var(--admin-surface));
+  color: #0e7490;
 }
 
 .admin-ov-card-green .admin-ov-summary-icon {
-  background: color-mix(in srgb, var(--logo-to, #20d098) 18%, #fff);
-  color: var(--accent-deep, #12a87c);
+  background: color-mix(in srgb, #12a87c 16%, var(--admin-surface));
+  color: #0f9a72;
 }
 
 .admin-ov-card-orange .admin-ov-summary-icon {
-  background: color-mix(in srgb, #e0b35a 22%, #fff);
+  background: color-mix(in srgb, #f59e0b 18%, var(--admin-surface));
   color: #b45309;
 }
 
 .admin-ov-card-navy .admin-ov-summary-icon {
-  background: color-mix(in srgb, var(--accent-deep, #12a87c) 16%, #fff);
-  color: var(--accent-deep, #12a87c);
+  background: color-mix(in srgb, #0f766e 14%, var(--admin-surface));
+  color: #0f766e;
 }
 
 .admin-ov-card-plum .admin-ov-summary-icon {
-  background: color-mix(in srgb, var(--logo-to, #20d098) 16%, #fff);
-  color: var(--accent-deep, #12a87c);
+  background: color-mix(in srgb, #14756a 14%, var(--admin-surface));
+  color: #115e56;
 }
 
 .admin-ov-summary-label {
   margin: 0;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.admin-ov-summary-value {
-  margin: 0 0 4px;
-  font-size: 2.15rem;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--ink, #1a1a1a);
 }
 
+.admin-ov-summary-value {
+  margin: 0;
+  width: 3.4rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #1a1a1a);
+  text-align: right;
+}
+
 .admin-ov-summary-sub {
-  margin: 0 0 14px;
+  margin: 2px 0 0;
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -7223,24 +7310,40 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
 .admin-ov-pills {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--admin-border);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+@media (max-width: 860px) {
+  .admin-ov-pills {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .admin-ov-pill {
+    padding: 3px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
 }
 
 .admin-ov-summary-open {
   display: inline-flex;
   align-items: center;
-  margin-top: 12px;
-  font-size: 12px;
-  font-weight: 800;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: 999px;
   color: var(--accent-deep, #12a87c);
-  opacity: 0.72;
+  background: color-mix(in srgb, var(--logo-to, #20d098) 12%, transparent);
 }
 
 .admin-ov-summary-card:hover .admin-ov-summary-open {
-  opacity: 1;
+  background: color-mix(in srgb, var(--logo-to, #20d098) 24%, var(--admin-surface));
 }
 
 .admin-ov-pill {
@@ -7393,6 +7496,10 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   margin-bottom: 0;
 }
 
+.admin-ov-stage-side .admin-ov-activity-list {
+  max-height: 148px;
+}
+
 .admin-ov-chart-head {
   display: flex;
   flex-wrap: wrap;
@@ -7433,7 +7540,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  min-height: 176px;
+  min-height: 168px;
   padding: 12px 4px 0;
   border-top: 1px solid var(--admin-border);
 }
@@ -7444,7 +7551,7 @@ html[data-theme="dark"] .admin-list-panel-full .cert-list-item:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 156px;
+  height: 148px;
   padding: 4px 2px 0;
   border-radius: 12px;
 }
@@ -7682,28 +7789,54 @@ html[data-theme="dark"] .admin-ov-panel {
 }
 
 html[data-theme="dark"] .admin-ov-head-lead {
-  background: color-mix(in srgb, var(--admin-surface) 88%, var(--logo-to, #20d098));
+  background: linear-gradient(115deg, #08312c 0%, #0f5c50 58%, #128a62 100%);
   box-shadow: none;
 }
 
-html[data-theme="dark"] .admin-ov-kicker {
-  color: var(--dastak-menthe, #d4f5ea);
+html[data-theme="dark"] .admin-ov-kicker,
+html[data-theme="dark"] .admin-ov-date,
+html[data-theme="dark"] .admin-ov-clock-label,
+html[data-theme="dark"] .admin-ov-clock-meta [data-clock-zone] {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="dark"] .admin-ov-clock {
-  background: var(--admin-surface-muted);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow: none;
 }
 
-html[data-theme="dark"] .admin-ov-card-teal .admin-ov-summary-icon,
-html[data-theme="dark"] .admin-ov-card-green .admin-ov-summary-icon,
-html[data-theme="dark"] .admin-ov-card-navy .admin-ov-summary-icon,
+html[data-theme="dark"] .admin-ov-summary-grid {
+  background: var(--admin-surface);
+}
+
+html[data-theme="dark"] .admin-ov-card-green .admin-ov-summary-icon {
+  background: color-mix(in srgb, #12a87c 22%, #13241f);
+  color: #7ddec4;
+}
+
+html[data-theme="dark"] .admin-ov-card-navy .admin-ov-summary-icon {
+  background: color-mix(in srgb, #14b8a6 20%, #13241f);
+  color: #5eead4;
+}
+
 html[data-theme="dark"] .admin-ov-card-plum .admin-ov-summary-icon {
-  background: color-mix(in srgb, var(--logo-to, #20d098) 18%, #1e293b);
+  background: color-mix(in srgb, #0f766e 28%, #13241f);
+  color: #99f6e4;
+}
+
+html[data-theme="dark"] .admin-ov-card-teal .admin-ov-summary-icon {
+  background: color-mix(in srgb, #0891b2 22%, #13241f);
+  color: #67e8f9;
 }
 
 html[data-theme="dark"] .admin-ov-card-orange .admin-ov-summary-icon {
   background: color-mix(in srgb, #e0b35a 22%, #1e293b);
+  color: #f6d48a;
+}
+
+html[data-theme="dark"] .admin-ov-summary-label {
+  color: #f1f5f9;
 }
 
 html[data-theme="dark"] .admin-ov-pill-ok,
