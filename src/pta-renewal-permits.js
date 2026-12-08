@@ -219,7 +219,7 @@ const DEFAULT_VALUES = {
 
 let overlayPermits = { version: 1, permits: {} };
 
-export const PERMIT_VALIDITY_YEARS = 3;
+export const PERMIT_VALIDITY_YEARS = 1;
 
 function todayIsoDate() {
   const d = new Date();

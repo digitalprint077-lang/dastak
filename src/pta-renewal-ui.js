@@ -274,7 +274,7 @@ function permitFieldInput(label, value) {
   }
   const expiryHint =
     label === "Expiry Date"
-      ? `<span class="form-field-hint" id="permit-expiry-hint">Valid for 3 years from issue date.</span>`
+      ? `<span class="form-field-hint" id="permit-expiry-hint">Valid for 1 year from issue date.</span>`
       : "";
   return `
     <label class="form-field${isMultiline ? " form-field-span" : ""}" for="${id}">

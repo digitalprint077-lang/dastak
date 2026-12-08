@@ -4186,10 +4186,12 @@ function updatePermitExpiryHint(form) {
   const issue = form?.querySelector(`[name="${cssEscape("Issue Date")}"]`)?.value;
   const expiry = form?.querySelector(`[name="${cssEscape("Expiry Date")}"]`)?.value;
   if (!hint) return;
+  const oneYear = form?.id === "pta-renewal-editor";
+  const span = oneYear ? "1 year" : "3 years";
   if (issue && expiry) {
-    hint.textContent = `Permit valid until ${expiry} (3 years from issue date).`;
+    hint.textContent = `Permit valid until ${expiry} (${span} from issue date).`;
   } else {
-    hint.textContent = "Valid for 3 years from issue date.";
+    hint.textContent = `Valid for ${span} from issue date.`;
   }
 }
 
