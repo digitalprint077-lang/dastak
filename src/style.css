@@ -9275,7 +9275,7 @@ html[data-theme="dark"] .app-shell.cert-preview-page .navbar {
 }
 
 .site-offline-card {
-  width: min(440px, 100%);
+  width: min(520px, 100%);
   text-align: center;
   background: var(--surface, #fff);
   border: 1px solid var(--border, #e4e7eb);

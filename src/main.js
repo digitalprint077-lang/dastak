@@ -5138,7 +5138,7 @@ async function render() {
 
   await refreshSiteStatus();
   if (!path.startsWith("/admin") && isSiteDisabledCached()) {
-    document.title = "Dastak is offline";
+    document.title = "Dastak is unavailable";
     app.innerHTML = renderSiteDisabledPage();
     hideAppLoader(true);
     return;

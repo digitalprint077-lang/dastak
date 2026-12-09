@@ -86,8 +86,8 @@ export function renderSiteDisabledPage() {
       <div class="site-offline-card">
         <img class="site-offline-logo" src="/images/logo-dastak.png" alt="Dastak" />
         <p class="site-offline-kicker">Dastak</p>
-        <h1>The public site is off</h1>
-        <p>Pages, previews, and print sheets are paused.</p>
+        <h1>The public site is unavailable</h1>
+        <p>Pages, previews, and print sheets are unavailable.</p>
       </div>
     </div>
   `;
