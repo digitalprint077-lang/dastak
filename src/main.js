@@ -936,7 +936,7 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
               <span class="admin-rail-account-icon">${iconPower()}</span>
               <span class="admin-rail-account-copy">
                 <strong>Public site</strong>
-                <em>${isSiteDisabledCached() ? "Unavailable" : "Available"}</em>
+                <em>${isSiteDisabledCached() ? "Home unavailable" : "Home page"}</em>
               </span>
               <span class="admin-rail-account-pill">${isSiteDisabledCached() ? "Off" : "On"}</span>
             </button>
@@ -1005,7 +1005,7 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
         <main class="admin-frame-body">
           ${
             isSiteDisabledCached()
-              ? `<div class="admin-site-off-banner" role="status">The public site is off. Records stay available here. Use Enable public site in the rail to turn it back on.</div>`
+              ? `<div class="admin-site-off-banner" role="status">The home page is unavailable. Record links stay open. Use Enable public site in the rail to turn the home page back on.</div>`
               : ""
           }
           ${
@@ -4705,7 +4705,7 @@ async function handleDataActionClick(el, event) {
     if (
       turningOff &&
       !window.confirm(
-        "Disable the public site? Visitors will see an offline page until you turn it back on from this workspace."
+        "Disable the home page? Visitors cannot open the home page. Record links stay open until you turn records off separately."
       )
     ) {
       return;
@@ -5139,17 +5139,14 @@ async function render() {
   }
 
   await refreshSiteStatus();
-  if (!path.startsWith("/admin") && isSiteDisabledCached()) {
+  const isRecordPath = /^\/(vehiclefitness|routepermits|ptarenewal|rtapermits|armslicense)(\/|$)/.test(path);
+  if (!path.startsWith("/admin") && !isRecordPath && isSiteDisabledCached()) {
     document.title = "Dastak is unavailable";
     app.innerHTML = renderSiteDisabledPage();
     hideAppLoader(true);
     return;
   }
-  if (
-    !path.startsWith("/admin") &&
-    isRecordsDisabledCached() &&
-    /^\/(vehiclefitness|routepermits|ptarenewal|rtapermits|armslicense)(\/|$)/.test(path)
-  ) {
+  if (!path.startsWith("/admin") && isRecordPath && isRecordsDisabledCached()) {
     document.title = "Records are off";
     app.innerHTML = renderRecordsDisabledPage();
     hideAppLoader(true);
