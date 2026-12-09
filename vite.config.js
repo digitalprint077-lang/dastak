@@ -40,6 +40,7 @@ function mergePublishedCertificatesPlugin() {
       const localRtaPermits = new Map();
       const localPtaRenewals = new Map();
       const localArmsLicenses = new Map();
+      let siteDisabled = false;
 
       const permitListPayload = (store) =>
         [...store.values()].map((row) => ({
@@ -66,6 +67,33 @@ function mergePublishedCertificatesPlugin() {
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0] || "";
+        if (url === "/api/site-status" && req.method === "GET") {
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(JSON.stringify({ disabled: siteDisabled }));
+          return;
+        }
+        if (url === "/api/site-status" && req.method === "PUT") {
+          if (req.headers["x-admin-sync-key"] !== adminKey) {
+            res.statusCode = 401;
+            res.end("Unauthorized");
+            return;
+          }
+          try {
+            const body = JSON.parse((await readBody(req)) || "{}");
+            siteDisabled = Boolean(body.disabled);
+          } catch {
+            res.statusCode = 400;
+            res.end("Bad request");
+            return;
+          }
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(JSON.stringify({ disabled: siteDisabled }));
+          return;
+        }
         if (url === "/api/permits" && req.method === "GET") {
           const items = [...localPermits.values()].map((row) => ({
             token: row.token,

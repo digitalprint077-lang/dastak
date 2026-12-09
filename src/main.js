@@ -18,7 +18,14 @@ import {
   resetAdminPassword,
   hasCustomAdminPassword,
   MIN_ADMIN_PASSWORD_LENGTH,
+  getAdminSyncKey,
 } from "./admin.js";
+import {
+  isSiteDisabledCached,
+  refreshSiteStatus,
+  renderSiteDisabledPage,
+  setSiteDisabled,
+} from "./site-status.js";
 import {
   FIELD_LABELS,
   FOLLOW_TOKEN,
@@ -395,6 +402,10 @@ function iconDownload() {
 
 function iconLogout() {
   return iconSvg(`<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>`);
+}
+
+function iconPower() {
+  return iconSvg(`<path d="M12 2v10"/><path d="M18.4 6.6a8 8 0 1 1-12.8 0"/>`);
 }
 
 function iconLock() {
@@ -913,6 +924,9 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
         ${adminRailNav(activeView)}
         <div class="admin-rail-foot">
           <p class="admin-rail-section-label">Account</p>
+          <button class="admin-rail-link admin-rail-link-btn admin-rail-site${isSiteDisabledCached() ? " is-off" : ""}" type="button" data-action="admin-toggle-site">
+            ${adminRailLinkContent(iconPower(), isSiteDisabledCached() ? "Enable public site" : "Disable public site")}
+          </button>
           <div class="admin-rail-theme">${themeToggleButton()}</div>
           <button class="admin-rail-link admin-rail-link-btn admin-rail-password" type="button" data-action="admin-open-password">
             ${adminRailLinkContent(iconLock(), "Password")}
@@ -963,6 +977,11 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
           </div>
         </div>
         <main class="admin-frame-body">
+          ${
+            isSiteDisabledCached()
+              ? `<div class="admin-site-off-banner" role="status">The public site is off. Records stay available here. Use Enable public site in the rail to turn it back on.</div>`
+              : ""
+          }
           <div id="publish-health-banner" class="admin-alert-banner" hidden role="status"></div>
           ${mainHtml}
         </main>
@@ -4651,6 +4670,24 @@ async function handleDataActionClick(el, event) {
     logoutAdmin();
     navigate("/admin", { skipDirtyCheck: true });
   }
+  if (action === "admin-toggle-site") {
+    const turningOff = !isSiteDisabledCached();
+    if (
+      turningOff &&
+      !window.confirm(
+        "Disable the public site? Visitors will see an offline page until you turn it back on from this workspace."
+      )
+    ) {
+      return;
+    }
+    const ok = await setSiteDisabled(turningOff, getAdminSyncKey());
+    if (!ok) {
+      showToast("Could not update the public site");
+      return;
+    }
+    showToast(turningOff ? "Public site disabled" : "Public site enabled");
+    navigate(`${window.location.pathname}${window.location.search}`, { skipDirtyCheck: true });
+  }
   if (action === "admin-open-password") {
     openAdminPasswordDialog();
   }
@@ -5050,6 +5087,14 @@ async function render() {
   if (redirect) {
     navigate(redirect);
     scheduleHideAppLoader();
+    return;
+  }
+
+  await refreshSiteStatus();
+  if (!path.startsWith("/admin") && isSiteDisabledCached()) {
+    document.title = "Dastak is offline";
+    app.innerHTML = renderSiteDisabledPage();
+    hideAppLoader(true);
     return;
   }
 

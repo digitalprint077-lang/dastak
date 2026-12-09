@@ -8,11 +8,19 @@ import {
   adminPublishConfigured,
   githubPublishConfigured,
 } from "../functions/_lib/env-bindings.js";
+import { onRequestGet as siteStatusGet, onRequestPut as siteStatusPut } from "../functions/api/site-status.js";
 
 export default {
   async fetch(request, env, _ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
+
+    if (pathname === "/api/site-status") {
+      const context = { env, request };
+      if (request.method === "GET") return siteStatusGet(context);
+      if (request.method === "PUT") return siteStatusPut(context);
+      return new Response("Method Not Allowed", { status: 405 });
+    }
 
     if (pathname === "/api/publish-health" && request.method === "GET") {
       const github = githubPublishConfigured(env);
