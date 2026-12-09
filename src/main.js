@@ -1865,20 +1865,6 @@ function adminLoginPage() {
           </form>
           <p class="admin-login-footnote">${iconLock()} Authorized staff only</p>
         </main>
-        <ul class="admin-login-services">
-          <li>
-            <span class="admin-login-service-icon admin-login-service-certs">${iconCertificate()}</span>
-            Fitness
-          </li>
-          <li>
-            <span class="admin-login-service-icon admin-login-service-pta">${iconRoutePermit()}</span>
-            PTA permits
-          </li>
-          <li>
-            <span class="admin-login-service-icon admin-login-service-rta">${iconRtaPermit()}</span>
-            RTA permits
-          </li>
-        </ul>
       </div>
       <div class="toast" id="toast"></div>
     </div>
