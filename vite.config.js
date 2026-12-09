@@ -41,6 +41,7 @@ function mergePublishedCertificatesPlugin() {
       const localPtaRenewals = new Map();
       const localArmsLicenses = new Map();
       let siteDisabled = false;
+      let recordsDisabled = false;
 
       const permitListPayload = (store) =>
         [...store.values()].map((row) => ({
@@ -71,7 +72,7 @@ function mergePublishedCertificatesPlugin() {
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/json");
           res.setHeader("Cache-Control", "no-store");
-          res.end(JSON.stringify({ disabled: siteDisabled }));
+          res.end(JSON.stringify({ disabled: siteDisabled, recordsDisabled }));
           return;
         }
         if (url === "/api/site-status" && req.method === "PUT") {
@@ -80,18 +81,25 @@ function mergePublishedCertificatesPlugin() {
             res.end("Unauthorized");
             return;
           }
+          let body = {};
           try {
-            const body = JSON.parse((await readBody(req)) || "{}");
-            siteDisabled = Boolean(body.disabled);
+            body = JSON.parse((await readBody(req)) || "{}");
           } catch {
             res.statusCode = 400;
             res.end("Bad request");
             return;
           }
+          if (typeof body.disabled !== "boolean" && typeof body.recordsDisabled !== "boolean") {
+            res.statusCode = 400;
+            res.end("Bad request");
+            return;
+          }
+          if (typeof body.disabled === "boolean") siteDisabled = body.disabled;
+          if (typeof body.recordsDisabled === "boolean") recordsDisabled = body.recordsDisabled;
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/json");
           res.setHeader("Cache-Control", "no-store");
-          res.end(JSON.stringify({ disabled: siteDisabled }));
+          res.end(JSON.stringify({ disabled: siteDisabled, recordsDisabled }));
           return;
         }
         if (url === "/api/permits" && req.method === "GET") {

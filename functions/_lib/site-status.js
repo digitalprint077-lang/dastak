@@ -17,22 +17,19 @@ async function ensureSettingsTable(db) {
   tableReady = true;
 }
 
-export async function readSiteDisabled(env) {
+async function readSetting(env, key) {
   const db = getD1(env);
   if (!db) return false;
   try {
     await ensureSettingsTable(db);
-    const row = await db
-      .prepare(`SELECT value FROM app_settings WHERE key = ?`)
-      .bind("site_disabled")
-      .first();
+    const row = await db.prepare(`SELECT value FROM app_settings WHERE key = ?`).bind(key).first();
     return row?.value === "1";
   } catch {
     return false;
   }
 }
 
-export async function writeSiteDisabled(env, disabled) {
+async function writeSetting(env, key, on) {
   const db = getD1(env);
   if (!db) return false;
   await ensureSettingsTable(db);
@@ -41,7 +38,26 @@ export async function writeSiteDisabled(env, disabled) {
       `INSERT INTO app_settings (key, value) VALUES (?, ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
     )
-    .bind("site_disabled", disabled ? "1" : "0")
+    .bind(key, on ? "1" : "0")
     .run();
   return true;
+}
+
+export async function readSiteStatus(env) {
+  return {
+    disabled: await readSetting(env, "site_disabled"),
+    recordsDisabled: await readSetting(env, "records_disabled"),
+  };
+}
+
+export async function writeSiteStatus(env, patch) {
+  if (typeof patch?.disabled === "boolean") {
+    const saved = await writeSetting(env, "site_disabled", patch.disabled);
+    if (!saved) return null;
+  }
+  if (typeof patch?.recordsDisabled === "boolean") {
+    const saved = await writeSetting(env, "records_disabled", patch.recordsDisabled);
+    if (!saved) return null;
+  }
+  return readSiteStatus(env);
 }

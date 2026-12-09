@@ -21,9 +21,12 @@ import {
   getAdminSyncKey,
 } from "./admin.js";
 import {
+  isRecordsDisabledCached,
   isSiteDisabledCached,
   refreshSiteStatus,
+  renderRecordsDisabledPage,
   renderSiteDisabledPage,
+  setRecordsDisabled,
   setSiteDisabled,
 } from "./site-status.js";
 import {
@@ -406,6 +409,10 @@ function iconLogout() {
 
 function iconPower() {
   return iconSvg(`<path d="M12 2v10"/><path d="M18.4 6.6a8 8 0 1 1-12.8 0"/>`);
+}
+
+function iconRecords() {
+  return iconSvg(`<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 6-6"/>`);
 }
 
 function iconLock() {
@@ -927,6 +934,9 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
           <button class="admin-rail-link admin-rail-link-btn admin-rail-site${isSiteDisabledCached() ? " is-off" : ""}" type="button" data-action="admin-toggle-site">
             ${adminRailLinkContent(iconPower(), isSiteDisabledCached() ? "Enable public site" : "Disable public site")}
           </button>
+          <button class="admin-rail-link admin-rail-link-btn admin-rail-records${isRecordsDisabledCached() ? " is-off" : ""}" type="button" data-action="admin-toggle-records">
+            ${adminRailLinkContent(iconRecords(), isRecordsDisabledCached() ? "Enable records" : "Disable records")}
+          </button>
           <div class="admin-rail-theme">${themeToggleButton()}</div>
           <button class="admin-rail-link admin-rail-link-btn admin-rail-password" type="button" data-action="admin-open-password">
             ${adminRailLinkContent(iconLock(), "Password")}
@@ -980,6 +990,11 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
           ${
             isSiteDisabledCached()
               ? `<div class="admin-site-off-banner" role="status">The public site is off. Records stay available here. Use Enable public site in the rail to turn it back on.</div>`
+              : ""
+          }
+          ${
+            isRecordsDisabledCached()
+              ? `<div class="admin-site-off-banner" role="status">Public records are off for fitness, PTA, PTA renewal, RTA, and arms. Registries stay available here. Use Enable records in the rail to turn them back on.</div>`
               : ""
           }
           <div id="publish-health-banner" class="admin-alert-banner" hidden role="status"></div>
@@ -1452,6 +1467,11 @@ function homePage() {
 
   return layout(`
     <div class="home-grid">
+      ${
+        isRecordsDisabledCached()
+          ? `<div class="home-records-off" role="status">Records are off. Verify, tracking, preview, and print are paused for fitness, PTA, PTA renewal, RTA, and arms.</div>`
+          : ""
+      }
       <section class="home-card" id="home-verify">
         <h2 class="home-card-title">${t("verifyTitle")}</h2>
         <form id="verify-license-form" class="home-form">
@@ -1538,6 +1558,10 @@ function resolveVehicleFitnessByDocument(documentNumber) {
 }
 
 async function handleTrackApplication(form) {
+  if (isRecordsDisabledCached()) {
+    showToast("Records are off");
+    return;
+  }
   if (!guardPublicLookup(form)) return;
   const trackingId = form.querySelector('[name="trackingId"]')?.value?.trim() ?? "";
   const cnic = normalizeCnic(form.querySelector('[name="cnic"]')?.value ?? "");
@@ -1660,6 +1684,10 @@ function applyEcitizenVerifyQuery(verifyForm) {
 }
 
 async function handleVerifyLicense(form) {
+  if (isRecordsDisabledCached()) {
+    showToast("Records are off");
+    return;
+  }
   if (!guardPublicLookup(form)) return;
   const licenseType = form.querySelector('[name="licenseType"]')?.value ?? "";
   const documentNumber = form.querySelector('[name="documentNumber"]')?.value?.trim() ?? "";
@@ -4688,6 +4716,24 @@ async function handleDataActionClick(el, event) {
     showToast(turningOff ? "Public site disabled" : "Public site enabled");
     navigate(`${window.location.pathname}${window.location.search}`, { skipDirtyCheck: true });
   }
+  if (action === "admin-toggle-records") {
+    const turningOff = !isRecordsDisabledCached();
+    if (
+      turningOff &&
+      !window.confirm(
+        "Disable public records? Verify, preview, and print stop for fitness, PTA, PTA renewal, RTA, and arms until you turn records back on."
+      )
+    ) {
+      return;
+    }
+    const ok = await setRecordsDisabled(turningOff, getAdminSyncKey());
+    if (!ok) {
+      showToast("Could not update records");
+      return;
+    }
+    showToast(turningOff ? "Records disabled" : "Records enabled");
+    navigate(`${window.location.pathname}${window.location.search}`, { skipDirtyCheck: true });
+  }
   if (action === "admin-open-password") {
     openAdminPasswordDialog();
   }
@@ -5094,6 +5140,16 @@ async function render() {
   if (!path.startsWith("/admin") && isSiteDisabledCached()) {
     document.title = "Dastak is offline";
     app.innerHTML = renderSiteDisabledPage();
+    hideAppLoader(true);
+    return;
+  }
+  if (
+    !path.startsWith("/admin") &&
+    isRecordsDisabledCached() &&
+    /^\/(vehiclefitness|routepermits|ptarenewal|rtapermits|armslicense)(\/|$)/.test(path)
+  ) {
+    document.title = "Records are off";
+    app.innerHTML = renderRecordsDisabledPage();
     hideAppLoader(true);
     return;
   }

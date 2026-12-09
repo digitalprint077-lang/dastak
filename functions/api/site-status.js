@@ -1,5 +1,5 @@
 import { resolveAdminSyncKey } from "../_lib/env-bindings.js";
-import { readSiteDisabled, writeSiteDisabled } from "../_lib/site-status.js";
+import { readSiteStatus, writeSiteStatus } from "../_lib/site-status.js";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -12,8 +12,7 @@ function json(body, status = 200) {
 }
 
 export async function onRequestGet(context) {
-  const disabled = await readSiteDisabled(context.env);
-  return json({ disabled });
+  return json(await readSiteStatus(context.env));
 }
 
 export async function onRequestPut(context) {
@@ -27,8 +26,11 @@ export async function onRequestPut(context) {
   } catch {
     body = {};
   }
-  const disabled = Boolean(body?.disabled);
-  const saved = await writeSiteDisabled(context.env, disabled);
+  const patch = {};
+  if (typeof body?.disabled === "boolean") patch.disabled = body.disabled;
+  if (typeof body?.recordsDisabled === "boolean") patch.recordsDisabled = body.recordsDisabled;
+  if (!Object.keys(patch).length) return json({ error: "empty" }, 400);
+  const saved = await writeSiteStatus(context.env, patch);
   if (!saved) return json({ error: "no-store" }, 503);
-  return json({ disabled });
+  return json(saved);
 }

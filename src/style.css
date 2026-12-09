@@ -9311,17 +9311,34 @@ html[data-theme="dark"] .app-shell.cert-preview-page .navbar {
   color: var(--text-muted, #5c6b64);
 }
 
-.site-offline-actions {
-  margin-top: 22px;
-}
-
 .admin-rail-site.is-off,
-.admin-rail-site.is-off .admin-rail-link-icon {
+.admin-rail-site.is-off .admin-rail-link-icon,
+.admin-rail-records.is-off,
+.admin-rail-records.is-off .admin-rail-link-icon {
   color: #b45309;
 }
 
-.admin-rail-site.is-off:hover {
+.admin-rail-site.is-off:hover,
+.admin-rail-records.is-off:hover {
   background: color-mix(in srgb, #b45309 12%, #fff);
+}
+
+.site-offline-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.home-records-off {
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--text-dark);
+  background: color-mix(in srgb, #d97706 16%, var(--surface, #fff));
+  border: 1px solid color-mix(in srgb, #d97706 40%, var(--border, #e4e7eb));
 }
 
 .admin-site-off-banner {

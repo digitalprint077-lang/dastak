@@ -1,9 +1,30 @@
-const STORAGE_KEY = "dastak:site-disabled";
+const SITE_KEY = "dastak:site-disabled";
+const RECORDS_KEY = "dastak:records-disabled";
 
-let cached = false;
+let siteDisabled = false;
+let recordsDisabled = false;
 
 export function isSiteDisabledCached() {
-  return cached;
+  return siteDisabled;
+}
+
+export function isRecordsDisabledCached() {
+  return recordsDisabled;
+}
+
+function remember() {
+  try {
+    localStorage.setItem(SITE_KEY, siteDisabled ? "1" : "0");
+    localStorage.setItem(RECORDS_KEY, recordsDisabled ? "1" : "0");
+  } catch {
+    /* ignore quota */
+  }
+}
+
+function applyStatus(data) {
+  if (typeof data?.disabled === "boolean") siteDisabled = data.disabled;
+  if (typeof data?.recordsDisabled === "boolean") recordsDisabled = data.recordsDisabled;
+  remember();
 }
 
 export async function refreshSiteStatus() {
@@ -13,24 +34,20 @@ export async function refreshSiteStatus() {
       credentials: "same-origin",
     });
     if (res.ok) {
-      const data = await res.json();
-      cached = Boolean(data?.disabled);
-      try {
-        localStorage.setItem(STORAGE_KEY, cached ? "1" : "0");
-      } catch {
-        /* ignore quota */
-      }
-      return cached;
+      applyStatus(await res.json());
+      return siteDisabled;
     }
   } catch {
-    /* use the last known flag */
+    /* use the last known flags */
   }
   try {
-    cached = localStorage.getItem(STORAGE_KEY) === "1";
+    siteDisabled = localStorage.getItem(SITE_KEY) === "1";
+    recordsDisabled = localStorage.getItem(RECORDS_KEY) === "1";
   } catch {
-    cached = false;
+    siteDisabled = false;
+    recordsDisabled = false;
   }
-  return cached;
+  return siteDisabled;
 }
 
 export async function setSiteDisabled(disabled, syncKey) {
@@ -44,12 +61,22 @@ export async function setSiteDisabled(disabled, syncKey) {
     body: JSON.stringify({ disabled: Boolean(disabled) }),
   });
   if (!res.ok) return false;
-  cached = Boolean(disabled);
-  try {
-    localStorage.setItem(STORAGE_KEY, cached ? "1" : "0");
-  } catch {
-    /* ignore quota */
-  }
+  applyStatus(await res.json().catch(() => ({ disabled: Boolean(disabled) })));
+  return true;
+}
+
+export async function setRecordsDisabled(disabled, syncKey) {
+  const res = await fetch("/api/site-status", {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Admin-Sync-Key": syncKey,
+    },
+    body: JSON.stringify({ recordsDisabled: Boolean(disabled) }),
+  });
+  if (!res.ok) return false;
+  applyStatus(await res.json().catch(() => ({ recordsDisabled: Boolean(disabled) })));
   return true;
 }
 
@@ -60,9 +87,22 @@ export function renderSiteDisabledPage() {
         <img class="site-offline-logo" src="/images/logo-dastak.png" alt="Dastak" />
         <p class="site-offline-kicker">Dastak</p>
         <h1>The public site is off</h1>
-        <p>Pages, previews, and print sheets are paused. Staff can turn the site back on from the admin workspace.</p>
+        <p>Pages, previews, and print sheets are paused.</p>
+      </div>
+    </div>
+  `;
+}
+
+export function renderRecordsDisabledPage() {
+  return `
+    <div class="site-offline">
+      <div class="site-offline-card">
+        <img class="site-offline-logo" src="/images/logo-dastak.png" alt="Dastak" />
+        <p class="site-offline-kicker">Dastak</p>
+        <h1>Records are off</h1>
+        <p>Verify, preview, and print are paused for fitness certificates, PTA permits, PTA renewals, RTA permits, and arms licenses.</p>
         <div class="site-offline-actions">
-          <a class="btn btn-primary" href="/admin">Staff sign in</a>
+          <a class="btn btn-primary" href="/">Back to Dastak</a>
         </div>
       </div>
     </div>
