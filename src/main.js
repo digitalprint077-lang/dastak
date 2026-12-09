@@ -931,19 +931,35 @@ function adminDashboardShell(mainHtml, activeView = "overview") {
         ${adminRailNav(activeView)}
         <div class="admin-rail-foot">
           <p class="admin-rail-section-label">Account</p>
-          <button class="admin-rail-link admin-rail-link-btn admin-rail-site${isSiteDisabledCached() ? " is-off" : ""}" type="button" data-action="admin-toggle-site">
-            ${adminRailLinkContent(iconPower(), isSiteDisabledCached() ? "Enable public site" : "Disable public site")}
-          </button>
-          <button class="admin-rail-link admin-rail-link-btn admin-rail-records${isRecordsDisabledCached() ? " is-off" : ""}" type="button" data-action="admin-toggle-records">
-            ${adminRailLinkContent(iconRecords(), isRecordsDisabledCached() ? "Enable records" : "Disable records")}
-          </button>
-          <div class="admin-rail-theme">${themeToggleButton()}</div>
-          <button class="admin-rail-link admin-rail-link-btn admin-rail-password" type="button" data-action="admin-open-password">
-            ${adminRailLinkContent(iconLock(), "Password")}
-          </button>
-          <button class="admin-rail-link admin-rail-link-btn admin-rail-logout" type="button" data-action="admin-logout">
-            ${adminRailLinkContent(iconLogout(), "Log out")}
-          </button>
+          <div class="admin-rail-account">
+            <button class="admin-rail-account-row admin-rail-site${isSiteDisabledCached() ? " is-off" : " is-on"}" type="button" data-action="admin-toggle-site">
+              <span class="admin-rail-account-icon">${iconPower()}</span>
+              <span class="admin-rail-account-copy">
+                <strong>Public site</strong>
+                <em>${isSiteDisabledCached() ? "Unavailable" : "Available"}</em>
+              </span>
+              <span class="admin-rail-account-pill">${isSiteDisabledCached() ? "Off" : "On"}</span>
+            </button>
+            <button class="admin-rail-account-row admin-rail-records${isRecordsDisabledCached() ? " is-off" : " is-on"}" type="button" data-action="admin-toggle-records">
+              <span class="admin-rail-account-icon">${iconRecords()}</span>
+              <span class="admin-rail-account-copy">
+                <strong>Records</strong>
+                <em>${isRecordsDisabledCached() ? "Unavailable" : "Available"}</em>
+              </span>
+              <span class="admin-rail-account-pill">${isRecordsDisabledCached() ? "Off" : "On"}</span>
+            </button>
+            <div class="admin-rail-account-theme">${themeToggleButton()}</div>
+            <div class="admin-rail-account-actions">
+              <button class="admin-rail-account-action admin-rail-password" type="button" data-action="admin-open-password">
+                <span class="admin-rail-account-icon">${iconLock()}</span>
+                <span>Password</span>
+              </button>
+              <button class="admin-rail-account-action admin-rail-logout" type="button" data-action="admin-logout">
+                <span class="admin-rail-account-icon">${iconLogout()}</span>
+                <span>Log out</span>
+              </button>
+            </div>
+          </div>
         </div>
       </aside>
       <div class="admin-frame${activeView === "overview" ? " admin-frame-overview" : ""}">

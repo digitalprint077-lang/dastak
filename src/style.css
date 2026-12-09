@@ -2829,6 +2829,32 @@ html[data-theme="dark"] .fitness-badge-danger {
     gap: 4px;
   }
 
+  .admin-rail-account,
+  .admin-rail-account-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  .admin-rail-account-copy,
+  .admin-rail-account-pill,
+  .admin-rail-account-action span:not(.admin-rail-account-icon) {
+    display: none;
+  }
+
+  .admin-rail-account-row,
+  .admin-rail-account-action,
+  .admin-rail-account .theme-toggle {
+    width: auto;
+    justify-content: center;
+    padding: 8px;
+  }
+
   .admin-rail-logout,
   .admin-rail-password {
     padding: 8px;
@@ -3324,31 +3350,173 @@ html[data-theme="dark"] .admin-rail-service.is-active {
   border-top: 1px solid var(--admin-rail-border);
 }
 
-.admin-rail-foot .theme-toggle {
-  width: 100%;
-  justify-content: flex-start;
-  color: var(--admin-rail-muted);
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 14px;
+.admin-rail-account {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--stack-100, #e4f4ee) 62%, var(--admin-rail-bg, #fff));
+  border: 1px solid color-mix(in srgb, var(--admin-rail-border, #dfe3ea) 80%, transparent);
 }
 
-.admin-rail-foot .theme-toggle:hover {
-  background: var(--stack-100);
+.admin-rail-account-row,
+.admin-rail-account-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--admin-rail-text, #14221c);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-rail-account-row:hover,
+.admin-rail-account-action:hover,
+.admin-rail-account .theme-toggle:hover {
+  background: var(--admin-rail-bg, #fff);
+}
+
+.admin-rail-account-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #0f766e;
+  background: #fff;
+}
+
+.admin-rail-account-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+}
+
+.admin-rail-account-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.admin-rail-account-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.admin-rail-account-copy em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--admin-rail-muted, #6b7280);
+}
+
+.admin-rail-account-pill {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-rail-account-row.is-on .admin-rail-account-icon {
+  color: #0f766e;
+  background: color-mix(in srgb, #12a87c 16%, #fff);
+}
+
+.admin-rail-account-row.is-on .admin-rail-account-pill {
+  color: #0f766e;
+  background: color-mix(in srgb, #12a87c 18%, #fff);
+}
+
+.admin-rail-account-row.is-off .admin-rail-account-icon,
+.admin-rail-account-row.is-off .admin-rail-account-pill {
+  color: #b45309;
+  background: color-mix(in srgb, #d97706 16%, #fff);
+}
+
+.admin-rail-account .theme-toggle {
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--admin-rail-text, #14221c);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-rail-account-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--admin-rail-border, #dfe3ea) 75%, transparent);
+}
+
+.admin-rail-account-action {
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--admin-rail-muted, #5c6b64);
+}
+
+.admin-rail-account-action .admin-rail-account-icon {
+  width: 18px;
+  height: 18px;
+  background: transparent;
+  color: inherit;
 }
 
 .admin-rail-logout {
-  color: var(--dastak-nectarine, #d7897f);
-}
-
-.admin-rail-logout .admin-rail-link-icon {
-  color: var(--dastak-nectarine, #d7897f);
+  color: #c46b62;
 }
 
 .admin-rail-logout:hover {
-  background: color-mix(in srgb, var(--dastak-nectarine, #d7897f) 14%, #fff);
-  border-color: color-mix(in srgb, var(--dastak-nectarine, #d7897f) 40%, #fff);
   color: #b86a62;
+  background: color-mix(in srgb, #d7897f 16%, #fff);
+}
+
+html[data-theme="dark"] .admin-rail-account {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .admin-rail-account-row:hover,
+html[data-theme="dark"] .admin-rail-account-action:hover,
+html[data-theme="dark"] .admin-rail-account .theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .admin-rail-account-row.is-on .admin-rail-account-icon,
+html[data-theme="dark"] .admin-rail-account-row.is-on .admin-rail-account-pill {
+  color: #7ddec0;
+  background: rgba(18, 168, 124, 0.18);
+}
+
+html[data-theme="dark"] .admin-rail-account-row.is-off .admin-rail-account-icon,
+html[data-theme="dark"] .admin-rail-account-row.is-off .admin-rail-account-pill {
+  color: #f3c27a;
+  background: rgba(217, 119, 6, 0.18);
 }
 
 .admin-pw-overlay {
@@ -5495,9 +5663,40 @@ html[data-theme="dark"] .form-menu-chevron {
     padding: 6px;
   }
 
+  .admin-rail-account {
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .admin-rail-account-copy,
+  .admin-rail-account-pill,
+  .admin-rail-account-action span:not(.admin-rail-account-icon) {
+    display: none;
+  }
+
+  .admin-rail-account-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .admin-rail-account-row,
+  .admin-rail-account-action,
+  .admin-rail-account .theme-toggle {
+    justify-content: center;
+    padding: 8px;
+  }
+
   .admin-rail-logout,
   .admin-rail-password {
-    padding: 12px;
+    padding: 8px;
   }
 }
 
@@ -9139,6 +9338,32 @@ html[data-theme="dark"] .app-shell.cert-preview-page .navbar {
     gap: 4px;
   }
 
+  .admin-rail-account,
+  .admin-rail-account-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  .admin-rail-account-copy,
+  .admin-rail-account-pill,
+  .admin-rail-account-action span:not(.admin-rail-account-icon) {
+    display: none;
+  }
+
+  .admin-rail-account-row,
+  .admin-rail-account-action,
+  .admin-rail-account .theme-toggle {
+    width: auto;
+    justify-content: center;
+    padding: 8px;
+  }
+
   .admin-frame {
     padding-bottom: 84px;
   }
@@ -9311,17 +9536,6 @@ html[data-theme="dark"] .app-shell.cert-preview-page .navbar {
   color: var(--text-muted, #5c6b64);
 }
 
-.admin-rail-site.is-off,
-.admin-rail-site.is-off .admin-rail-link-icon,
-.admin-rail-records.is-off,
-.admin-rail-records.is-off .admin-rail-link-icon {
-  color: #b45309;
-}
-
-.admin-rail-site.is-off:hover,
-.admin-rail-records.is-off:hover {
-  background: color-mix(in srgb, #b45309 12%, #fff);
-}
 
 .site-offline-actions {
   display: flex;
