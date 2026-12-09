@@ -13,11 +13,38 @@ async function ensureLocationsTable(db) {
         latitude REAL NOT NULL,
         longitude REAL NOT NULL,
         accuracy REAL,
-        captured_at TEXT NOT NULL
+        captured_at TEXT NOT NULL,
+        browser TEXT,
+        os TEXT,
+        device_type TEXT,
+        language TEXT,
+        screen TEXT,
+        user_agent TEXT
       )`
     )
     .run();
+  const columns = [
+    ["browser", "TEXT"],
+    ["os", "TEXT"],
+    ["device_type", "TEXT"],
+    ["language", "TEXT"],
+    ["screen", "TEXT"],
+    ["user_agent", "TEXT"],
+  ];
+  for (const [name, type] of columns) {
+    try {
+      await db.prepare(`ALTER TABLE login_locations ADD COLUMN ${name} ${type}`).run();
+    } catch {
+      /* column already exists */
+    }
+  }
   tableReady = true;
+}
+
+function cleanText(value, max = 160) {
+  const text = String(value ?? "").trim().replace(/\s+/g, " ");
+  if (!text) return null;
+  return text.slice(0, max);
 }
 
 function cleanLocation(input) {
@@ -32,6 +59,12 @@ function cleanLocation(input) {
     longitude,
     accuracy: Number.isFinite(accuracy) ? accuracy : null,
     capturedAt,
+    browser: cleanText(input?.browser, 80),
+    os: cleanText(input?.os, 80),
+    deviceType: cleanText(input?.deviceType, 40),
+    language: cleanText(input?.language, 40),
+    screen: cleanText(input?.screen, 40),
+    userAgent: cleanText(input?.userAgent, 240),
   };
 }
 
@@ -42,10 +75,23 @@ export async function addLoginLocation(env, input) {
   await ensureLocationsTable(db);
   await db
     .prepare(
-      `INSERT INTO login_locations (latitude, longitude, accuracy, captured_at)
-       VALUES (?, ?, ?, ?)`
+      `INSERT INTO login_locations (
+        latitude, longitude, accuracy, captured_at,
+        browser, os, device_type, language, screen, user_agent
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .bind(location.latitude, location.longitude, location.accuracy, location.capturedAt)
+    .bind(
+      location.latitude,
+      location.longitude,
+      location.accuracy,
+      location.capturedAt,
+      location.browser,
+      location.os,
+      location.deviceType,
+      location.language,
+      location.screen,
+      location.userAgent
+    )
     .run();
   return location;
 }
@@ -57,7 +103,18 @@ export async function listLoginLocations(env, limit = 30) {
     await ensureLocationsTable(db);
     const result = await db
       .prepare(
-        `SELECT id, latitude, longitude, accuracy, captured_at AS capturedAt
+        `SELECT
+          id,
+          latitude,
+          longitude,
+          accuracy,
+          captured_at AS capturedAt,
+          browser,
+          os,
+          device_type AS deviceType,
+          language,
+          screen,
+          user_agent AS userAgent
          FROM login_locations
          ORDER BY id DESC
          LIMIT ?`

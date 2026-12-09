@@ -3195,10 +3195,15 @@ async function mountLoginLocations() {
       const coords = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
       const mapHref = `https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`;
       const accuracyLabel = Number.isFinite(accuracy) ? ` · about ${Math.round(accuracy)} m` : "";
+      const deviceParts = [item.deviceType, item.os, item.browser, item.screen, item.language]
+        .map((part) => String(part || "").trim())
+        .filter(Boolean);
+      const deviceLine = deviceParts.length ? deviceParts.join(" · ") : "Device details unavailable";
       return `<li>
         <span>
           <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
           <em>${escapeHtml(coords)}${escapeHtml(accuracyLabel)}</em>
+          <em class="admin-login-device">${escapeHtml(deviceLine)}</em>
         </span>
         <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Map</a>
       </li>`;

@@ -38,6 +38,12 @@ export async function onRequestPost(context) {
     latitude: body?.latitude,
     longitude: body?.longitude,
     accuracy: body?.accuracy,
+    browser: body?.browser,
+    os: body?.os,
+    deviceType: body?.deviceType,
+    language: body?.language,
+    screen: body?.screen,
+    userAgent: body?.userAgent,
     capturedAt: new Date().toISOString(),
   });
   if (!saved) return json({ error: "no-store" }, 503);

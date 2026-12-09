@@ -5089,6 +5089,11 @@ html[data-theme="dark"] .admin-login-submit:hover:not(:disabled) {
   color: var(--text-muted, #5c6b64);
 }
 
+.admin-login-locations-items .admin-login-device {
+  margin-top: 4px;
+  color: var(--text-dark, #14221c);
+}
+
 .admin-login-locations-items a {
   flex-shrink: 0;
   font-size: 13px;

@@ -5,7 +5,57 @@ function adminHeaders(syncKey) {
   };
 }
 
+function matchFirst(ua, patterns) {
+  for (const [re, label] of patterns) {
+    const match = ua.match(re);
+    if (match) return typeof label === "function" ? label(match) : label;
+  }
+  return "";
+}
+
+export function readSignInDevice() {
+  const ua = String(navigator.userAgent || "");
+  const browser =
+    matchFirst(ua, [
+      [/Edg\/([\d.]+)/, (m) => `Edge ${m[1]}`],
+      [/OPR\/([\d.]+)/, (m) => `Opera ${m[1]}`],
+      [/Chrome\/([\d.]+)/, (m) => `Chrome ${m[1]}`],
+      [/Firefox\/([\d.]+)/, (m) => `Firefox ${m[1]}`],
+      [/Version\/([\d.]+).*Safari/, (m) => `Safari ${m[1]}`],
+      [/Safari\/([\d.]+)/, (m) => `Safari ${m[1]}`],
+    ]) || "Unknown browser";
+  const os =
+    matchFirst(ua, [
+      [/Windows NT 10\.0/, "Windows 10/11"],
+      [/Windows NT 6\.3/, "Windows 8.1"],
+      [/Windows NT 6\.1/, "Windows 7"],
+      [/Mac OS X ([\d_]+)/, (m) => `macOS ${m[1].replace(/_/g, ".")}`],
+      [/Android ([\d.]+)/, (m) => `Android ${m[1]}`],
+      [/iPhone OS ([\d_]+)/, (m) => `iOS ${m[1].replace(/_/g, ".")}`],
+      [/iPad; CPU OS ([\d_]+)/, (m) => `iPadOS ${m[1].replace(/_/g, ".")}`],
+      [/Linux/, "Linux"],
+    ]) || "Unknown OS";
+  const deviceType = /Mobi|Android.*Mobile|iPhone|iPod/i.test(ua)
+    ? "Phone"
+    : /iPad|Tablet|Android(?!.*Mobile)/i.test(ua)
+      ? "Tablet"
+      : "Desktop";
+  const language = String(navigator.language || "").trim() || "—";
+  const width = Number(window.screen?.width) || 0;
+  const height = Number(window.screen?.height) || 0;
+  const screen = width && height ? `${width}×${height}` : "—";
+  return {
+    browser,
+    os,
+    deviceType,
+    language,
+    screen,
+    userAgent: ua.slice(0, 240),
+  };
+}
+
 export async function saveLoginLocation(location, syncKey) {
+  const device = readSignInDevice();
   const res = await fetch("/api/login-locations", {
     method: "POST",
     credentials: "same-origin",
@@ -14,6 +64,7 @@ export async function saveLoginLocation(location, syncKey) {
       latitude: location?.latitude,
       longitude: location?.longitude,
       accuracy: location?.accuracy,
+      ...device,
     }),
   });
   return res.ok;

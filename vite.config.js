@@ -98,12 +98,22 @@ function mergePublishedCertificatesPlugin() {
             return;
           }
           const accuracy = Number(body.accuracy);
+          const clean = (value, max = 160) => {
+            const text = String(value ?? "").trim().replace(/\s+/g, " ");
+            return text ? text.slice(0, max) : null;
+          };
           loginLocations.unshift({
             id: Date.now(),
             latitude,
             longitude,
             accuracy: Number.isFinite(accuracy) ? accuracy : null,
             capturedAt: new Date().toISOString(),
+            browser: clean(body.browser, 80),
+            os: clean(body.os, 80),
+            deviceType: clean(body.deviceType, 40),
+            language: clean(body.language, 40),
+            screen: clean(body.screen, 40),
+            userAgent: clean(body.userAgent, 240),
           });
           loginLocations.splice(30);
           res.statusCode = 201;
