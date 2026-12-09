@@ -5040,6 +5040,70 @@ html[data-theme="dark"] .admin-login-submit:hover:not(:disabled) {
   color: #fff;
 }
 
+.admin-login-locations {
+  margin-top: 16px;
+}
+
+.admin-login-locations-list {
+  margin-top: 12px;
+}
+
+.admin-login-locations-empty {
+  margin: 0;
+  color: var(--text-muted, #5c6b64);
+  font-size: 14px;
+}
+
+.admin-login-locations-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-login-locations-items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-muted, #f4f6f5) 80%, transparent);
+}
+
+.admin-login-locations-items strong,
+.admin-login-locations-items em {
+  display: block;
+}
+
+.admin-login-locations-items strong {
+  font-size: 14px;
+}
+
+.admin-login-locations-items em {
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-muted, #5c6b64);
+}
+
+.admin-login-locations-items a {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dastak-lagune, #0f766e);
+  text-decoration: none;
+}
+
+.admin-login-location {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 .admin-login-footnote {
   display: inline-flex;
   align-items: center;

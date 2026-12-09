@@ -8,6 +8,8 @@ import { applyTheme, syncThemeToggleUI, themeToggleButton, toggleTheme } from ".
 import {
   isAdminLoggedIn,
   loginAdmin,
+  adminPasswordMatches,
+  requestLoginLocation,
   logoutAdmin,
   requireAdmin,
   startAdminIdleGuard,
@@ -20,6 +22,7 @@ import {
   MIN_ADMIN_PASSWORD_LENGTH,
   getAdminSyncKey,
 } from "./admin.js";
+import { fetchLoginLocations, saveLoginLocation } from "./login-locations.js";
 import {
   isRecordsDisabledCached,
   isSiteDisabledCached,
@@ -1855,7 +1858,7 @@ function adminLoginPage() {
         <p class="admin-login-welcome">Staff workspace</p>
         <main class="admin-login-card">
           <h1 class="admin-login-heading">Sign in</h1>
-          <p class="admin-login-lead">Enter your password to open the workspace for KP digital services.</p>
+          <p class="admin-login-lead">Enter your password to open the workspace for KP digital services. Location is required.</p>
           <form id="admin-login-form" class="admin-login-form" autocomplete="off">
             <label class="form-field" for="admin-password">
               <span class="form-label">Password</span>
@@ -1879,6 +1882,7 @@ function adminLoginPage() {
               Continue ${iconArrowRight()}
             </button>
           </form>
+          <p class="admin-login-location">Allow location when the browser asks. Sign-in stops if location is blocked.</p>
           <p class="admin-login-footnote">${iconLock()} Authorized staff only</p>
         </main>
       </div>
@@ -3154,6 +3158,52 @@ function renderAnalyticsDashboard(kind = "fitness") {
       </section>
     </div>
   `;
+}
+
+function formatLoginWhen(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown time";
+  return date.toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+async function mountLoginLocations() {
+  const list = document.getElementById("admin-login-locations-list");
+  if (!list || !isAdminLoggedIn()) return;
+  let items = [];
+  try {
+    items = await fetchLoginLocations(getAdminSyncKey());
+  } catch {
+    items = [];
+  }
+  if (!document.getElementById("admin-login-locations-list")) return;
+  const target = document.getElementById("admin-login-locations-list");
+  if (!items.length) {
+    target.innerHTML = `<p class="admin-login-locations-empty">No sign-in locations yet.</p>`;
+    return;
+  }
+  target.innerHTML = `<ul class="admin-login-locations-items">${items
+    .map((item) => {
+      const latitude = Number(item.latitude);
+      const longitude = Number(item.longitude);
+      const accuracy = Number(item.accuracy);
+      const coords = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+      const mapHref = `https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`;
+      const accuracyLabel = Number.isFinite(accuracy) ? ` · about ${Math.round(accuracy)} m` : "";
+      return `<li>
+        <span>
+          <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
+          <em>${escapeHtml(coords)}${escapeHtml(accuracyLabel)}</em>
+        </span>
+        <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Map</a>
+      </li>`;
+    })
+    .join("")}</ul>`;
 }
 
 function bindAdminOverviewLinks() {
@@ -4876,11 +4926,31 @@ function bindActions() {
     loginForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const password = loginForm.querySelector('[name="password"]')?.value ?? "";
-      if (!loginAdmin(password)) {
+      if (!adminPasswordMatches(password)) {
         showToast("Incorrect password");
         return;
       }
-      navigate("/admin/dashboard");
+      const submit = loginForm.querySelector(".admin-login-submit");
+      if (submit) submit.disabled = true;
+      void requestLoginLocation()
+        .then(async (location) => {
+          if (!loginAdmin(password, location)) {
+            showToast("Location is required to sign in");
+            return;
+          }
+          const saved = await saveLoginLocation(location, getAdminSyncKey());
+          if (!saved) showToast("Signed in. The location was not saved.");
+          navigate("/admin/dashboard");
+        })
+        .catch((error) => {
+          const code = Number(error?.code);
+          if (code === 1) showToast("Allow location to sign in");
+          else if (code === 0) showToast("This browser cannot share location");
+          else showToast("Location is required to sign in");
+        })
+        .finally(() => {
+          if (submit) submit.disabled = false;
+        });
     });
   }
 
@@ -5065,6 +5135,7 @@ function bindActions() {
       const page = document.getElementById("admin-overview-page");
       if (page) page.outerHTML = renderAdminOverviewPage(rows, permitRows, rtaPermitRows, armsLicenseRows, renewalPermitRows);
       bindAdminOverviewLinks();
+      void mountLoginLocations();
     })();
   }
 

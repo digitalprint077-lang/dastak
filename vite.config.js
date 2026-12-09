@@ -42,6 +42,7 @@ function mergePublishedCertificatesPlugin() {
       const localArmsLicenses = new Map();
       let siteDisabled = false;
       let recordsDisabled = false;
+      const loginLocations = [];
 
       const permitListPayload = (store) =>
         [...store.values()].map((row) => ({
@@ -68,6 +69,49 @@ function mergePublishedCertificatesPlugin() {
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0] || "";
+        if (url === "/api/login-locations" && (req.method === "GET" || req.method === "POST")) {
+          if (req.headers["x-admin-sync-key"] !== adminKey) {
+            res.statusCode = 401;
+            res.end("Unauthorized");
+            return;
+          }
+          if (req.method === "GET") {
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json");
+            res.setHeader("Cache-Control", "no-store");
+            res.end(JSON.stringify({ items: loginLocations }));
+            return;
+          }
+          let body = {};
+          try {
+            body = JSON.parse((await readBody(req)) || "{}");
+          } catch {
+            res.statusCode = 400;
+            res.end("Bad request");
+            return;
+          }
+          const latitude = Number(body.latitude);
+          const longitude = Number(body.longitude);
+          if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            res.statusCode = 400;
+            res.end("Bad request");
+            return;
+          }
+          const accuracy = Number(body.accuracy);
+          loginLocations.unshift({
+            id: Date.now(),
+            latitude,
+            longitude,
+            accuracy: Number.isFinite(accuracy) ? accuracy : null,
+            capturedAt: new Date().toISOString(),
+          });
+          loginLocations.splice(30);
+          res.statusCode = 201;
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(JSON.stringify({ ok: true }));
+          return;
+        }
         if (url === "/api/site-status" && req.method === "GET") {
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/json");

@@ -103,6 +103,10 @@ function sessionIdleExpired(session, now = Date.now()) {
 export function isAdminLoggedIn() {
   const session = readSession();
   if (!session?.sessionId) return false;
+  if (!isLoginLocation(session.location)) {
+    sessionStorage.removeItem(SESSION_KEY);
+    return false;
+  }
   if (!session.lastActivityAt) {
     session.lastActivityAt = Date.now();
     session.expiresAt = Date.now() + IDLE_MS;
@@ -128,8 +132,41 @@ export function touchAdminSession() {
   writeSession(session);
 }
 
-export function loginAdmin(password) {
-  if (password !== adminPassword()) return false;
+function isLoginLocation(location) {
+  return Number.isFinite(Number(location?.latitude)) && Number.isFinite(Number(location?.longitude));
+}
+
+export function adminPasswordMatches(password) {
+  return password === adminPassword();
+}
+
+export function requestLoginLocation() {
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    return Promise.reject(Object.assign(new Error("unsupported"), { code: 0 }));
+  }
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = Number(position?.coords?.latitude);
+        const longitude = Number(position?.coords?.longitude);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+          reject(Object.assign(new Error("unavailable"), { code: 2 }));
+          return;
+        }
+        resolve({
+          latitude,
+          longitude,
+          accuracy: Number(position.coords.accuracy),
+        });
+      },
+      (error) => reject(error),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+export function loginAdmin(password, location) {
+  if (!adminPasswordMatches(password) || !isLoginLocation(location)) return false;
 
   const sessionId =
     typeof crypto !== "undefined" && crypto.randomUUID
@@ -143,6 +180,12 @@ export function loginAdmin(password) {
     lastActivityAt: now,
     expiresAt: now + IDLE_MS,
     syncKey: defaultAdminPassword(),
+    location: {
+      latitude: Number(location.latitude),
+      longitude: Number(location.longitude),
+      accuracy: Number.isFinite(Number(location.accuracy)) ? Number(location.accuracy) : null,
+      capturedAt: now,
+    },
   });
   return true;
 }
