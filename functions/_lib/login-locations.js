@@ -59,12 +59,29 @@ function cleanLocation(input) {
     longitude,
     accuracy: Number.isFinite(accuracy) ? accuracy : null,
     capturedAt,
-    browser: cleanText(input?.browser, 80),
-    os: cleanText(input?.os, 80),
-    deviceType: cleanText(input?.deviceType, 40),
+    browser: cleanText(input?.browser ?? input?.Browser, 80),
+    os: cleanText(input?.os ?? input?.OS, 80),
+    deviceType: cleanText(input?.deviceType ?? input?.device_type, 40),
     language: cleanText(input?.language, 40),
     screen: cleanText(input?.screen, 40),
-    userAgent: cleanText(input?.userAgent, 240),
+    userAgent: cleanText(input?.userAgent ?? input?.user_agent, 240),
+  };
+}
+
+function normalizeRow(row) {
+  if (!row || typeof row !== "object") return row;
+  return {
+    id: row.id,
+    latitude: row.latitude,
+    longitude: row.longitude,
+    accuracy: row.accuracy,
+    capturedAt: row.capturedAt ?? row.captured_at,
+    browser: row.browser ?? null,
+    os: row.os ?? null,
+    deviceType: row.deviceType ?? row.device_type ?? null,
+    language: row.language ?? null,
+    screen: row.screen ?? null,
+    userAgent: row.userAgent ?? row.user_agent ?? null,
   };
 }
 
@@ -73,26 +90,51 @@ export async function addLoginLocation(env, input) {
   const db = getD1(env);
   if (!location || !db) return null;
   await ensureLocationsTable(db);
-  await db
-    .prepare(
-      `INSERT INTO login_locations (
-        latitude, longitude, accuracy, captured_at,
-        browser, os, device_type, language, screen, user_agent
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      location.latitude,
-      location.longitude,
-      location.accuracy,
-      location.capturedAt,
-      location.browser,
-      location.os,
-      location.deviceType,
-      location.language,
-      location.screen,
-      location.userAgent
-    )
-    .run();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO login_locations (
+          latitude, longitude, accuracy, captured_at,
+          browser, os, device_type, language, screen, user_agent
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        location.latitude,
+        location.longitude,
+        location.accuracy,
+        location.capturedAt,
+        location.browser,
+        location.os,
+        location.deviceType,
+        location.language,
+        location.screen,
+        location.userAgent
+      )
+      .run();
+  } catch {
+    tableReady = false;
+    await ensureLocationsTable(db);
+    await db
+      .prepare(
+        `INSERT INTO login_locations (
+          latitude, longitude, accuracy, captured_at,
+          browser, os, device_type, language, screen, user_agent
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        location.latitude,
+        location.longitude,
+        location.accuracy,
+        location.capturedAt,
+        location.browser,
+        location.os,
+        location.deviceType,
+        location.language,
+        location.screen,
+        location.userAgent
+      )
+      .run();
+  }
   return location;
 }
 
@@ -101,27 +143,40 @@ export async function listLoginLocations(env, limit = 30) {
   if (!db) return [];
   try {
     await ensureLocationsTable(db);
-    const result = await db
-      .prepare(
-        `SELECT
-          id,
-          latitude,
-          longitude,
-          accuracy,
-          captured_at AS capturedAt,
-          browser,
-          os,
-          device_type AS deviceType,
-          language,
-          screen,
-          user_agent AS userAgent
-         FROM login_locations
-         ORDER BY id DESC
-         LIMIT ?`
-      )
-      .bind(Math.min(Math.max(Number(limit) || 30, 1), 100))
-      .all();
-    return result?.results ?? [];
+    let result;
+    try {
+      result = await db
+        .prepare(
+          `SELECT
+            id,
+            latitude,
+            longitude,
+            accuracy,
+            captured_at AS capturedAt,
+            browser,
+            os,
+            device_type AS deviceType,
+            language,
+            screen,
+            user_agent AS userAgent
+           FROM login_locations
+           ORDER BY id DESC
+           LIMIT ?`
+        )
+        .bind(Math.min(Math.max(Number(limit) || 30, 1), 100))
+        .all();
+    } catch {
+      result = await db
+        .prepare(
+          `SELECT id, latitude, longitude, accuracy, captured_at AS capturedAt
+           FROM login_locations
+           ORDER BY id DESC
+           LIMIT ?`
+        )
+        .bind(Math.min(Math.max(Number(limit) || 30, 1), 100))
+        .all();
+    }
+    return (result?.results ?? []).map(normalizeRow);
   } catch {
     return [];
   }

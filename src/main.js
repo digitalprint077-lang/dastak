@@ -3198,12 +3198,14 @@ async function mountLoginLocations() {
       const deviceParts = [item.deviceType, item.os, item.browser, item.screen, item.language]
         .map((part) => String(part || "").trim())
         .filter(Boolean);
-      const deviceLine = deviceParts.length ? deviceParts.join(" · ") : "Device details unavailable";
+      const deviceLine = deviceParts.length
+        ? `<em class="admin-login-device">${escapeHtml(deviceParts.join(" · "))}</em>`
+        : "";
       return `<li>
         <span>
           <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
           <em>${escapeHtml(coords)}${escapeHtml(accuracyLabel)}</em>
-          <em class="admin-login-device">${escapeHtml(deviceLine)}</em>
+          ${deviceLine}
         </span>
         <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Map</a>
       </li>`;

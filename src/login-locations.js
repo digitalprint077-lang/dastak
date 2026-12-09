@@ -70,6 +70,20 @@ export async function saveLoginLocation(location, syncKey) {
   return res.ok;
 }
 
+function normalizeLoginItem(item) {
+  if (!item || typeof item !== "object") return item;
+  return {
+    ...item,
+    capturedAt: item.capturedAt ?? item.captured_at,
+    deviceType: item.deviceType ?? item.device_type ?? "",
+    browser: item.browser ?? "",
+    os: item.os ?? "",
+    language: item.language ?? "",
+    screen: item.screen ?? "",
+    userAgent: item.userAgent ?? item.user_agent ?? "",
+  };
+}
+
 export async function fetchLoginLocations(syncKey) {
   const res = await fetch("/api/login-locations", {
     cache: "no-store",
@@ -78,5 +92,5 @@ export async function fetchLoginLocations(syncKey) {
   });
   if (!res.ok) return [];
   const data = await res.json().catch(() => ({}));
-  return Array.isArray(data?.items) ? data.items : [];
+  return Array.isArray(data?.items) ? data.items.map(normalizeLoginItem) : [];
 }
