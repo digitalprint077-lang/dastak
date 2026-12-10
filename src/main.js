@@ -479,6 +479,38 @@ function iconMap() {
   return iconSvg(`<polygon points="1 6 9 2 15 6 23 2 23 18 15 22 9 18 1 22"/><line x1="9" x2="9" y1="2" y2="18"/><line x1="15" x2="15" y1="6" y2="22"/>`);
 }
 
+function iconPhone() {
+  return iconSvg(
+    `<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>`
+  );
+}
+
+function iconDesktop() {
+  return iconSvg(
+    `<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>`
+  );
+}
+
+function iconTablet() {
+  return iconSvg(
+    `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>`
+  );
+}
+
+function deviceIconForType(deviceType) {
+  const type = String(deviceType || "").toLowerCase();
+  if (type.includes("phone") || type.includes("mobile")) return iconPhone();
+  if (type.includes("tablet") || type.includes("ipad")) return iconTablet();
+  return iconDesktop();
+}
+
+function deviceToneClass(deviceType) {
+  const type = String(deviceType || "").toLowerCase();
+  if (type.includes("phone") || type.includes("mobile")) return "is-phone";
+  if (type.includes("tablet") || type.includes("ipad")) return "is-tablet";
+  return "is-desktop";
+}
+
 function iconRoutePermit() {
   return iconSvg(
     `<path d="M5 16V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V16"/><path d="M4 16h16"/><path d="M7 10h4"/><path d="M13 10h4"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/><path d="M5 13h14"/>`
@@ -3540,11 +3572,14 @@ async function mountScanEvents() {
       const isLatest = index === 0;
       const kind = scanKindLabel(item.kind);
       const title = item.label || item.trackingId || item.token || "Record";
+      const deviceLabel = item.deviceType || "Desktop";
+      const deviceTone = deviceToneClass(deviceLabel);
       return `<article class="admin-scan-entry${isLatest ? " is-latest" : ""}" role="listitem">
         <div class="admin-scan-entry-rail" aria-hidden="true"><span class="admin-scan-entry-dot"></span></div>
         <div class="admin-scan-entry-body">
           <div class="admin-scan-entry-head">
             <div class="admin-scan-entry-title">
+              <span class="admin-device-mark ${deviceTone}" title="${escapeHtml(deviceLabel)}" aria-label="${escapeHtml(deviceLabel)}">${deviceIconForType(deviceLabel)}</span>
               <span class="admin-scan-entry-kind">${escapeHtml(kind)}</span>
               <strong>${escapeHtml(title)}</strong>
               ${isLatest ? `<span class="admin-scan-entry-badge">Latest</span>` : ""}
@@ -3608,6 +3643,8 @@ async function mountLoginLocations() {
         item.language ? ["Lang", item.language] : null,
       ].filter(Boolean);
       const isLatest = index === 0;
+      const deviceLabel = item.deviceType || "Desktop";
+      const deviceTone = deviceToneClass(deviceLabel);
       return `<article class="admin-login-entry${isLatest ? " is-latest" : ""}" role="listitem">
         <div class="admin-login-entry-rail" aria-hidden="true">
           <span class="admin-login-entry-dot"></span>
@@ -3615,6 +3652,7 @@ async function mountLoginLocations() {
         <div class="admin-login-entry-body">
           <div class="admin-login-entry-head">
             <div class="admin-login-entry-title">
+              <span class="admin-device-mark ${deviceTone}" title="${escapeHtml(deviceLabel)}" aria-label="${escapeHtml(deviceLabel)}">${deviceIconForType(deviceLabel)}</span>
               <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
               ${isLatest ? `<span class="admin-login-entry-badge">Latest</span>` : ""}
             </div>

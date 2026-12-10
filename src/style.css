@@ -5040,6 +5040,38 @@ html[data-theme="dark"] .admin-login-submit:hover:not(:disabled) {
   color: #fff;
 }
 
+.admin-device-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(160deg, #12a87c, #0f766e);
+  box-shadow: 0 8px 16px rgba(15, 118, 110, 0.18);
+}
+
+.admin-device-mark svg {
+  width: 17px;
+  height: 17px;
+}
+
+.admin-device-mark.is-phone {
+  background: linear-gradient(160deg, #38bdf8, #0284c7);
+  box-shadow: 0 8px 16px rgba(2, 132, 199, 0.2);
+}
+
+.admin-device-mark.is-tablet {
+  background: linear-gradient(160deg, #818cf8, #4f46e5);
+  box-shadow: 0 8px 16px rgba(79, 70, 229, 0.2);
+}
+
+.admin-device-mark.is-desktop {
+  background: linear-gradient(160deg, #12a87c, #0f766e);
+  box-shadow: 0 8px 16px rgba(15, 118, 110, 0.18);
+}
+
 .admin-scan-events,
 .admin-login-locations {
   margin-top: 16px;
