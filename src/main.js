@@ -418,6 +418,12 @@ function iconRecords() {
   return iconSvg(`<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 6-6"/>`);
 }
 
+function iconPin() {
+  return iconSvg(
+    `<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>`
+  );
+}
+
 function iconLock() {
   return iconSvg(
     `<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`
@@ -1878,17 +1884,321 @@ function adminLoginPage() {
                 </button>
               </div>
             </label>
-            <button class="btn btn-primary admin-login-submit" type="submit">
-              Continue ${iconArrowRight()}
-            </button>
+            <div id="admin-login-loc-banner" class="admin-login-loc-banner" hidden role="alert">
+              <span class="admin-login-loc-banner-icon" aria-hidden="true">${iconPin()}</span>
+              <p>Location permission is blocked. Click <strong>Enable Location</strong> for instructions.</p>
+            </div>
+            <div class="admin-login-actions" id="admin-login-actions">
+              <button class="admin-login-enable-loc" id="admin-login-enable-loc" type="button" hidden>
+                ${iconPin()} Enable Location
+              </button>
+              <button class="btn btn-primary admin-login-submit" type="submit">
+                Continue ${iconArrowRight()}
+              </button>
+            </div>
           </form>
-          <p class="admin-login-location">Allow location when the browser asks. Sign-in stops if location is blocked.</p>
+          <p class="admin-login-location" id="admin-login-location-note">After the password, a location popup opens. Sign-in stops if location is blocked.</p>
           <p class="admin-login-footnote">${iconLock()} Authorized staff only</p>
         </main>
+      </div>
+      <div id="admin-login-location-overlay" class="admin-login-loc-overlay" hidden>
+        <div class="admin-login-loc-card" role="dialog" aria-modal="true" aria-labelledby="admin-login-loc-title" data-loc-mode="ask">
+          <div class="admin-login-loc-brand">
+            <div class="admin-login-loc-brand-main">
+              <img class="admin-login-loc-logo" src="/images/logo-dastak.png" alt="" />
+              <div>
+                <p class="admin-login-loc-kicker">Dastak staff access</p>
+                <p class="admin-login-loc-secure">Identity verified · location check</p>
+              </div>
+            </div>
+            <span class="admin-login-loc-badge" id="admin-login-loc-badge">Step 2 of 2</span>
+          </div>
+          <div class="admin-login-loc-progress" aria-hidden="true">
+            <div class="admin-login-loc-steps">
+              <span class="is-done"><em>✓</em><span>Password</span></span>
+              <span class="admin-login-loc-step-line" aria-hidden="true"></span>
+              <span class="is-current" id="admin-login-loc-step-current"><em>2</em><span>Location</span></span>
+            </div>
+          </div>
+          <div class="admin-login-loc-head">
+            <span class="admin-login-loc-icon" aria-hidden="true">${iconPin()}</span>
+            <div>
+              <h2 id="admin-login-loc-title" class="admin-login-loc-title">Confirm your location</h2>
+              <p class="admin-login-loc-lead" id="admin-login-loc-lead">We record the place and device for this staff sign-in.</p>
+            </div>
+          </div>
+          <div class="admin-login-loc-body" id="admin-login-loc-body"></div>
+          <p class="admin-login-loc-error" id="admin-login-loc-error" role="alert" hidden></p>
+          <div class="admin-login-loc-actions" id="admin-login-loc-actions"></div>
+          <div class="admin-login-loc-trust" id="admin-login-loc-trust">
+            ${iconLock()}
+            <span>Saved only for staff audit · not shown on the public site</span>
+          </div>
+        </div>
       </div>
       <div class="toast" id="toast"></div>
     </div>
   `;
+}
+
+function closeLoginLocationPopup() {
+  const overlay = document.getElementById("admin-login-location-overlay");
+  if (overlay) overlay.hidden = true;
+}
+
+function setLoginLocationBlockedUi(blocked) {
+  const banner = document.getElementById("admin-login-loc-banner");
+  const enableBtn = document.getElementById("admin-login-enable-loc");
+  const actions = document.getElementById("admin-login-actions");
+  const note = document.getElementById("admin-login-location-note");
+  if (banner) banner.hidden = !blocked;
+  if (enableBtn) enableBtn.hidden = !blocked;
+  if (actions) actions.classList.toggle("is-loc-blocked", Boolean(blocked));
+  if (note) {
+    note.textContent = blocked
+      ? "Enable location, then continue with your password."
+      : "After the password, a location popup opens. Sign-in stops if location is blocked.";
+  }
+}
+
+async function refreshLoginLocationPermission() {
+  try {
+    if (!navigator?.permissions?.query) return;
+    const status = await navigator.permissions.query({ name: "geolocation" });
+    setLoginLocationBlockedUi(status.state === "denied");
+    status.onchange = () => {
+      setLoginLocationBlockedUi(status.state === "denied");
+    };
+  } catch {
+    /* Permissions API unavailable — banner shows after a blocked request. */
+  }
+}
+
+function setLoginLocationError(message) {
+  const el = document.getElementById("admin-login-loc-error");
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  el.hidden = false;
+  el.textContent = message;
+}
+
+function paintLoginLocationPopup(state) {
+  const overlay = document.getElementById("admin-login-location-overlay");
+  const card = overlay?.querySelector(".admin-login-loc-card");
+  const lead = document.getElementById("admin-login-loc-lead");
+  const title = document.getElementById("admin-login-loc-title");
+  const badge = document.getElementById("admin-login-loc-badge");
+  const step = document.getElementById("admin-login-loc-step-current");
+  const body = document.getElementById("admin-login-loc-body");
+  const actions = document.getElementById("admin-login-loc-actions");
+  if (!overlay || !body || !actions) return;
+  overlay.hidden = false;
+  if (card) card.setAttribute("data-loc-mode", state.mode);
+  setLoginLocationError("");
+
+  if (state.mode === "ask") {
+    if (title) title.textContent = "Confirm your location";
+    if (lead) lead.textContent = "We record the place and device for this staff sign-in.";
+    if (badge) badge.textContent = "Step 2 of 2";
+    if (step) step.innerHTML = `<em>2</em><span>Location</span>`;
+    body.innerHTML = `
+      <div class="admin-login-loc-panel">
+        <div class="admin-login-loc-visual" aria-hidden="true">
+          <span class="admin-login-loc-pulse"></span>
+          <span class="admin-login-loc-pulse admin-login-loc-pulse-delay"></span>
+          <span class="admin-login-loc-visual-pin">${iconPin()}</span>
+        </div>
+        <div class="admin-login-loc-panel-main">
+          <p class="admin-login-loc-copy">Allow location when the browser asks. This completes secure staff sign-in.</p>
+          <div class="admin-login-loc-meta">
+            <span>${iconPin()} Place</span>
+            <span>${iconActivity()} Device</span>
+            <span>${iconLock()} Audit log</span>
+          </div>
+          <ul class="admin-login-loc-points">
+            <li>Attached to this sign-in only</li>
+            <li>Listed on the dashboard with a map link</li>
+            <li>Sign-in stops if location is blocked</li>
+          </ul>
+        </div>
+      </div>
+    `;
+    actions.innerHTML = `
+      <button class="btn btn-primary admin-login-loc-primary" type="button" data-login-loc-action="allow">${iconPin()} Share location</button>
+      <button class="btn btn-ghost admin-login-loc-secondary" type="button" data-login-loc-action="cancel">Cancel sign-in</button>
+    `;
+    return;
+  }
+
+  if (state.mode === "loading") {
+    if (title) title.textContent = "Finding your place";
+    if (lead) lead.textContent = "Respond to the browser location prompt to continue.";
+    if (badge) badge.textContent = "Locating";
+    if (step) step.innerHTML = `<em>…</em><span>Locating</span>`;
+    body.innerHTML = `
+      <div class="admin-login-loc-panel admin-login-loc-panel-busy">
+        <span class="admin-login-loc-spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Requesting coordinates</strong>
+          <p>Waiting for the browser to share your location.</p>
+        </div>
+      </div>
+    `;
+    actions.innerHTML = `<button class="btn btn-primary admin-login-loc-primary" type="button" disabled>Sharing location…</button>`;
+    return;
+  }
+
+  if (state.mode === "ready") {
+    if (title) title.textContent = "Location confirmed";
+    if (lead) lead.textContent = "Place verified. Open the workspace to continue.";
+    if (badge) badge.textContent = "Verified";
+    if (step) step.innerHTML = `<em>✓</em><span>Confirmed</span>`;
+    body.innerHTML = `
+      <div class="admin-login-loc-result">
+        <div class="admin-login-loc-result-top">
+          <span class="admin-login-loc-result-mark" aria-hidden="true">${iconPin()}</span>
+          <div>
+            <p class="admin-login-loc-result-label">Sign-in place</p>
+            <strong>Location recorded for this session</strong>
+            <span class="admin-login-loc-accuracy">Saved for staff audit</span>
+          </div>
+        </div>
+        <div class="admin-login-loc-result-actions">
+          <span class="admin-login-loc-verified">Ready for workspace</span>
+        </div>
+      </div>
+    `;
+    actions.innerHTML = `
+      <button class="btn btn-primary admin-login-loc-primary" type="button" data-login-loc-action="continue">Open workspace ${iconArrowRight()}</button>
+      <button class="btn btn-ghost admin-login-loc-secondary" type="button" data-login-loc-action="cancel">Cancel sign-in</button>
+    `;
+    return;
+  }
+
+  if (state.mode === "error") {
+    if (title) title.textContent = "Location Permission Blocked";
+    if (lead) lead.textContent = "Your browser has blocked location access. To enable it:";
+    if (badge) badge.textContent = "Blocked";
+    if (step) step.innerHTML = `<em>!</em><span>Needed</span>`;
+    const iconLockInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-lock" aria-hidden="true">${iconLock()}</span>`;
+    const iconInfoInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-info" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>`;
+    const iconSettingsInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-settings" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>`;
+    body.innerHTML = `
+      <div class="admin-login-loc-blocked">
+        <div class="admin-login-loc-blocked-icon" aria-hidden="true">!</div>
+        <h2 class="admin-login-loc-blocked-title">Location Permission Blocked</h2>
+        <p class="admin-login-loc-blocked-lead">Your browser has blocked location access. To enable it:</p>
+        <ol class="admin-login-loc-blocked-steps">
+          <li>Click the <strong>lock icon</strong> ${iconLockInline} or <strong>info icon</strong> ${iconInfoInline} or <strong>settings icon</strong> ${iconSettingsInline} in your browser's address bar</li>
+          <li>Find <strong>"Location"</strong> or <strong>"Site Settings"</strong></li>
+          <li>Change permission from <strong>"Block"</strong> to <strong>"Allow"</strong></li>
+          <li>Refresh this page</li>
+        </ol>
+        <ol class="admin-login-loc-blocked-steps admin-login-loc-blocked-steps-ur" lang="ur" dir="rtl">
+          <li>اپنے براؤزر کے ایڈریس بار میں ${iconLockInline} لاک آئیکن یا ${iconInfoInline} انفو آئیکن یا ${iconSettingsInline} سیٹنگز آئیکن پر کلک کریں</li>
+          <li><strong>"لوکیشن"</strong> یا <strong>"سائٹ سیٹنگز"</strong> تلاش کریں</li>
+          <li>پرمیشن کو <strong>"بلاک"</strong> سے <strong>"الاؤ"</strong> میں تبدیل کریں</li>
+          <li>اس صفحہ کو ریفریش کریں</li>
+        </ol>
+        <div class="admin-login-loc-blocked-tutorial">
+          <strong>Video Tutorial:</strong>
+          <a href="https://support.google.com/chrome/answer/142065" target="_blank" rel="noopener noreferrer">Watch How to Enable Location</a>
+        </div>
+      </div>
+    `;
+    actions.innerHTML = `
+      <button class="admin-login-loc-enabled-btn" type="button" data-login-loc-action="allow">I Have Enabled It</button>
+      <button class="admin-login-loc-close-btn" type="button" data-login-loc-action="cancel">Close</button>
+    `;
+  }
+}
+
+async function completeLoginWithLocation(password, location) {
+  if (!loginAdmin(password, location)) {
+    paintLoginLocationPopup({ mode: "error", message: "Location is required to sign in." });
+    return;
+  }
+  const saved = await saveLoginLocation(location, getAdminSyncKey());
+  if (!saved) showToast("Signed in. The location was not saved.");
+  closeLoginLocationPopup();
+  navigate("/admin/dashboard");
+}
+
+function bindLoginLocationPopup() {
+  const overlay = document.getElementById("admin-login-location-overlay");
+  const enableBtn = document.getElementById("admin-login-enable-loc");
+  if (enableBtn && enableBtn.dataset.bound !== "1") {
+    enableBtn.dataset.bound = "1";
+    enableBtn.addEventListener("click", () => {
+      const form = document.getElementById("admin-login-form");
+      const password = form?.querySelector('[name="password"]')?.value ?? "";
+      if (overlay && password) overlay.dataset.pendingPassword = password;
+      paintLoginLocationPopup({ mode: "error" });
+    });
+  }
+  if (!overlay || overlay.dataset.bound === "1") return;
+  overlay.dataset.bound = "1";
+  overlay.addEventListener("click", (event) => {
+    if (event.target.id === "admin-login-location-overlay") {
+      closeLoginLocationPopup();
+      const submit = document.querySelector(".admin-login-submit");
+      if (submit) submit.disabled = false;
+      return;
+    }
+    const btn = event.target.closest("[data-login-loc-action]");
+    if (!btn) return;
+    const action = btn.getAttribute("data-login-loc-action");
+    const submit = document.querySelector(".admin-login-submit");
+    if (action === "cancel") {
+      closeLoginLocationPopup();
+      if (submit) submit.disabled = false;
+      return;
+    }
+    if (action === "allow") {
+      paintLoginLocationPopup({ mode: "loading" });
+      void requestLoginLocation()
+        .then((location) => {
+          setLoginLocationBlockedUi(false);
+          overlay.dataset.pendingLocation = JSON.stringify(location);
+          const password = overlay.dataset.pendingPassword || "";
+          if (password) {
+            paintLoginLocationPopup({ mode: "ready", location });
+            return;
+          }
+          closeLoginLocationPopup();
+          showToast("Location enabled. Enter your password to continue.");
+        })
+        .catch((error) => {
+          const code = Number(error?.code);
+          if (code === 1) setLoginLocationBlockedUi(true);
+          const message =
+            code === 1
+              ? "Allow location when the browser asks."
+              : code === 0
+                ? "This browser cannot share location."
+                : "Location is required to sign in.";
+          paintLoginLocationPopup({ mode: "error", message });
+        });
+      return;
+    }
+    if (action === "continue") {
+      let location = null;
+      try {
+        location = JSON.parse(overlay.dataset.pendingLocation || "null");
+      } catch {
+        location = null;
+      }
+      const password = overlay.dataset.pendingPassword || "";
+      btn.disabled = true;
+      void completeLoginWithLocation(password, location).finally(() => {
+        if (submit) submit.disabled = false;
+      });
+    }
+  });
 }
 
 const RENEW_DRAFT_KEY = "dastak:renew-draft";
@@ -3184,33 +3494,41 @@ async function mountLoginLocations() {
   if (!document.getElementById("admin-login-locations-list")) return;
   const target = document.getElementById("admin-login-locations-list");
   if (!items.length) {
-    target.innerHTML = `<p class="admin-login-locations-empty">No sign-in locations yet.</p>`;
+    target.innerHTML = `<div class="admin-login-locations-empty">No sign-in locations yet.</div>`;
     return;
   }
-  target.innerHTML = `<ul class="admin-login-locations-items">${items
+  target.innerHTML = `<div class="admin-login-locations-grid">${items
     .map((item) => {
       const latitude = Number(item.latitude);
       const longitude = Number(item.longitude);
       const accuracy = Number(item.accuracy);
       const coords = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
       const mapHref = `https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`;
-      const accuracyLabel = Number.isFinite(accuracy) ? ` · about ${Math.round(accuracy)} m` : "";
-      const deviceParts = [item.deviceType, item.os, item.browser, item.screen, item.language]
-        .map((part) => String(part || "").trim())
-        .filter(Boolean);
-      const deviceLine = deviceParts.length
-        ? `<em class="admin-login-device">${escapeHtml(deviceParts.join(" · "))}</em>`
-        : "";
-      return `<li>
-        <span>
-          <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
-          <em>${escapeHtml(coords)}${escapeHtml(accuracyLabel)}</em>
-          ${deviceLine}
-        </span>
-        <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Map</a>
-      </li>`;
+      const accuracyLabel = Number.isFinite(accuracy) ? `About ${Math.round(accuracy)} m` : "";
+      const chips = [
+        item.deviceType ? `<span class="admin-login-chip">${escapeHtml(item.deviceType)}</span>` : "",
+        item.os ? `<span class="admin-login-chip">${escapeHtml(item.os)}</span>` : "",
+        item.browser ? `<span class="admin-login-chip">${escapeHtml(item.browser)}</span>` : "",
+        item.screen ? `<span class="admin-login-chip">${escapeHtml(item.screen)}</span>` : "",
+        item.language ? `<span class="admin-login-chip">${escapeHtml(item.language)}</span>` : "",
+      ]
+        .filter(Boolean)
+        .join("");
+      return `<article class="admin-login-card">
+        <div class="admin-login-card-top">
+          <span class="admin-login-card-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          </span>
+          <div class="admin-login-card-copy">
+            <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
+            <p class="admin-login-card-place">${escapeHtml(coords)}${accuracyLabel ? `<span>${escapeHtml(accuracyLabel)}</span>` : ""}</p>
+          </div>
+          <a class="admin-login-card-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Open map</a>
+        </div>
+        ${chips ? `<div class="admin-login-card-chips">${chips}</div>` : ""}
+      </article>`;
     })
-    .join("")}</ul>`;
+    .join("")}</div>`;
 }
 
 function bindAdminOverviewLinks() {
@@ -4930,7 +5248,9 @@ function bindActions() {
     if (consumeIdleLogoutNotice()) {
       showToast("Signed out after 2 minutes idle");
     }
-    loginForm.addEventListener("submit", (event) => {
+    bindLoginLocationPopup();
+    void refreshLoginLocationPermission();
+    loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const password = loginForm.querySelector('[name="password"]')?.value ?? "";
       if (!adminPasswordMatches(password)) {
@@ -4939,25 +5259,38 @@ function bindActions() {
       }
       const submit = loginForm.querySelector(".admin-login-submit");
       if (submit) submit.disabled = true;
-      void requestLoginLocation()
-        .then(async (location) => {
-          if (!loginAdmin(password, location)) {
-            showToast("Location is required to sign in");
-            return;
-          }
-          const saved = await saveLoginLocation(location, getAdminSyncKey());
-          if (!saved) showToast("Signed in. The location was not saved.");
-          navigate("/admin/dashboard");
-        })
-        .catch((error) => {
-          const code = Number(error?.code);
-          if (code === 1) showToast("Allow location to sign in");
-          else if (code === 0) showToast("This browser cannot share location");
-          else showToast("Location is required to sign in");
-        })
-        .finally(() => {
+      const overlay = document.getElementById("admin-login-location-overlay");
+      if (overlay) {
+        overlay.dataset.pendingPassword = password;
+        delete overlay.dataset.pendingLocation;
+      }
+      let permissionState = "";
+      try {
+        if (navigator?.permissions?.query) {
+          permissionState = (await navigator.permissions.query({ name: "geolocation" })).state;
+        }
+      } catch {
+        permissionState = "";
+      }
+      if (permissionState === "denied") {
+        setLoginLocationBlockedUi(true);
+        paintLoginLocationPopup({ mode: "error" });
+        if (submit) submit.disabled = false;
+        return;
+      }
+      let cachedLocation = null;
+      try {
+        cachedLocation = JSON.parse(overlay?.dataset.pendingLocation || "null");
+      } catch {
+        cachedLocation = null;
+      }
+      if (cachedLocation?.latitude != null && cachedLocation?.longitude != null) {
+        void completeLoginWithLocation(password, cachedLocation).finally(() => {
           if (submit) submit.disabled = false;
         });
+        return;
+      }
+      paintLoginLocationPopup({ mode: "ask" });
     });
   }
 
