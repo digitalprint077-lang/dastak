@@ -23,6 +23,7 @@ import {
   getAdminSyncKey,
 } from "./admin.js";
 import { fetchLoginLocations, saveLoginLocation } from "./login-locations.js";
+import { fetchScanEvents, reportQrScan, scanKindLabel } from "./scan-events.js";
 import {
   isRecordsDisabledCached,
   isSiteDisabledCached,
@@ -3503,6 +3504,79 @@ function formatLoginWhen(value) {
   });
 }
 
+async function mountScanEvents() {
+  const list = document.getElementById("admin-scan-events-list");
+  if (!list || !isAdminLoggedIn()) return;
+  let items = [];
+  try {
+    items = await fetchScanEvents(getAdminSyncKey());
+  } catch {
+    items = [];
+  }
+  if (!document.getElementById("admin-scan-events-list")) return;
+  const target = document.getElementById("admin-scan-events-list");
+  if (!items.length) {
+    target.innerHTML = `<div class="admin-scan-events-empty">No QR scans yet.</div>`;
+    return;
+  }
+  target.innerHTML = `<div class="admin-scan-events-feed" role="list">${items
+    .map((item, index) => {
+      const latitude = Number(item.latitude);
+      const longitude = Number(item.longitude);
+      const accuracy = Number(item.accuracy);
+      const hasLocation = Number.isFinite(latitude) && Number.isFinite(longitude);
+      const coords = hasLocation ? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}` : "Location not shared";
+      const mapHref = hasLocation
+        ? `https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`
+        : "";
+      const accuracyLabel = hasLocation && Number.isFinite(accuracy) ? `±${Math.round(accuracy)} m` : "";
+      const meta = [
+        item.deviceType ? ["Device", item.deviceType] : null,
+        item.os ? ["OS", item.os] : null,
+        item.browser ? ["Browser", item.browser] : null,
+        item.screen ? ["Screen", item.screen] : null,
+        item.language ? ["Lang", item.language] : null,
+      ].filter(Boolean);
+      const isLatest = index === 0;
+      const kind = scanKindLabel(item.kind);
+      const title = item.label || item.trackingId || item.token || "Record";
+      return `<article class="admin-scan-entry${isLatest ? " is-latest" : ""}" role="listitem">
+        <div class="admin-scan-entry-rail" aria-hidden="true"><span class="admin-scan-entry-dot"></span></div>
+        <div class="admin-scan-entry-body">
+          <div class="admin-scan-entry-head">
+            <div class="admin-scan-entry-title">
+              <span class="admin-scan-entry-kind">${escapeHtml(kind)}</span>
+              <strong>${escapeHtml(title)}</strong>
+              ${isLatest ? `<span class="admin-scan-entry-badge">Latest</span>` : ""}
+            </div>
+            ${
+              mapHref
+                ? `<a class="admin-scan-entry-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">${iconMap()} Map</a>`
+                : ""
+            }
+          </div>
+          <p class="admin-scan-entry-when">${escapeHtml(formatLoginWhen(item.capturedAt))}</p>
+          <p class="admin-scan-entry-place">
+            <span class="admin-scan-entry-coords">${escapeHtml(coords)}</span>
+            ${accuracyLabel ? `<span class="admin-scan-entry-accuracy">${escapeHtml(accuracyLabel)}</span>` : ""}
+            ${item.trackingId ? `<span class="admin-scan-entry-track">${escapeHtml(item.trackingId)}</span>` : ""}
+          </p>
+          ${
+            meta.length
+              ? `<dl class="admin-scan-entry-meta">${meta
+                  .map(
+                    ([label, value]) =>
+                      `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
+                  )
+                  .join("")}</dl>`
+              : ""
+          }
+        </div>
+      </article>`;
+    })
+    .join("")}</div>`;
+}
+
 async function mountLoginLocations() {
   const list = document.getElementById("admin-login-locations-list");
   if (!list || !isAdminLoggedIn()) return;
@@ -5512,6 +5586,7 @@ function bindActions() {
       const page = document.getElementById("admin-overview-page");
       if (page) page.outerHTML = renderAdminOverviewPage(rows, permitRows, rtaPermitRows, armsLicenseRows, renewalPermitRows);
       bindAdminOverviewLinks();
+      void mountScanEvents();
       void mountLoginLocations();
     })();
   }
@@ -5728,6 +5803,14 @@ async function render() {
     app.innerHTML = permit
       ? renderRtaPermitPreview((html, options) => layout(html, options), permit)
       : renderRtaPermitNotFound((html, options) => layout(html, options), permitSlug);
+    if (permit) {
+      void reportQrScan({
+        kind: "rta_permit",
+        token: permit.token,
+        label: permit.values?.["Permit Holder"] || permit.values?.["Vehicle Registration No"] || "",
+        trackingId: permit.values?.["Tracking ID"] || permit.values?.["Route Permit No"] || "",
+      });
+    }
     bindActions();
     syncThemeToggleUI();
     applyDocumentLang();
@@ -5749,6 +5832,14 @@ async function render() {
     app.innerHTML = license
       ? renderArmsLicensePreview((html, options) => layout(html, options), license)
       : renderArmsLicenseNotFound((html, options) => layout(html, options), licenseSlug);
+    if (license) {
+      void reportQrScan({
+        kind: "arms_license",
+        token: license.token,
+        label: license.values?.Name || license.values?.["License No"] || "",
+        trackingId: license.values?.["Tracking ID"] || license.values?.["License No"] || "",
+      });
+    }
     bindActions();
     syncThemeToggleUI();
     applyDocumentLang();
@@ -5770,6 +5861,14 @@ async function render() {
     app.innerHTML = permit
       ? renderRenewalPreview((html, options) => layout(html, options), permit)
       : renderRenewalNotFound((html, options) => layout(html, options), permitSlug);
+    if (permit) {
+      void reportQrScan({
+        kind: "pta_renewal",
+        token: permit.token,
+        label: permit.values?.["Permit Holder"] || permit.values?.["Vehicle Registration No"] || "",
+        trackingId: permit.values?.["Tracking ID"] || permit.values?.["Route Permit No"] || "",
+      });
+    }
     bindActions();
     syncThemeToggleUI();
     applyDocumentLang();
@@ -5791,6 +5890,14 @@ async function render() {
     app.innerHTML = permit
       ? renderPermitPreview((html, options) => layout(html, options), permit)
       : renderPermitNotFound((html, options) => layout(html, options), permitSlug);
+    if (permit) {
+      void reportQrScan({
+        kind: "permit",
+        token: permit.token,
+        label: permit.values?.["Permit Holder"] || permit.values?.["Vehicle Registration No"] || "",
+        trackingId: permit.values?.["Tracking ID"] || permit.values?.["Route Permit No"] || "",
+      });
+    }
     bindActions();
     syncThemeToggleUI();
     applyDocumentLang();
@@ -5808,6 +5915,15 @@ async function render() {
       token: certToken,
       success: !!cert,
     });
+    if (cert) {
+      const values = cert.values || {};
+      void reportQrScan({
+        kind: "certificate",
+        token: certToken,
+        label: values["Applicant Name"] || values["Vehicle Registration No"] || "",
+        trackingId: values["Tracking ID"] || "",
+      });
+    }
     app.innerHTML = certificatePage(verifySlug);
   } else if (path === "/admin/dashboard") {
     if (isAdminLoggedIn() && isAdminEditorOpen() && !isCreateMode()) {

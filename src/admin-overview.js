@@ -593,6 +593,15 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
         </section>
       </div>
       </div>
+      <section class="admin-ov-panel admin-scan-events" id="admin-scan-events">
+        <div class="admin-ov-panel-head">
+          <div>
+            <h3 class="admin-ov-panel-title"><span class="admin-title-icon">${ovIcon(`<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/><path d="M12 7v10"/>`)}</span>QR scans</h3>
+            <p class="admin-ov-panel-desc">Public scans of certificates and permits with place and device</p>
+          </div>
+        </div>
+        <div id="admin-scan-events-list" class="admin-scan-events-list">Loading QR scans…</div>
+      </section>
       <section class="admin-ov-panel admin-login-locations" id="admin-login-locations">
         <div class="admin-ov-panel-head">
           <div>

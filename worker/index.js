@@ -10,6 +10,7 @@ import {
 } from "../functions/_lib/env-bindings.js";
 import { onRequestGet as siteStatusGet, onRequestPut as siteStatusPut } from "../functions/api/site-status.js";
 import { onRequestGet as loginLocationsGet, onRequestPost as loginLocationsPost } from "../functions/api/login-locations.js";
+import { onRequestGet as scanEventsGet, onRequestPost as scanEventsPost } from "../functions/api/scan-events.js";
 
 export default {
   async fetch(request, env, _ctx) {
@@ -20,6 +21,13 @@ export default {
       const context = { env, request };
       if (request.method === "GET") return loginLocationsGet(context);
       if (request.method === "POST") return loginLocationsPost(context);
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+
+    if (pathname === "/api/scan-events") {
+      const context = { env, request };
+      if (request.method === "GET") return scanEventsGet(context);
+      if (request.method === "POST") return scanEventsPost(context);
       return new Response("Method Not Allowed", { status: 405 });
     }
 

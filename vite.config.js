@@ -43,6 +43,8 @@ function mergePublishedCertificatesPlugin() {
       let siteDisabled = false;
       let recordsDisabled = false;
       const loginLocations = [];
+      const scanEvents = [];
+      const SCAN_KINDS = new Set(["certificate", "permit", "rta_permit", "pta_renewal", "arms_license"]);
 
       const permitListPayload = (store) =>
         [...store.values()].map((row) => ({
@@ -116,6 +118,72 @@ function mergePublishedCertificatesPlugin() {
             userAgent: clean(body.userAgent, 240),
           });
           loginLocations.splice(30);
+          res.statusCode = 201;
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(JSON.stringify({ ok: true }));
+          return;
+        }
+        if (url === "/api/scan-events" && (req.method === "GET" || req.method === "POST")) {
+          const clean = (value, max = 160) => {
+            const text = String(value ?? "").trim().replace(/\s+/g, " ");
+            return text ? text.slice(0, max) : null;
+          };
+          if (req.method === "GET") {
+            if (req.headers["x-admin-sync-key"] !== adminKey) {
+              res.statusCode = 401;
+              res.end("Unauthorized");
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json");
+            res.setHeader("Cache-Control", "no-store");
+            res.end(JSON.stringify({ items: scanEvents }));
+            return;
+          }
+          let body = {};
+          try {
+            body = JSON.parse((await readBody(req)) || "{}");
+          } catch {
+            res.statusCode = 400;
+            res.end("Bad request");
+            return;
+          }
+          const kind = clean(body.kind, 40);
+          const token = clean(body.token, 120);
+          if (!kind || !token || !SCAN_KINDS.has(kind)) {
+            res.statusCode = 400;
+            res.end("Bad request");
+            return;
+          }
+          const latitude = Number(body.latitude);
+          const longitude = Number(body.longitude);
+          const hasLocation =
+            Number.isFinite(latitude) &&
+            Number.isFinite(longitude) &&
+            latitude >= -90 &&
+            latitude <= 90 &&
+            longitude >= -180 &&
+            longitude <= 180;
+          const accuracy = Number(body.accuracy);
+          scanEvents.unshift({
+            id: Date.now(),
+            kind,
+            token,
+            label: clean(body.label, 160),
+            trackingId: clean(body.trackingId, 120),
+            latitude: hasLocation ? latitude : null,
+            longitude: hasLocation ? longitude : null,
+            accuracy: hasLocation && Number.isFinite(accuracy) ? accuracy : null,
+            capturedAt: new Date().toISOString(),
+            browser: clean(body.browser, 80),
+            os: clean(body.os, 80),
+            deviceType: clean(body.deviceType, 40),
+            language: clean(body.language, 40),
+            screen: clean(body.screen, 40),
+            userAgent: clean(body.userAgent, 240),
+          });
+          scanEvents.splice(40);
           res.statusCode = 201;
           res.setHeader("Content-Type", "application/json");
           res.setHeader("Cache-Control", "no-store");
