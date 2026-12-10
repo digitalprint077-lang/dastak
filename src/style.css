@@ -5271,7 +5271,7 @@ html[data-theme="dark"] .admin-login-card-map:hover {
 }
 
 .admin-login-actions.is-loc-blocked {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
 }
 
 .admin-login-enable-loc {
@@ -5307,13 +5307,7 @@ html[data-theme="dark"] .admin-login-card-map:hover {
 }
 
 .admin-login-actions.is-loc-blocked .admin-login-submit {
-  width: auto;
-}
-
-@media (max-width: 520px) {
-  .admin-login-actions.is-loc-blocked {
-    grid-template-columns: 1fr;
-  }
+  width: 100%;
 }
 
 .admin-login-loc-overlay {
@@ -5323,12 +5317,9 @@ html[data-theme="dark"] .admin-login-card-map:hover {
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(18, 168, 124, 0.28), transparent 55%),
-    radial-gradient(circle at 80% 90%, rgba(15, 118, 110, 0.12), transparent 40%),
-    color-mix(in srgb, #07110e 62%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(55, 65, 81, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   animation: admin-login-loc-overlay-in 0.28s ease;
 }
 
@@ -5346,16 +5337,26 @@ html[data-theme="dark"] .admin-login-card-map:hover {
 }
 
 .admin-login-loc-card {
-  width: min(480px, 100%);
+  width: min(520px, 100%);
   overflow: hidden;
-  border-radius: 26px;
-  border: 1px solid color-mix(in srgb, #0f766e 20%, #e4e7ec);
-  background: var(--surface, #fff);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-    0 28px 64px rgba(8, 24, 20, 0.34),
-    0 8px 20px rgba(8, 24, 20, 0.18);
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(17, 24, 39, 0.28);
   animation: admin-login-loc-card-in 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-login-loc-body {
+  padding: 28px 28px 0;
+}
+
+.admin-login-loc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 28px 28px;
 }
 
 @keyframes admin-login-loc-card-in {
@@ -5544,7 +5545,7 @@ html[data-theme="dark"] .admin-login-card-map:hover {
 }
 
 .admin-login-loc-body {
-  padding: 16px 20px 0;
+  padding: 28px 28px 0;
 }
 
 .admin-login-loc-panel,
@@ -5556,16 +5557,16 @@ html[data-theme="dark"] .admin-login-card-map:hover {
   overflow: hidden;
 }
 
-.admin-login-loc-panel:not(.admin-login-loc-panel-busy):not(.admin-login-loc-panel-error) {
+.admin-login-loc-panel-ask {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 1fr;
 }
 
 .admin-login-loc-visual {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 148px;
+  min-height: 88px;
   background:
     linear-gradient(160deg, color-mix(in srgb, #0f766e 18%, #e8f7f2) 0%, #f3faf7 100%),
     repeating-linear-gradient(
@@ -5620,7 +5621,7 @@ html[data-theme="dark"] .admin-login-card-map:hover {
 }
 
 .admin-login-loc-panel-main {
-  padding: 16px 16px 16px 14px;
+  padding: 16px;
 }
 
 .admin-login-loc-copy {
@@ -5830,10 +5831,12 @@ html[data-theme="dark"] .admin-login-card-map:hover {
 }
 
 .admin-login-loc-actions {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  padding: 18px 20px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 28px 28px;
 }
 
 .admin-login-loc-primary {
@@ -5871,37 +5874,15 @@ html[data-theme="dark"] .admin-login-card-map:hover {
   color: #0f766e;
 }
 
-.admin-login-loc-card[data-loc-mode="ready"] .admin-login-loc-badge {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.admin-login-loc-card[data-loc-mode="error"] {
-  width: min(520px, 100%);
-}
-
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-brand,
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-progress,
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-head,
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-trust,
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-error {
-  display: none;
-}
-
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-body {
-  padding: 28px 28px 0;
-}
-
-.admin-login-loc-card[data-loc-mode="error"] .admin-login-loc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 28px 28px;
-}
-
 .admin-login-loc-blocked {
   text-align: center;
+}
+
+.admin-login-loc-blocked-loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
 }
 
 .admin-login-loc-blocked-icon {
@@ -5916,6 +5897,12 @@ html[data-theme="dark"] .admin-login-card-map:hover {
   font-size: 2rem;
   font-weight: 800;
   line-height: 1;
+}
+
+.admin-login-loc-blocked-icon-ok {
+  border-color: #12a87c;
+  color: #0f766e;
+  background: color-mix(in srgb, #12a87c 10%, #fff);
 }
 
 .admin-login-loc-blocked-title {
@@ -6091,14 +6078,6 @@ html[data-theme="dark"] .admin-login-loc-result-actions {
 }
 
 @media (max-width: 520px) {
-  .admin-login-loc-panel:not(.admin-login-loc-panel-busy):not(.admin-login-loc-panel-error) {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-login-loc-visual {
-    min-height: 96px;
-  }
-
   .admin-login-loc-brand {
     flex-wrap: wrap;
   }

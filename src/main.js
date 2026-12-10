@@ -1886,7 +1886,7 @@ function adminLoginPage() {
             </label>
             <div id="admin-login-loc-banner" class="admin-login-loc-banner" hidden role="alert">
               <span class="admin-login-loc-banner-icon" aria-hidden="true">${iconPin()}</span>
-              <p>Location permission is blocked. Click <strong>Enable Location</strong> for instructions.</p>
+              <p id="admin-login-loc-banner-text">Location permission is blocked. Click <strong>Enable Location</strong> for instructions.</p>
             </div>
             <div class="admin-login-actions" id="admin-login-actions">
               <button class="admin-login-enable-loc" id="admin-login-enable-loc" type="button" hidden>
@@ -1902,38 +1902,9 @@ function adminLoginPage() {
         </main>
       </div>
       <div id="admin-login-location-overlay" class="admin-login-loc-overlay" hidden>
-        <div class="admin-login-loc-card" role="dialog" aria-modal="true" aria-labelledby="admin-login-loc-title" data-loc-mode="ask">
-          <div class="admin-login-loc-brand">
-            <div class="admin-login-loc-brand-main">
-              <img class="admin-login-loc-logo" src="/images/logo-dastak.png" alt="" />
-              <div>
-                <p class="admin-login-loc-kicker">Dastak staff access</p>
-                <p class="admin-login-loc-secure">Identity verified · location check</p>
-              </div>
-            </div>
-            <span class="admin-login-loc-badge" id="admin-login-loc-badge">Step 2 of 2</span>
-          </div>
-          <div class="admin-login-loc-progress" aria-hidden="true">
-            <div class="admin-login-loc-steps">
-              <span class="is-done"><em>✓</em><span>Password</span></span>
-              <span class="admin-login-loc-step-line" aria-hidden="true"></span>
-              <span class="is-current" id="admin-login-loc-step-current"><em>2</em><span>Location</span></span>
-            </div>
-          </div>
-          <div class="admin-login-loc-head">
-            <span class="admin-login-loc-icon" aria-hidden="true">${iconPin()}</span>
-            <div>
-              <h2 id="admin-login-loc-title" class="admin-login-loc-title">Confirm your location</h2>
-              <p class="admin-login-loc-lead" id="admin-login-loc-lead">We record the place and device for this staff sign-in.</p>
-            </div>
-          </div>
+        <div class="admin-login-loc-card" role="dialog" aria-modal="true" aria-labelledby="admin-login-loc-title" data-loc-mode="error">
           <div class="admin-login-loc-body" id="admin-login-loc-body"></div>
-          <p class="admin-login-loc-error" id="admin-login-loc-error" role="alert" hidden></p>
           <div class="admin-login-loc-actions" id="admin-login-loc-actions"></div>
-          <div class="admin-login-loc-trust" id="admin-login-loc-trust">
-            ${iconLock()}
-            <span>Saved only for staff audit · not shown on the public site</span>
-          </div>
         </div>
       </div>
       <div class="toast" id="toast"></div>
@@ -1946,172 +1917,147 @@ function closeLoginLocationPopup() {
   if (overlay) overlay.hidden = true;
 }
 
-function setLoginLocationBlockedUi(blocked) {
+const LOC_BLOCKED_FLAG = "dastak:loc-blocked";
+
+function readLocBlockedFlag() {
+  try {
+    return sessionStorage.getItem(LOC_BLOCKED_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeLocBlockedFlag(blocked) {
+  try {
+    if (blocked) sessionStorage.setItem(LOC_BLOCKED_FLAG, "1");
+    else sessionStorage.removeItem(LOC_BLOCKED_FLAG);
+  } catch {
+    /* ignore */
+  }
+}
+
+function setLoginLocationBlockedUi(blocked, reason = "denied") {
   const banner = document.getElementById("admin-login-loc-banner");
+  const bannerText = document.getElementById("admin-login-loc-banner-text");
   const enableBtn = document.getElementById("admin-login-enable-loc");
   const actions = document.getElementById("admin-login-actions");
   const note = document.getElementById("admin-login-location-note");
   if (banner) banner.hidden = !blocked;
   if (enableBtn) enableBtn.hidden = !blocked;
   if (actions) actions.classList.toggle("is-loc-blocked", Boolean(blocked));
+  if (bannerText) {
+    bannerText.innerHTML =
+      reason === "prompt"
+        ? `Location is required for staff sign-in. Click <strong>Enable Location</strong> for instructions.`
+        : `Location permission is blocked. Click <strong>Enable Location</strong> for instructions.`;
+  }
   if (note) {
     note.textContent = blocked
       ? "Enable location, then continue with your password."
       : "After the password, a location popup opens. Sign-in stops if location is blocked.";
   }
+  writeLocBlockedFlag(blocked && reason === "denied");
 }
 
 async function refreshLoginLocationPermission() {
+  if (readLocBlockedFlag()) {
+    setLoginLocationBlockedUi(true, "denied");
+  }
+
   try {
-    if (!navigator?.permissions?.query) return;
+    if (!navigator?.permissions?.query) {
+      if (!readLocBlockedFlag()) setLoginLocationBlockedUi(true, "prompt");
+      return;
+    }
     const status = await navigator.permissions.query({ name: "geolocation" });
-    setLoginLocationBlockedUi(status.state === "denied");
-    status.onchange = () => {
-      setLoginLocationBlockedUi(status.state === "denied");
+    const apply = () => {
+      if (status.state === "granted") {
+        writeLocBlockedFlag(false);
+        setLoginLocationBlockedUi(false);
+        return;
+      }
+      if (status.state === "denied") {
+        setLoginLocationBlockedUi(true, "denied");
+        return;
+      }
+      setLoginLocationBlockedUi(true, "prompt");
     };
+    apply();
+    status.onchange = apply;
   } catch {
-    /* Permissions API unavailable — banner shows after a blocked request. */
+    if (!readLocBlockedFlag()) setLoginLocationBlockedUi(true, "prompt");
   }
 }
 
-function setLoginLocationError(message) {
-  const el = document.getElementById("admin-login-loc-error");
-  if (!el) return;
-  if (!message) {
-    el.hidden = true;
-    el.textContent = "";
-    return;
-  }
-  el.hidden = false;
-  el.textContent = message;
+function loginLocationGuideMarkup() {
+  const iconLockInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-lock" aria-hidden="true">${iconLock()}</span>`;
+  const iconInfoInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-info" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>`;
+  const iconSettingsInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-settings" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>`;
+  return `
+    <div class="admin-login-loc-blocked">
+      <div class="admin-login-loc-blocked-icon" aria-hidden="true">!</div>
+      <h2 id="admin-login-loc-title" class="admin-login-loc-blocked-title">Location Permission Blocked</h2>
+      <p class="admin-login-loc-blocked-lead">Your browser has blocked location access. To enable it:</p>
+      <ol class="admin-login-loc-blocked-steps">
+        <li>Click the <strong>lock icon</strong> ${iconLockInline} or <strong>info icon</strong> ${iconInfoInline} or <strong>settings icon</strong> ${iconSettingsInline} in your browser's address bar</li>
+        <li>Find <strong>"Location"</strong> or <strong>"Site Settings"</strong></li>
+        <li>Change permission from <strong>"Block"</strong> to <strong>"Allow"</strong></li>
+        <li>Refresh this page</li>
+      </ol>
+      <ol class="admin-login-loc-blocked-steps admin-login-loc-blocked-steps-ur" lang="ur" dir="rtl">
+        <li>اپنے براؤزر کے ایڈریس بار میں ${iconLockInline} لاک آئیکن یا ${iconInfoInline} انفو آئیکن یا ${iconSettingsInline} سیٹنگز آئیکن پر کلک کریں</li>
+        <li><strong>"لوکیشن"</strong> یا <strong>"سائٹ سیٹنگز"</strong> تلاش کریں</li>
+        <li>پرمیشن کو <strong>"بلاک"</strong> سے <strong>"الاؤ"</strong> میں تبدیل کریں</li>
+        <li>اس صفحہ کو ریفریش کریں</li>
+      </ol>
+      <div class="admin-login-loc-blocked-tutorial">
+        <strong>Video Tutorial:</strong>
+        <a href="https://support.google.com/chrome/answer/142065" target="_blank" rel="noopener noreferrer">Watch How to Enable Location</a>
+      </div>
+    </div>
+  `;
 }
 
 function paintLoginLocationPopup(state) {
   const overlay = document.getElementById("admin-login-location-overlay");
   const card = overlay?.querySelector(".admin-login-loc-card");
-  const lead = document.getElementById("admin-login-loc-lead");
-  const title = document.getElementById("admin-login-loc-title");
-  const badge = document.getElementById("admin-login-loc-badge");
-  const step = document.getElementById("admin-login-loc-step-current");
   const body = document.getElementById("admin-login-loc-body");
   const actions = document.getElementById("admin-login-loc-actions");
   if (!overlay || !body || !actions) return;
   overlay.hidden = false;
   if (card) card.setAttribute("data-loc-mode", state.mode);
-  setLoginLocationError("");
 
-  if (state.mode === "ask") {
-    if (title) title.textContent = "Confirm your location";
-    if (lead) lead.textContent = "We record the place and device for this staff sign-in.";
-    if (badge) badge.textContent = "Step 2 of 2";
-    if (step) step.innerHTML = `<em>2</em><span>Location</span>`;
-    body.innerHTML = `
-      <div class="admin-login-loc-panel">
-        <div class="admin-login-loc-visual" aria-hidden="true">
-          <span class="admin-login-loc-pulse"></span>
-          <span class="admin-login-loc-pulse admin-login-loc-pulse-delay"></span>
-          <span class="admin-login-loc-visual-pin">${iconPin()}</span>
-        </div>
-        <div class="admin-login-loc-panel-main">
-          <p class="admin-login-loc-copy">Allow location when the browser asks. This completes secure staff sign-in.</p>
-          <div class="admin-login-loc-meta">
-            <span>${iconPin()} Place</span>
-            <span>${iconActivity()} Device</span>
-            <span>${iconLock()} Audit log</span>
-          </div>
-          <ul class="admin-login-loc-points">
-            <li>Attached to this sign-in only</li>
-            <li>Listed on the dashboard with a map link</li>
-            <li>Sign-in stops if location is blocked</li>
-          </ul>
-        </div>
-      </div>
-    `;
+  if (state.mode === "ask" || state.mode === "error") {
+    body.innerHTML = loginLocationGuideMarkup();
     actions.innerHTML = `
-      <button class="btn btn-primary admin-login-loc-primary" type="button" data-login-loc-action="allow">${iconPin()} Share location</button>
-      <button class="btn btn-ghost admin-login-loc-secondary" type="button" data-login-loc-action="cancel">Cancel sign-in</button>
+      <button class="admin-login-loc-enabled-btn" type="button" data-login-loc-action="allow">I Have Enabled It</button>
+      <button class="admin-login-loc-close-btn" type="button" data-login-loc-action="cancel">Close</button>
     `;
     return;
   }
 
   if (state.mode === "loading") {
-    if (title) title.textContent = "Finding your place";
-    if (lead) lead.textContent = "Respond to the browser location prompt to continue.";
-    if (badge) badge.textContent = "Locating";
-    if (step) step.innerHTML = `<em>…</em><span>Locating</span>`;
     body.innerHTML = `
-      <div class="admin-login-loc-panel admin-login-loc-panel-busy">
+      <div class="admin-login-loc-blocked admin-login-loc-blocked-loading">
         <span class="admin-login-loc-spinner" aria-hidden="true"></span>
-        <div>
-          <strong>Requesting coordinates</strong>
-          <p>Waiting for the browser to share your location.</p>
-        </div>
+        <h2 id="admin-login-loc-title" class="admin-login-loc-blocked-title">Checking location</h2>
+        <p class="admin-login-loc-blocked-lead">Allow location when the browser asks.</p>
       </div>
     `;
-    actions.innerHTML = `<button class="btn btn-primary admin-login-loc-primary" type="button" disabled>Sharing location…</button>`;
+    actions.innerHTML = `<button class="admin-login-loc-enabled-btn" type="button" disabled>Sharing location…</button>`;
     return;
   }
 
   if (state.mode === "ready") {
-    if (title) title.textContent = "Location confirmed";
-    if (lead) lead.textContent = "Place verified. Open the workspace to continue.";
-    if (badge) badge.textContent = "Verified";
-    if (step) step.innerHTML = `<em>✓</em><span>Confirmed</span>`;
-    body.innerHTML = `
-      <div class="admin-login-loc-result">
-        <div class="admin-login-loc-result-top">
-          <span class="admin-login-loc-result-mark" aria-hidden="true">${iconPin()}</span>
-          <div>
-            <p class="admin-login-loc-result-label">Sign-in place</p>
-            <strong>Location recorded for this session</strong>
-            <span class="admin-login-loc-accuracy">Saved for staff audit</span>
-          </div>
-        </div>
-        <div class="admin-login-loc-result-actions">
-          <span class="admin-login-loc-verified">Ready for workspace</span>
-        </div>
-      </div>
-    `;
-    actions.innerHTML = `
-      <button class="btn btn-primary admin-login-loc-primary" type="button" data-login-loc-action="continue">Open workspace ${iconArrowRight()}</button>
-      <button class="btn btn-ghost admin-login-loc-secondary" type="button" data-login-loc-action="cancel">Cancel sign-in</button>
-    `;
-    return;
-  }
-
-  if (state.mode === "error") {
-    if (title) title.textContent = "Location Permission Blocked";
-    if (lead) lead.textContent = "Your browser has blocked location access. To enable it:";
-    if (badge) badge.textContent = "Blocked";
-    if (step) step.innerHTML = `<em>!</em><span>Needed</span>`;
-    const iconLockInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-lock" aria-hidden="true">${iconLock()}</span>`;
-    const iconInfoInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-info" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>`;
-    const iconSettingsInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-settings" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>`;
     body.innerHTML = `
       <div class="admin-login-loc-blocked">
-        <div class="admin-login-loc-blocked-icon" aria-hidden="true">!</div>
-        <h2 class="admin-login-loc-blocked-title">Location Permission Blocked</h2>
-        <p class="admin-login-loc-blocked-lead">Your browser has blocked location access. To enable it:</p>
-        <ol class="admin-login-loc-blocked-steps">
-          <li>Click the <strong>lock icon</strong> ${iconLockInline} or <strong>info icon</strong> ${iconInfoInline} or <strong>settings icon</strong> ${iconSettingsInline} in your browser's address bar</li>
-          <li>Find <strong>"Location"</strong> or <strong>"Site Settings"</strong></li>
-          <li>Change permission from <strong>"Block"</strong> to <strong>"Allow"</strong></li>
-          <li>Refresh this page</li>
-        </ol>
-        <ol class="admin-login-loc-blocked-steps admin-login-loc-blocked-steps-ur" lang="ur" dir="rtl">
-          <li>اپنے براؤزر کے ایڈریس بار میں ${iconLockInline} لاک آئیکن یا ${iconInfoInline} انفو آئیکن یا ${iconSettingsInline} سیٹنگز آئیکن پر کلک کریں</li>
-          <li><strong>"لوکیشن"</strong> یا <strong>"سائٹ سیٹنگز"</strong> تلاش کریں</li>
-          <li>پرمیشن کو <strong>"بلاک"</strong> سے <strong>"الاؤ"</strong> میں تبدیل کریں</li>
-          <li>اس صفحہ کو ریفریش کریں</li>
-        </ol>
-        <div class="admin-login-loc-blocked-tutorial">
-          <strong>Video Tutorial:</strong>
-          <a href="https://support.google.com/chrome/answer/142065" target="_blank" rel="noopener noreferrer">Watch How to Enable Location</a>
-        </div>
+        <div class="admin-login-loc-blocked-icon admin-login-loc-blocked-icon-ok" aria-hidden="true">✓</div>
+        <h2 id="admin-login-loc-title" class="admin-login-loc-blocked-title">Location enabled</h2>
+        <p class="admin-login-loc-blocked-lead">Place recorded for this staff sign-in. Continue to open the workspace.</p>
       </div>
     `;
     actions.innerHTML = `
-      <button class="admin-login-loc-enabled-btn" type="button" data-login-loc-action="allow">I Have Enabled It</button>
+      <button class="admin-login-loc-enabled-btn" type="button" data-login-loc-action="continue">Open workspace</button>
       <button class="admin-login-loc-close-btn" type="button" data-login-loc-action="cancel">Close</button>
     `;
   }
@@ -2126,6 +2072,31 @@ async function completeLoginWithLocation(password, location) {
   if (!saved) showToast("Signed in. The location was not saved.");
   closeLoginLocationPopup();
   navigate("/admin/dashboard");
+}
+
+function runLoginLocationRequest() {
+  const overlay = document.getElementById("admin-login-location-overlay");
+  if (!overlay) return;
+  paintLoginLocationPopup({ mode: "loading" });
+  void requestLoginLocation()
+    .then((location) => {
+      writeLocBlockedFlag(false);
+      setLoginLocationBlockedUi(false);
+      overlay.dataset.pendingLocation = JSON.stringify(location);
+      const password = overlay.dataset.pendingPassword || "";
+      if (password) {
+        paintLoginLocationPopup({ mode: "ready", location });
+        return;
+      }
+      closeLoginLocationPopup();
+      showToast("Location enabled. Enter your password to continue.");
+    })
+    .catch((error) => {
+      const code = Number(error?.code);
+      if (code === 1) setLoginLocationBlockedUi(true, "denied");
+      else setLoginLocationBlockedUi(true, "prompt");
+      paintLoginLocationPopup({ mode: "error" });
+    });
 }
 
 function bindLoginLocationPopup() {
@@ -2159,30 +2130,7 @@ function bindLoginLocationPopup() {
       return;
     }
     if (action === "allow") {
-      paintLoginLocationPopup({ mode: "loading" });
-      void requestLoginLocation()
-        .then((location) => {
-          setLoginLocationBlockedUi(false);
-          overlay.dataset.pendingLocation = JSON.stringify(location);
-          const password = overlay.dataset.pendingPassword || "";
-          if (password) {
-            paintLoginLocationPopup({ mode: "ready", location });
-            return;
-          }
-          closeLoginLocationPopup();
-          showToast("Location enabled. Enter your password to continue.");
-        })
-        .catch((error) => {
-          const code = Number(error?.code);
-          if (code === 1) setLoginLocationBlockedUi(true);
-          const message =
-            code === 1
-              ? "Allow location when the browser asks."
-              : code === 0
-                ? "This browser cannot share location."
-                : "Location is required to sign in.";
-          paintLoginLocationPopup({ mode: "error", message });
-        });
+      runLoginLocationRequest();
       return;
     }
     if (action === "continue") {
@@ -5273,7 +5221,7 @@ function bindActions() {
         permissionState = "";
       }
       if (permissionState === "denied") {
-        setLoginLocationBlockedUi(true);
+        setLoginLocationBlockedUi(true, "denied");
         paintLoginLocationPopup({ mode: "error" });
         if (submit) submit.disabled = false;
         return;
@@ -5290,7 +5238,7 @@ function bindActions() {
         });
         return;
       }
-      paintLoginLocationPopup({ mode: "ask" });
+      runLoginLocationRequest();
     });
   }
 
