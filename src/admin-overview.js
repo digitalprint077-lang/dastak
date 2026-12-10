@@ -597,7 +597,7 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
         <div class="admin-ov-panel-head">
           <div>
             <h3 class="admin-ov-panel-title"><span class="admin-title-icon">${ovIcon(`<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>`)}</span>Sign-in locations</h3>
-            <p class="admin-ov-panel-desc">Place and device from each staff sign-in</p>
+            <p class="admin-ov-panel-desc">Recent staff sign-ins with place and device</p>
           </div>
         </div>
         <div id="admin-login-locations-list" class="admin-login-locations-list">Loading sign-in locations…</div>

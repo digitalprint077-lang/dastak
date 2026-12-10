@@ -1990,30 +1990,88 @@ async function refreshLoginLocationPermission() {
 }
 
 function loginLocationGuideMarkup() {
-  const iconLockInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-lock" aria-hidden="true">${iconLock()}</span>`;
-  const iconInfoInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-info" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>`;
-  const iconSettingsInline = `<span class="admin-login-loc-inline-ico admin-login-loc-inline-settings" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>`;
+  const iconLockInline = `<span class="admin-login-loc-step-ico" aria-hidden="true">${iconLock()}</span>`;
+  const iconInfoInline = `<span class="admin-login-loc-step-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>`;
+  const iconSettingsInline = `<span class="admin-login-loc-step-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>`;
   return `
-    <div class="admin-login-loc-blocked">
-      <div class="admin-login-loc-blocked-icon" aria-hidden="true">!</div>
-      <h2 id="admin-login-loc-title" class="admin-login-loc-blocked-title">Location Permission Blocked</h2>
-      <p class="admin-login-loc-blocked-lead">Your browser has blocked location access. To enable it:</p>
-      <ol class="admin-login-loc-blocked-steps">
-        <li>Click the <strong>lock icon</strong> ${iconLockInline} or <strong>info icon</strong> ${iconInfoInline} or <strong>settings icon</strong> ${iconSettingsInline} in your browser's address bar</li>
-        <li>Find <strong>"Location"</strong> or <strong>"Site Settings"</strong></li>
-        <li>Change permission from <strong>"Block"</strong> to <strong>"Allow"</strong></li>
-        <li>Refresh this page</li>
-      </ol>
-      <ol class="admin-login-loc-blocked-steps admin-login-loc-blocked-steps-ur" lang="ur" dir="rtl">
-        <li>اپنے براؤزر کے ایڈریس بار میں ${iconLockInline} لاک آئیکن یا ${iconInfoInline} انفو آئیکن یا ${iconSettingsInline} سیٹنگز آئیکن پر کلک کریں</li>
-        <li><strong>"لوکیشن"</strong> یا <strong>"سائٹ سیٹنگز"</strong> تلاش کریں</li>
-        <li>پرمیشن کو <strong>"بلاک"</strong> سے <strong>"الاؤ"</strong> میں تبدیل کریں</li>
-        <li>اس صفحہ کو ریفریش کریں</li>
-      </ol>
-      <div class="admin-login-loc-blocked-tutorial">
-        <strong>Video Tutorial:</strong>
-        <a href="https://support.google.com/chrome/answer/142065" target="_blank" rel="noopener noreferrer">Watch How to Enable Location</a>
+    <div class="admin-login-loc-guide">
+      <div class="admin-login-loc-guide-hero">
+        <img class="admin-login-loc-guide-logo" src="/images/logo-dastak.png" alt="" />
+        <div class="admin-login-loc-guide-hero-copy">
+          <p class="admin-login-loc-guide-kicker">Dastak staff access</p>
+          <h2 id="admin-login-loc-title" class="admin-login-loc-guide-title">Allow location to continue</h2>
+        </div>
       </div>
+      <p class="admin-login-loc-guide-lead">Your browser is blocking location for this site. Turn it on once, then return here.</p>
+      <div class="admin-login-loc-lang" role="tablist" aria-label="Guide language">
+        <button type="button" class="admin-login-loc-lang-btn is-active" data-login-loc-lang="en" role="tab" aria-selected="true">English</button>
+        <button type="button" class="admin-login-loc-lang-btn" data-login-loc-lang="ur" role="tab" aria-selected="false">اردو</button>
+      </div>
+      <div class="admin-login-loc-guide-panels">
+        <ol class="admin-login-loc-guide-steps is-active" data-login-loc-panel="en" lang="en">
+          <li>
+            <span class="admin-login-loc-guide-num">1</span>
+            <div>
+              <strong>Open site controls</strong>
+              <p>Click ${iconLockInline} lock, ${iconInfoInline} info, or ${iconSettingsInline} settings in the address bar</p>
+            </div>
+          </li>
+          <li>
+            <span class="admin-login-loc-guide-num">2</span>
+            <div>
+              <strong>Find Location</strong>
+              <p>Open <em>Location</em> or <em>Site settings</em></p>
+            </div>
+          </li>
+          <li>
+            <span class="admin-login-loc-guide-num">3</span>
+            <div>
+              <strong>Switch to Allow</strong>
+              <p>Change permission from Block to Allow</p>
+            </div>
+          </li>
+          <li>
+            <span class="admin-login-loc-guide-num">4</span>
+            <div>
+              <strong>Come back here</strong>
+              <p>Refresh if needed, then tap <em>Try again</em></p>
+            </div>
+          </li>
+        </ol>
+        <ol class="admin-login-loc-guide-steps" data-login-loc-panel="ur" lang="ur" dir="rtl" hidden>
+          <li>
+            <span class="admin-login-loc-guide-num">1</span>
+            <div>
+              <strong>سائٹ کنٹرول کھولیں</strong>
+              <p>ایڈریس بار میں ${iconLockInline} لاک، ${iconInfoInline} انفو یا ${iconSettingsInline} سیٹنگز پر کلک کریں</p>
+            </div>
+          </li>
+          <li>
+            <span class="admin-login-loc-guide-num">2</span>
+            <div>
+              <strong>لوکیشن تلاش کریں</strong>
+              <p><em>Location</em> یا <em>Site settings</em> کھولیں</p>
+            </div>
+          </li>
+          <li>
+            <span class="admin-login-loc-guide-num">3</span>
+            <div>
+              <strong>Allow منتخب کریں</strong>
+              <p>پرمیشن Block سے Allow کریں</p>
+            </div>
+          </li>
+          <li>
+            <span class="admin-login-loc-guide-num">4</span>
+            <div>
+              <strong>واپس آئیں</strong>
+              <p>ضرورت ہو تو ریفریش کریں، پھر <em>Try again</em> دبائیں</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <a class="admin-login-loc-guide-help" href="https://support.google.com/chrome/answer/142065" target="_blank" rel="noopener noreferrer">
+        ${iconHelp()} Browser help for location
+      </a>
     </div>
   `;
 }
@@ -2030,35 +2088,35 @@ function paintLoginLocationPopup(state) {
   if (state.mode === "ask" || state.mode === "error") {
     body.innerHTML = loginLocationGuideMarkup();
     actions.innerHTML = `
-      <button class="admin-login-loc-enabled-btn" type="button" data-login-loc-action="allow">I Have Enabled It</button>
-      <button class="admin-login-loc-close-btn" type="button" data-login-loc-action="cancel">Close</button>
+      <button class="btn btn-primary admin-login-loc-primary" type="button" data-login-loc-action="allow">Try again</button>
+      <button class="btn btn-ghost admin-login-loc-secondary" type="button" data-login-loc-action="cancel">Close</button>
     `;
     return;
   }
 
   if (state.mode === "loading") {
     body.innerHTML = `
-      <div class="admin-login-loc-blocked admin-login-loc-blocked-loading">
+      <div class="admin-login-loc-guide admin-login-loc-guide-status">
         <span class="admin-login-loc-spinner" aria-hidden="true"></span>
-        <h2 id="admin-login-loc-title" class="admin-login-loc-blocked-title">Checking location</h2>
-        <p class="admin-login-loc-blocked-lead">Allow location when the browser asks.</p>
+        <h2 id="admin-login-loc-title" class="admin-login-loc-guide-title">Checking location</h2>
+        <p class="admin-login-loc-guide-lead">Allow location in the browser prompt to continue.</p>
       </div>
     `;
-    actions.innerHTML = `<button class="admin-login-loc-enabled-btn" type="button" disabled>Sharing location…</button>`;
+    actions.innerHTML = `<button class="btn btn-primary admin-login-loc-primary" type="button" disabled>Waiting…</button>`;
     return;
   }
 
   if (state.mode === "ready") {
     body.innerHTML = `
-      <div class="admin-login-loc-blocked">
-        <div class="admin-login-loc-blocked-icon admin-login-loc-blocked-icon-ok" aria-hidden="true">✓</div>
-        <h2 id="admin-login-loc-title" class="admin-login-loc-blocked-title">Location enabled</h2>
-        <p class="admin-login-loc-blocked-lead">Place recorded for this staff sign-in. Continue to open the workspace.</p>
+      <div class="admin-login-loc-guide admin-login-loc-guide-status">
+        <div class="admin-login-loc-guide-ok" aria-hidden="true">✓</div>
+        <h2 id="admin-login-loc-title" class="admin-login-loc-guide-title">Location ready</h2>
+        <p class="admin-login-loc-guide-lead">Place recorded for this staff sign-in. Open the workspace to continue.</p>
       </div>
     `;
     actions.innerHTML = `
-      <button class="admin-login-loc-enabled-btn" type="button" data-login-loc-action="continue">Open workspace</button>
-      <button class="admin-login-loc-close-btn" type="button" data-login-loc-action="cancel">Close</button>
+      <button class="btn btn-primary admin-login-loc-primary" type="button" data-login-loc-action="continue">Open workspace</button>
+      <button class="btn btn-ghost admin-login-loc-secondary" type="button" data-login-loc-action="cancel">Close</button>
     `;
   }
 }
@@ -2118,6 +2176,21 @@ function bindLoginLocationPopup() {
       closeLoginLocationPopup();
       const submit = document.querySelector(".admin-login-submit");
       if (submit) submit.disabled = false;
+      return;
+    }
+    const langBtn = event.target.closest("[data-login-loc-lang]");
+    if (langBtn) {
+      const lang = langBtn.getAttribute("data-login-loc-lang");
+      overlay.querySelectorAll("[data-login-loc-lang]").forEach((el) => {
+        const active = el === langBtn;
+        el.classList.toggle("is-active", active);
+        el.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      overlay.querySelectorAll("[data-login-loc-panel]").forEach((panel) => {
+        const active = panel.getAttribute("data-login-loc-panel") === lang;
+        panel.classList.toggle("is-active", active);
+        panel.hidden = !active;
+      });
       return;
     }
     const btn = event.target.closest("[data-login-loc-action]");
@@ -3445,35 +3518,51 @@ async function mountLoginLocations() {
     target.innerHTML = `<div class="admin-login-locations-empty">No sign-in locations yet.</div>`;
     return;
   }
-  target.innerHTML = `<div class="admin-login-locations-grid">${items
-    .map((item) => {
+  target.innerHTML = `<div class="admin-login-locations-feed" role="list">${items
+    .map((item, index) => {
       const latitude = Number(item.latitude);
       const longitude = Number(item.longitude);
       const accuracy = Number(item.accuracy);
       const coords = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
       const mapHref = `https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`;
-      const accuracyLabel = Number.isFinite(accuracy) ? `About ${Math.round(accuracy)} m` : "";
-      const chips = [
-        item.deviceType ? `<span class="admin-login-chip">${escapeHtml(item.deviceType)}</span>` : "",
-        item.os ? `<span class="admin-login-chip">${escapeHtml(item.os)}</span>` : "",
-        item.browser ? `<span class="admin-login-chip">${escapeHtml(item.browser)}</span>` : "",
-        item.screen ? `<span class="admin-login-chip">${escapeHtml(item.screen)}</span>` : "",
-        item.language ? `<span class="admin-login-chip">${escapeHtml(item.language)}</span>` : "",
-      ]
-        .filter(Boolean)
-        .join("");
-      return `<article class="admin-login-card">
-        <div class="admin-login-card-top">
-          <span class="admin-login-card-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-          </span>
-          <div class="admin-login-card-copy">
-            <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
-            <p class="admin-login-card-place">${escapeHtml(coords)}${accuracyLabel ? `<span>${escapeHtml(accuracyLabel)}</span>` : ""}</p>
-          </div>
-          <a class="admin-login-card-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Open map</a>
+      const accuracyLabel = Number.isFinite(accuracy) ? `±${Math.round(accuracy)} m` : "";
+      const meta = [
+        item.deviceType ? ["Device", item.deviceType] : null,
+        item.os ? ["OS", item.os] : null,
+        item.browser ? ["Browser", item.browser] : null,
+        item.screen ? ["Screen", item.screen] : null,
+        item.language ? ["Lang", item.language] : null,
+      ].filter(Boolean);
+      const isLatest = index === 0;
+      return `<article class="admin-login-entry${isLatest ? " is-latest" : ""}" role="listitem">
+        <div class="admin-login-entry-rail" aria-hidden="true">
+          <span class="admin-login-entry-dot"></span>
         </div>
-        ${chips ? `<div class="admin-login-card-chips">${chips}</div>` : ""}
+        <div class="admin-login-entry-body">
+          <div class="admin-login-entry-head">
+            <div class="admin-login-entry-title">
+              <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
+              ${isLatest ? `<span class="admin-login-entry-badge">Latest</span>` : ""}
+            </div>
+            <a class="admin-login-entry-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">
+              ${iconMap()} Map
+            </a>
+          </div>
+          <p class="admin-login-entry-place">
+            <span class="admin-login-entry-coords">${escapeHtml(coords)}</span>
+            ${accuracyLabel ? `<span class="admin-login-entry-accuracy">${escapeHtml(accuracyLabel)}</span>` : ""}
+          </p>
+          ${
+            meta.length
+              ? `<dl class="admin-login-entry-meta">${meta
+                  .map(
+                    ([label, value]) =>
+                      `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
+                  )
+                  .join("")}</dl>`
+              : ""
+          }
+        </div>
       </article>`;
     })
     .join("")}</div>`;
