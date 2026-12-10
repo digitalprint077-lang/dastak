@@ -3536,6 +3536,34 @@ function formatLoginWhen(value) {
   });
 }
 
+const ACTIVITY_FEEDS_KEY = "dastak:activity-feeds-collapsed";
+
+function isActivityFeedsCollapsed() {
+  try {
+    return localStorage.getItem(ACTIVITY_FEEDS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeActivityFeedsCollapsed(collapsed) {
+  try {
+    localStorage.setItem(ACTIVITY_FEEDS_KEY, collapsed ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+}
+
+function applyActivityFeedsCollapsed() {
+  const wrap = document.getElementById("admin-activity-feeds");
+  const btn = wrap?.querySelector("[data-action='toggle-activity-feeds']");
+  if (!wrap || !btn) return;
+  const collapsed = isActivityFeedsCollapsed();
+  wrap.classList.toggle("is-collapsed", collapsed);
+  btn.textContent = collapsed ? "Show" : "Hide";
+  btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+}
+
 async function mountScanEvents() {
   const list = document.getElementById("admin-scan-events-list");
   if (!list || !isAdminLoggedIn()) return;
@@ -5293,6 +5321,11 @@ async function handleDataActionClick(el, event) {
     el.innerHTML = show ? iconEyeOff() : iconPreview();
     el.setAttribute("aria-label", show ? "Hide password" : "Show password");
   }
+  if (action === "toggle-activity-feeds") {
+    const next = !isActivityFeedsCollapsed();
+    writeActivityFeedsCollapsed(next);
+    applyActivityFeedsCollapsed();
+  }
 }
 
 function bindActions() {
@@ -5624,6 +5657,7 @@ function bindActions() {
       const page = document.getElementById("admin-overview-page");
       if (page) page.outerHTML = renderAdminOverviewPage(rows, permitRows, rtaPermitRows, armsLicenseRows, renewalPermitRows);
       bindAdminOverviewLinks();
+      applyActivityFeedsCollapsed();
       void mountScanEvents();
       void mountLoginLocations();
     })();

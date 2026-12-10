@@ -593,23 +593,32 @@ export function renderAdminOverviewPage(rows, permitRows = [], rtaPermitRows = [
         </section>
       </div>
       </div>
-      <section class="admin-ov-panel admin-scan-events" id="admin-scan-events">
-        <div class="admin-ov-panel-head">
+      <section class="admin-ov-panel admin-activity-feeds" id="admin-activity-feeds">
+        <div class="admin-activity-feeds-bar">
           <div>
-            <h3 class="admin-ov-panel-title"><span class="admin-title-icon">${ovIcon(`<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/><path d="M12 7v10"/>`)}</span>QR scans</h3>
-            <p class="admin-ov-panel-desc">Public scans of certificates and permits with place and device</p>
+            <h3 class="admin-ov-panel-title"><span class="admin-title-icon">${ovIcon(`<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>`)}</span>Location activity</h3>
+            <p class="admin-ov-panel-desc">QR scans and staff sign-ins</p>
+          </div>
+          <button class="admin-activity-feeds-toggle" type="button" data-action="toggle-activity-feeds" aria-controls="admin-activity-feeds-body" aria-expanded="true">
+            Hide
+          </button>
+        </div>
+        <div class="admin-activity-feeds-body" id="admin-activity-feeds-body">
+          <div class="admin-activity-feeds-block" id="admin-scan-events">
+            <div class="admin-activity-feeds-subhead">
+              <h4>QR scans</h4>
+              <p>Public scans of certificates and permits with place and device</p>
+            </div>
+            <div id="admin-scan-events-list" class="admin-scan-events-list">Loading QR scans…</div>
+          </div>
+          <div class="admin-activity-feeds-block" id="admin-login-locations">
+            <div class="admin-activity-feeds-subhead">
+              <h4>Sign-in locations</h4>
+              <p>Recent staff sign-ins with place and device</p>
+            </div>
+            <div id="admin-login-locations-list" class="admin-login-locations-list">Loading sign-in locations…</div>
           </div>
         </div>
-        <div id="admin-scan-events-list" class="admin-scan-events-list">Loading QR scans…</div>
-      </section>
-      <section class="admin-ov-panel admin-login-locations" id="admin-login-locations">
-        <div class="admin-ov-panel-head">
-          <div>
-            <h3 class="admin-ov-panel-title"><span class="admin-title-icon">${ovIcon(`<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>`)}</span>Sign-in locations</h3>
-            <p class="admin-ov-panel-desc">Recent staff sign-ins with place and device</p>
-          </div>
-        </div>
-        <div id="admin-login-locations-list" class="admin-login-locations-list">Loading sign-in locations…</div>
       </section>
     </div>
   `;
