@@ -138,6 +138,19 @@ export async function addLoginLocation(env, input) {
   return location;
 }
 
+export async function deleteLoginLocation(env, id) {
+  const rowId = Number(id);
+  const db = getD1(env);
+  if (!db || !Number.isFinite(rowId) || rowId <= 0) return false;
+  try {
+    await ensureLocationsTable(db);
+    const result = await db.prepare(`DELETE FROM login_locations WHERE id = ?`).bind(rowId).run();
+    return Number(result?.meta?.changes ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function listLoginLocations(env, limit = 30) {
   const db = getD1(env);
   if (!db) return [];

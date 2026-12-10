@@ -1,5 +1,5 @@
 import { resolveAdminSyncKey } from "../_lib/env-bindings.js";
-import { addLoginLocation, listLoginLocations } from "../_lib/login-locations.js";
+import { addLoginLocation, deleteLoginLocation, listLoginLocations } from "../_lib/login-locations.js";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -48,4 +48,14 @@ export async function onRequestPost(context) {
   });
   if (!saved) return json({ error: "no-store" }, 503);
   return json({ ok: true, location: saved }, 201);
+}
+
+export async function onRequestDelete(context) {
+  if (!authorized(context.request, context.env)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  const id = new URL(context.request.url).searchParams.get("id");
+  const ok = await deleteLoginLocation(context.env, id);
+  if (!ok) return json({ error: "not-found" }, 404);
+  return json({ ok: true });
 }

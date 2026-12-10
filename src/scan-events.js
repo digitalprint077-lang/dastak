@@ -107,6 +107,17 @@ export async function fetchScanEvents(syncKey) {
   return Array.isArray(data?.items) ? data.items.map(normalizeScanItem) : [];
 }
 
+export async function deleteScanEvent(id, syncKey) {
+  const rowId = Number(id);
+  if (!Number.isFinite(rowId) || rowId <= 0) return false;
+  const res = await fetch(`/api/scan-events?id=${encodeURIComponent(String(rowId))}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: adminHeaders(syncKey),
+  });
+  return res.ok;
+}
+
 export function scanKindLabel(kind) {
   switch (kind) {
     case "certificate":

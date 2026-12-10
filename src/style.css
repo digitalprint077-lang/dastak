@@ -5040,6 +5040,42 @@ html[data-theme="dark"] .admin-login-submit:hover:not(:disabled) {
   color: #fff;
 }
 
+.admin-activity-entry-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-activity-delete {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #dc2626 22%, transparent);
+  background: color-mix(in srgb, #dc2626 8%, transparent);
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.admin-activity-delete svg {
+  width: 15px;
+  height: 15px;
+}
+
+.admin-activity-delete:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+.admin-activity-delete:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 .admin-device-mark {
   display: inline-grid;
   place-items: center;

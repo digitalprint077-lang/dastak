@@ -1,5 +1,5 @@
 import { resolveAdminSyncKey } from "../_lib/env-bindings.js";
-import { addScanEvent, listScanEvents } from "../_lib/scan-events.js";
+import { addScanEvent, deleteScanEvent, listScanEvents } from "../_lib/scan-events.js";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -49,4 +49,14 @@ export async function onRequestPost(context) {
   });
   if (!saved) return json({ error: "invalid" }, 400);
   return json({ ok: true, scan: saved }, 201);
+}
+
+export async function onRequestDelete(context) {
+  if (!authorized(context.request, context.env)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  const id = new URL(context.request.url).searchParams.get("id");
+  const ok = await deleteScanEvent(context.env, id);
+  if (!ok) return json({ error: "not-found" }, 404);
+  return json({ ok: true });
 }

@@ -22,8 +22,8 @@ import {
   MIN_ADMIN_PASSWORD_LENGTH,
   getAdminSyncKey,
 } from "./admin.js";
-import { fetchLoginLocations, saveLoginLocation } from "./login-locations.js";
-import { fetchScanEvents, reportQrScan, scanKindLabel } from "./scan-events.js";
+import { deleteLoginLocation, fetchLoginLocations, saveLoginLocation } from "./login-locations.js";
+import { deleteScanEvent, fetchScanEvents, reportQrScan, scanKindLabel } from "./scan-events.js";
 import {
   isRecordsDisabledCached,
   isSiteDisabledCached,
@@ -3612,11 +3612,14 @@ async function mountScanEvents() {
               <strong>${escapeHtml(title)}</strong>
               ${isLatest ? `<span class="admin-scan-entry-badge">Latest</span>` : ""}
             </div>
-            ${
-              mapHref
-                ? `<a class="admin-scan-entry-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">${iconMap()} Map</a>`
-                : ""
-            }
+            <div class="admin-activity-entry-actions">
+              ${
+                mapHref
+                  ? `<a class="admin-scan-entry-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">${iconMap()} Map</a>`
+                  : ""
+              }
+              <button class="admin-activity-delete" type="button" data-action="delete-scan-event" data-id="${escapeHtml(String(item.id ?? ""))}" aria-label="Delete scan">${iconTrash()}</button>
+            </div>
           </div>
           <p class="admin-scan-entry-when">${escapeHtml(formatLoginWhen(item.capturedAt))}</p>
           <p class="admin-scan-entry-place">
@@ -3684,9 +3687,12 @@ async function mountLoginLocations() {
               <strong>${escapeHtml(formatLoginWhen(item.capturedAt))}</strong>
               ${isLatest ? `<span class="admin-login-entry-badge">Latest</span>` : ""}
             </div>
-            <a class="admin-login-entry-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">
-              ${iconMap()} Map
-            </a>
+            <div class="admin-activity-entry-actions">
+              <a class="admin-login-entry-map" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">
+                ${iconMap()} Map
+              </a>
+              <button class="admin-activity-delete" type="button" data-action="delete-login-location" data-id="${escapeHtml(String(item.id ?? ""))}" aria-label="Delete location">${iconTrash()}</button>
+            </div>
           </div>
           <p class="admin-login-entry-place">
             <span class="admin-login-entry-coords">${escapeHtml(coords)}</span>
@@ -5325,6 +5331,32 @@ async function handleDataActionClick(el, event) {
     const next = !isActivityFeedsCollapsed();
     writeActivityFeedsCollapsed(next);
     applyActivityFeedsCollapsed();
+  }
+  if (action === "delete-login-location") {
+    const id = el.getAttribute("data-id");
+    if (!id || !window.confirm("Delete this sign-in location?")) return;
+    el.disabled = true;
+    const ok = await deleteLoginLocation(id, getAdminSyncKey());
+    if (!ok) {
+      el.disabled = false;
+      showToast("Could not delete location");
+      return;
+    }
+    showToast("Sign-in location deleted");
+    void mountLoginLocations();
+  }
+  if (action === "delete-scan-event") {
+    const id = el.getAttribute("data-id");
+    if (!id || !window.confirm("Delete this QR scan?")) return;
+    el.disabled = true;
+    const ok = await deleteScanEvent(id, getAdminSyncKey());
+    if (!ok) {
+      el.disabled = false;
+      showToast("Could not delete scan");
+      return;
+    }
+    showToast("QR scan deleted");
+    void mountScanEvents();
   }
 }
 

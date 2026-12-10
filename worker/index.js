@@ -9,8 +9,16 @@ import {
   githubPublishConfigured,
 } from "../functions/_lib/env-bindings.js";
 import { onRequestGet as siteStatusGet, onRequestPut as siteStatusPut } from "../functions/api/site-status.js";
-import { onRequestGet as loginLocationsGet, onRequestPost as loginLocationsPost } from "../functions/api/login-locations.js";
-import { onRequestGet as scanEventsGet, onRequestPost as scanEventsPost } from "../functions/api/scan-events.js";
+import {
+  onRequestGet as loginLocationsGet,
+  onRequestPost as loginLocationsPost,
+  onRequestDelete as loginLocationsDelete,
+} from "../functions/api/login-locations.js";
+import {
+  onRequestGet as scanEventsGet,
+  onRequestPost as scanEventsPost,
+  onRequestDelete as scanEventsDelete,
+} from "../functions/api/scan-events.js";
 
 export default {
   async fetch(request, env, _ctx) {
@@ -21,6 +29,7 @@ export default {
       const context = { env, request };
       if (request.method === "GET") return loginLocationsGet(context);
       if (request.method === "POST") return loginLocationsPost(context);
+      if (request.method === "DELETE") return loginLocationsDelete(context);
       return new Response("Method Not Allowed", { status: 405 });
     }
 
@@ -28,6 +37,7 @@ export default {
       const context = { env, request };
       if (request.method === "GET") return scanEventsGet(context);
       if (request.method === "POST") return scanEventsPost(context);
+      if (request.method === "DELETE") return scanEventsDelete(context);
       return new Response("Method Not Allowed", { status: 405 });
     }
 

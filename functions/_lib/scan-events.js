@@ -126,6 +126,19 @@ export async function addScanEvent(env, input) {
   return scan;
 }
 
+export async function deleteScanEvent(env, id) {
+  const rowId = Number(id);
+  const db = getD1(env);
+  if (!db || !Number.isFinite(rowId) || rowId <= 0) return false;
+  try {
+    await ensureScanEventsTable(db);
+    const result = await db.prepare(`DELETE FROM scan_events WHERE id = ?`).bind(rowId).run();
+    return Number(result?.meta?.changes ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function listScanEvents(env, limit = 40) {
   const db = getD1(env);
   if (!db) return [];

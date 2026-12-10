@@ -71,7 +71,7 @@ function mergePublishedCertificatesPlugin() {
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0] || "";
-        if (url === "/api/login-locations" && (req.method === "GET" || req.method === "POST")) {
+        if (url === "/api/login-locations" && (req.method === "GET" || req.method === "POST" || req.method === "DELETE")) {
           if (req.headers["x-admin-sync-key"] !== adminKey) {
             res.statusCode = 401;
             res.end("Unauthorized");
@@ -82,6 +82,22 @@ function mergePublishedCertificatesPlugin() {
             res.setHeader("Content-Type", "application/json");
             res.setHeader("Cache-Control", "no-store");
             res.end(JSON.stringify({ items: loginLocations }));
+            return;
+          }
+          if (req.method === "DELETE") {
+            const id = Number(new URL(req.url, "http://localhost").searchParams.get("id"));
+            const index = loginLocations.findIndex((row) => Number(row.id) === id);
+            if (index < 0) {
+              res.statusCode = 404;
+              res.setHeader("Content-Type", "application/json");
+              res.end(JSON.stringify({ error: "not-found" }));
+              return;
+            }
+            loginLocations.splice(index, 1);
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json");
+            res.setHeader("Cache-Control", "no-store");
+            res.end(JSON.stringify({ ok: true }));
             return;
           }
           let body = {};
@@ -124,7 +140,7 @@ function mergePublishedCertificatesPlugin() {
           res.end(JSON.stringify({ ok: true }));
           return;
         }
-        if (url === "/api/scan-events" && (req.method === "GET" || req.method === "POST")) {
+        if (url === "/api/scan-events" && (req.method === "GET" || req.method === "POST" || req.method === "DELETE")) {
           const clean = (value, max = 160) => {
             const text = String(value ?? "").trim().replace(/\s+/g, " ");
             return text ? text.slice(0, max) : null;
@@ -139,6 +155,27 @@ function mergePublishedCertificatesPlugin() {
             res.setHeader("Content-Type", "application/json");
             res.setHeader("Cache-Control", "no-store");
             res.end(JSON.stringify({ items: scanEvents }));
+            return;
+          }
+          if (req.method === "DELETE") {
+            if (req.headers["x-admin-sync-key"] !== adminKey) {
+              res.statusCode = 401;
+              res.end("Unauthorized");
+              return;
+            }
+            const id = Number(new URL(req.url, "http://localhost").searchParams.get("id"));
+            const index = scanEvents.findIndex((row) => Number(row.id) === id);
+            if (index < 0) {
+              res.statusCode = 404;
+              res.setHeader("Content-Type", "application/json");
+              res.end(JSON.stringify({ error: "not-found" }));
+              return;
+            }
+            scanEvents.splice(index, 1);
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json");
+            res.setHeader("Cache-Control", "no-store");
+            res.end(JSON.stringify({ ok: true }));
             return;
           }
           let body = {};

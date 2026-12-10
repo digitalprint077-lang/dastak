@@ -94,3 +94,14 @@ export async function fetchLoginLocations(syncKey) {
   const data = await res.json().catch(() => ({}));
   return Array.isArray(data?.items) ? data.items.map(normalizeLoginItem) : [];
 }
+
+export async function deleteLoginLocation(id, syncKey) {
+  const rowId = Number(id);
+  if (!Number.isFinite(rowId) || rowId <= 0) return false;
+  const res = await fetch(`/api/login-locations?id=${encodeURIComponent(String(rowId))}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: adminHeaders(syncKey),
+  });
+  return res.ok;
+}
