@@ -2158,11 +2158,6 @@ html[data-theme="dark"] .fitness-badge-danger {
   outline-offset: 2px;
 }
 
-.lang-toggle {
-  font-size: 13px;
-  padding: 6px 12px;
-}
-
 .home-field {
   display: flex;
   flex-direction: column;

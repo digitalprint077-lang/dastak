@@ -1,8 +1,8 @@
 const STEPS = [
-  { id: "submitted", en: "Submitted", ur: "جمع" },
-  { id: "review", en: "Under review", ur: "زیرِ جائزہ" },
-  { id: "exam", en: "Exam scheduled", ur: "معائنہ طے شدہ" },
-  { id: "ready", en: "Certificate ready", ur: "سرٹیفکیٹ تیار" },
+  { id: "submitted", en: "Submitted" },
+  { id: "review", en: "Under review" },
+  { id: "exam", en: "Exam scheduled" },
+  { id: "ready", en: "Certificate ready" },
 ];
 
 function escapeHtml(text) {
@@ -24,24 +24,23 @@ export function resolveTimelineStep(applicationStatus) {
   return 2;
 }
 
-export function renderApplicationTimeline(applicationStatus, lang = "en") {
+export function renderApplicationTimeline(applicationStatus) {
   const active = resolveTimelineStep(applicationStatus);
   const items = STEPS.map((step, index) => {
     let state = "upcoming";
     if (index < active) state = "done";
     if (index === active) state = "current";
-    const label = lang === "ur" ? step.ur : step.en;
     return `
       <li class="app-step app-step-${state}" aria-current="${index === active ? "step" : "false"}">
         <span class="app-step-marker" aria-hidden="true">${index < active ? "✓" : index + 1}</span>
-        <span class="app-step-label">${escapeHtml(label)}</span>
+        <span class="app-step-label">${escapeHtml(step.en)}</span>
       </li>
     `;
   }).join("");
 
   return `
     <section class="app-timeline" aria-label="Application progress">
-      <h2 class="app-timeline-title">${lang === "ur" ? "درخواست کی پیش رفت" : "Application progress"}</h2>
+      <h2 class="app-timeline-title">Application progress</h2>
       <p class="app-timeline-status">${escapeHtml(applicationStatus || "—")}</p>
       <ol class="app-stepper">${items}</ol>
     </section>

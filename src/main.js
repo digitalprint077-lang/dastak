@@ -154,7 +154,7 @@ import {
   exportAnalyticsCsv,
   aggregateTokenStats,
 } from "./analytics.js";
-import { getLang, setLang, t, applyDocumentLang } from "./i18n.js";
+import { t, applyDocumentLang } from "./i18n.js";
 import {
   checkLookupRateLimit,
   recordLookupAttempt,
@@ -598,10 +598,6 @@ function homeCardHint() {
   return t("homeHint");
 }
 
-function langToggleMarkup() {
-  return `<button class="btn btn-outline lang-toggle" type="button" data-action="toggle-lang" aria-label="Switch language">${t("langToggle")}</button>`;
-}
-
 function renderCaptchaFields(formId) {
   if (isCaptchaPassed()) return "";
   const ch = createCaptchaChallenge();
@@ -733,9 +729,7 @@ function layout(mainHtml, options = {}) {
                 <img class="dastak-logo" src="/images/logo-dastak.png" alt="logo" />
               </a>
             </div>
-            <div class="navbar-right">
-              ${langToggleMarkup()}
-            </div>
+            <div class="navbar-right"></div>
           </div>
         </div>
       </header>
@@ -4954,10 +4948,6 @@ async function handleDataActionClick(el, event) {
   }
   if (action === "registry-bulk-delete") {
     await deleteSelectedRegistryCertificates();
-  }
-  if (action === "toggle-lang") {
-    setLang(getLang() === "ur" ? "en" : "ur");
-    render();
   }
   if (action === "scroll-verify") {
     document.getElementById("home-verify")?.scrollIntoView({ behavior: "smooth", block: "start" });
