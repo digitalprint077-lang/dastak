@@ -70,7 +70,7 @@ export function renderPermitPreview(mainLayout, { token, status, values }) {
     ? `
       <a class="btn btn-success permit-back-btn" href="/">Back</a>
       <div class="permit-preview-main">
-        <h2 class="permit-preview-title">Route Permit Details</h2>
+        <h2 class="permit-preview-title">Permit details</h2>
         <div class="permit-card">
           <p class="alert">Permit Status: <strong>${escapeHtml(status)}</strong></p>
           <p class="muted">This permit is not valid for verification. Contact the issuing authority if you have questions.</p>
@@ -80,7 +80,7 @@ export function renderPermitPreview(mainLayout, { token, status, values }) {
     : `
       <a class="btn btn-success permit-back-btn" href="/">Back</a>
       <div class="permit-preview-main">
-        <h2 class="permit-preview-title">Route Permit Details</h2>
+        <h2 class="permit-preview-title">Permit details</h2>
         <div class="permit-card">
           <div class="columns-container">
             <div class="photo-column">
@@ -129,7 +129,7 @@ export function renderPermitNotFound(mainLayout, slug) {
     `
     <a class="btn btn-success permit-back-btn" href="/">Back</a>
     <div class="permit-preview-main">
-      <h2 class="permit-preview-title">Route Permit Details</h2>
+      <h2 class="permit-preview-title">Permit details</h2>
       <div class="permit-card">
         <p class="alert">Permit Status: <strong>Not Found</strong></p>
         <p class="muted">Reference: ${escapeHtml(String(slug ?? ""))}</p>
@@ -434,7 +434,7 @@ export function renderPermitEditor(token, data, isCreate) {
                   "Holder photo",
                   `<input class="form-control" id="permit-photo-file" type="file" accept="image/*" />`
                 )}
-                <span class="form-field-hint">Optional. Shown as the circular photo on Route Permit Details.</span>
+                <span class="form-field-hint">Optional. Shown as the circular photo on Permit details.</span>
               </label>
             </div>
           </section>
