@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import "@/styles/select-field.css";
 
 export type SelectOption = string | { value: string; label: string };
 
-function normalize(options: SelectOption[]) {
+function normalize(options: readonly SelectOption[]) {
   return options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
 }
 
@@ -27,7 +35,7 @@ export function SelectField({
   id?: string;
   name?: string;
   value: string;
-  options: SelectOption[];
+  options: readonly SelectOption[];
   onChange: (value: string) => void;
   disabled?: boolean;
   required?: boolean;
@@ -94,7 +102,7 @@ export function SelectField({
       if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setOpen(false);
@@ -135,7 +143,7 @@ export function SelectField({
     });
   }
 
-  function onTriggerKey(event: KeyboardEvent<HTMLButtonElement>) {
+  function onTriggerKey(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (disabled) return;
     if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -143,7 +151,7 @@ export function SelectField({
     }
   }
 
-  function onMenuKey(event: KeyboardEvent) {
+  function onMenuKey(event: ReactKeyboardEvent) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       move(1);
