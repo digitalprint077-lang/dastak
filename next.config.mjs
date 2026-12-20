@@ -1,9 +1,17 @@
 /** @type {import('next').NextConfig} */
 const exporting = process.env.NEXT_OUTPUT_EXPORT === "1";
 
+// Cloudflare still provides the staff password as VITE_ADMIN_PASSWORD from the Vite build.
+const adminPassword = (
+  process.env.NEXT_PUBLIC_ADMIN_PASSWORD ||
+  process.env.VITE_ADMIN_PASSWORD ||
+  ""
+).trim();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(exporting ? { output: "export" } : {}),
+  ...(adminPassword ? { env: { NEXT_PUBLIC_ADMIN_PASSWORD: adminPassword } } : {}),
   images: { unoptimized: true },
   trailingSlash: false,
   outputFileTracingRoot: process.cwd(),
