@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" width="150" height="150">
+  <circle cx="75" cy="75" r="75" fill="#6c757d"/>
+  <circle cx="75" cy="75" r="72" fill="none" stroke="#d8d8d8" stroke-width="4"/>
+  <g fill="none" stroke="#fff" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="44" y="36" width="62" height="50" rx="2.5"/>
+    <path d="M46 78l18-20 12 12 12-16 22 24"/>
+  </g>
+  <circle cx="90" cy="50" r="5.5" fill="#fff"/>
+  <text x="75" y="118" text-anchor="middle" fill="#fff" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="700">IMAGE NOT FOUND</text>
+</svg>

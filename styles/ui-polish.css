@@ -1,0 +1,278 @@
+/* Cross-cutting UI polish for Next admin + public shells */
+
+/* —— Admin editor —— */
+.admin-ui-v2 .admin-back-registry {
+  padding: 6px 2px;
+  border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.admin-ui-v2 .admin-back-registry:hover {
+  text-decoration: none;
+  background: color-mix(in srgb, var(--dastak-teal, #00c3d9) 10%, transparent);
+}
+
+.admin-ui-v2 .admin-editor-hero {
+  margin-bottom: 14px;
+}
+
+.admin-ui-v2 .admin-section-nav-link.is-active,
+.admin-ui-v2 .admin-section-nav-link:focus-visible {
+  color: var(--dastak-charcoal-deep, #2d3436);
+  border-color: color-mix(in srgb, var(--dastak-teal, #00c3d9) 55%, var(--admin-border));
+  background: var(--admin-accent-soft, #e8f7fa);
+  outline: none;
+}
+
+.admin-ui-v2 .form-field-hint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #748094;
+  margin-top: 6px;
+}
+
+.admin-ui-v2 .form-input-wrap .form-control[readonly],
+.admin-ui-v2 .form-input-wrap input[readonly],
+.admin-ui-v2 .form-input-wrap textarea[readonly] {
+  background: #f3f5f8;
+  color: #475569;
+  cursor: default;
+}
+
+/* Field icons must sit above the opaque input fill */
+.admin-ui-v2 .form-input-wrap .form-field-icon {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.admin-ui-v2 .form-input-wrap .form-field-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Datepicker lives on document.body (portal) — keep above shell chrome */
+.dastak-datepicker {
+  z-index: 6000;
+}
+
+/* Date fields already have a left FieldIcon — do not add a second calendar on the right */
+.admin-ui-v2 .form-input-wrap-date .form-control-date {
+  background-image: none;
+  padding-right: 16px;
+}
+
+.admin-ui-v2 .form-input-wrap select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
+
+.admin-ui-v2 .form-field-span {
+  grid-column: 1 / -1;
+}
+
+.admin-ui-v2 .admin-form-panel-body {
+  padding-top: 4px;
+}
+
+.admin-ui-v2 .editor-save-serial {
+  min-width: 0;
+}
+
+.admin-ui-v2 .editor-save-serial-value {
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .admin-ui-v2 .form-grid,
+  .admin-ui-v2 .form-row-token {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-ui-v2 .admin-editor-sticky-bar {
+    position: static;
+  }
+}
+
+/* —— Certificate public preview —— */
+.app-shell.cert-preview-page .field dd {
+  color: #212529;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.app-shell.cert-preview-page .field dt {
+  font-size: 13px;
+  color: #6c7293;
+}
+
+.app-shell.cert-preview-page .fields .field.field-span,
+.app-shell.cert-preview-page .fields .field:last-child {
+  grid-column: 1 / -1;
+}
+
+.app-shell.cert-preview-page .card {
+  overflow: hidden;
+}
+
+.app-shell.cert-preview-page .alert {
+  margin-bottom: 20px;
+}
+
+.app-shell.cert-preview-page .btn.btn-primary {
+  margin-top: 8px;
+}
+
+.app-shell.cert-preview-page .welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .app-shell.cert-preview-page .fields,
+  .app-shell.permit-preview-page .columns-container {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .permit-preview-main {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+/* —— Home (Khataflow) —— */
+.home-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-panel-title::before {
+  content: "";
+  width: 4px;
+  height: 1.15em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--dastak-cyan), var(--dastak-teal));
+}
+
+.home-card {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.home-card:hover {
+  box-shadow: 0 18px 40px rgba(20, 34, 28, 0.08);
+}
+
+.home-input:focus,
+.home-card select:focus,
+.home-card input:focus {
+  border-color: color-mix(in srgb, var(--dastak-cyan) 55%, #d7e4df);
+}
+
+.home-mobile-nav-spacer {
+  height: 72px;
+}
+
+@media (min-width: 640px) {
+  .home-mobile-nav-spacer {
+    display: none;
+  }
+}
+
+/* —— Registry toolbar —— */
+.admin-ui-v2 .admin-list-search-input:focus {
+  border-color: color-mix(in srgb, var(--dastak-teal, #00c3d9) 45%, var(--admin-border, #d7e0ea));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dastak-teal, #00c3d9) 16%, transparent);
+  outline: none;
+}
+
+.admin-ui-v2 .admin-filter-chip {
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-ui-v2 .cert-list-item {
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.admin-ui-v2 .cert-list-item:hover {
+  background: color-mix(in srgb, var(--dastak-teal, #00c3d9) 6%, #fff);
+}
+
+.admin-ui-v2 .admin-context-cta {
+  white-space: nowrap;
+}
+
+/* —— Login —— */
+.admin-login-page .admin-login-card {
+  backdrop-filter: blur(10px);
+}
+
+.admin-login-page .form-control:focus {
+  border-color: color-mix(in srgb, var(--dastak-teal, #00c3d9) 50%, #cbd5e1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dastak-teal, #00c3d9) 18%, transparent);
+  outline: none;
+}
+
+.admin-login-page .admin-login-back-link {
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+/* —— Public shells —— */
+.app-shell .welcome-actions .btn-outline {
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.app-shell .welcome-actions .btn-outline:hover {
+  border-color: color-mix(in srgb, var(--dastak-teal, #00c3d9) 45%, #c5d0db);
+  background: color-mix(in srgb, var(--dastak-teal, #00c3d9) 8%, #fff);
+}
+
+.app-shell.permit-preview-page .permit-card,
+.app-shell.cert-preview-page .card {
+  box-shadow: 0 12px 32px rgba(20, 34, 28, 0.06);
+}
+
+.app-shell .page-title,
+.app-shell .permit-preview-title {
+  letter-spacing: -0.02em;
+}
+
+.app-shell .btn.btn-primary,
+.app-shell .btn.btn-success {
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.app-shell .btn.btn-primary:hover,
+.app-shell .btn.btn-success:hover {
+  filter: brightness(1.03);
+}
+
+/* —— Fee calculator —— */
+.admin-ui-v2 .fitness-fee-calc {
+  border-radius: 14px;
+}
+
+.admin-ui-v2 .fitness-fee-calc-title {
+  letter-spacing: -0.01em;
+}
+
+/* —— Overview cards —— */
+.admin-ui-v2 .admin-ov-summary-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-ui-v2 .admin-ov-summary-card:hover {
+  transform: translateY(-1px);
+}
+
+.admin-ui-v2 .admin-ov-clock {
+  min-width: 0;
+}

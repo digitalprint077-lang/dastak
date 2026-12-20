@@ -1,0 +1,211 @@
+.app-shell.home-ecitizen {
+  background: #f0f3f6;
+  font-family: "Source Sans Pro", sans-serif;
+  color: #6c7293;
+}
+
+.app-shell.home-ecitizen .navbar {
+  background: #fff;
+  border-bottom: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.app-shell.home-ecitizen .page {
+  background: #f0f3f6;
+  padding: 12px 0 24px;
+}
+
+.app-shell.home-ecitizen .welcome-row {
+  max-width: none;
+  margin: 0;
+  padding: 8px 28px 18px;
+  background: #f0f3f6;
+}
+
+.app-shell.home-ecitizen .welcome-row h3 {
+  margin: 0 0 6px;
+  color: #212529;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.app-shell.home-ecitizen .welcome-row h5 {
+  color: #6c7293;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.app-shell.home-ecitizen .welcome-actions .btn-outline {
+  min-height: 40px;
+  padding: 10px 18px;
+  border-radius: 4px;
+  border: 1px solid #0ad7f7;
+  background: transparent;
+  color: #0a88f7;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell.home-ecitizen .container {
+  max-width: none;
+  padding: 8px 16px 8px;
+}
+
+.home-ecitizen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 0;
+  align-items: stretch;
+}
+
+.home-ecitizen-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 386px;
+  margin: 0 15px 24px;
+  padding: 30px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(185, 185, 185, 0.5);
+}
+
+.home-ecitizen-card h2 {
+  margin: 0 0 16px;
+  color: #6c7293;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.home-ecitizen-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.home-ecitizen-fields.is-verify {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-ecitizen-fields.is-track {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-ecitizen-fields input,
+.home-ecitizen-fields select,
+.home-ecitizen-fields .dastak-select > button {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid #0ddbb9;
+  border-radius: 32px;
+  background: #fff;
+  color: #212529;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.home-ecitizen-fields .dastak-select > button {
+  color: #6c7293;
+  padding-right: 16px;
+}
+
+.home-ecitizen-fields .dastak-select-chevron {
+  stroke: #9aa3b2;
+}
+
+.home-ecitizen-fields input::placeholder {
+  color: #c9c8c8;
+}
+
+.home-ecitizen-fields input:focus,
+.home-ecitizen-fields select:focus,
+.home-ecitizen-fields .dastak-select > button:focus,
+.home-ecitizen-fields .dastak-select.is-open > button {
+  border-color: #0ad7f7;
+  box-shadow: 0 0 0 2px rgba(10, 215, 247, 0.18);
+}
+
+.home-ecitizen-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.home-ecitizen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 43px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 50px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-ecitizen-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.home-ecitizen-btn-verify {
+  background: #0ddbb9;
+}
+
+.home-ecitizen-btn-track {
+  background: #0ad7f7;
+}
+
+.home-ecitizen-hint {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #e8ebf0;
+  color: #6c7293;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.home-ecitizen-hint .home-hint-em {
+  color: #ee5b5b;
+  font-weight: 700;
+}
+
+.home-ecitizen-off {
+  margin: 0 15px 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #fff6e8;
+  color: #7a5420;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell.home-ecitizen .footer {
+  background: #fff;
+  border-top: 0;
+}
+
+@media (max-width: 991px) {
+  .home-ecitizen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-ecitizen-fields.is-verify,
+  .home-ecitizen-fields.is-track {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell.home-ecitizen .welcome-row {
+    grid-template-columns: 1fr;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}

@@ -1,0 +1,620 @@
+html.is-print-route,
+html.is-print-route body {
+  background: #e6eef1;
+}
+
+html.skip-app-loader.print-pdf-busy #app-loader {
+  display: flex !important;
+}
+
+.print-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(720px 480px at 8% -10%, #f4f9fb 0%, transparent 60%),
+    radial-gradient(600px 480px at 100% 110%, #dbe8ec 0%, transparent 60%),
+    #e6eef1;
+  padding: 18px 28px 40px;
+  font-family: Montserrat, "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #232f38;
+}
+
+.print-toolbar {
+  position: sticky;
+  top: 18px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  background: #f4f7f8;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 #fff, 0 16px 36px -24px rgba(35, 47, 56, 0.28);
+}
+
+.print-toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.print-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.print-lockup-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #e7f0ea;
+  overflow: hidden;
+}
+
+.print-lockup-logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.print-lockup-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.print-lockup-wordmark {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #232f38;
+  line-height: 1.1;
+}
+
+.print-lockup-copy em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6a7a82;
+}
+
+.print-lockup-dot {
+  display: none;
+}
+
+.print-toolbar-copy {
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid #e3eaed;
+}
+
+.print-toolbar-kicker {
+  margin: 0 0 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2c6d85;
+}
+
+.print-toolbar-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #232f38;
+  line-height: 1.2;
+}
+
+.print-toolbar-ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 4px 0 0;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a7a82;
+}
+
+.print-toolbar-ids span {
+  position: relative;
+  padding-right: 10px;
+}
+
+.print-toolbar-ids span:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #2c6d85;
+  transform: translateY(-50%);
+}
+
+.print-toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.print-btn svg {
+  flex-shrink: 0;
+}
+
+.print-btn-primary {
+  background: #2c6d85;
+  color: #fff;
+}
+
+.print-btn-primary:hover {
+  background: #245c71;
+  color: #fff;
+}
+
+.print-btn-teal,
+.print-btn-ghost {
+  background: #eef3f4;
+  color: #232f38;
+}
+
+.print-btn-teal:hover,
+.print-btn-ghost:hover {
+  background: #e3eaed;
+  color: #232f38;
+}
+
+.print-hint {
+  max-width: 210mm;
+  margin: 0 auto 14px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6a7a82;
+}
+
+.print-stage {
+  padding: 0;
+}
+
+.print-page-frame {
+  container-type: inline-size;
+  width: min(210mm, calc(100vw - 40px));
+  margin: 0 auto;
+}
+
+.print-shell-missing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 0;
+}
+
+.print-missing-card {
+  max-width: 520px;
+  width: calc(100% - 8px);
+  margin: auto;
+  padding: 32px 28px;
+  background: #f4f7f8;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(35, 47, 56, 0.08);
+}
+
+.print-missing-kicker {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2c6d85;
+}
+
+.print-missing-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  color: #232f38;
+}
+
+.print-missing-card p {
+  margin: 0 0 18px;
+  color: #6a7a82;
+  line-height: 1.55;
+}
+
+.print-missing-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #475569;
+}
+
+.a4-cert {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.35;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.18);
+  box-sizing: border-box;
+  overflow: hidden;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.a4-cert-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  object-position: center top;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.a4-cert-content {
+  position: relative;
+  z-index: 1;
+  min-height: 297mm;
+  box-sizing: border-box;
+  /* Top offset clears template header art; tune if background changes */
+  padding: 26mm 16mm 16mm;
+}
+
+.a4-header {
+  text-align: center;
+  margin-bottom: 7mm;
+}
+
+.a4-header h1 {
+  margin: 0;
+  font-size: 20pt;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.a4-header h2 {
+  margin: 2px 0 0;
+  font-size: 17pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.a4-header p {
+  margin: 2px 0 0;
+  font-size: 11pt;
+}
+
+.a4-header .office {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.a4-header .city {
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.a4-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5mm;
+  font-size: 10.5pt;
+}
+
+.a4-meta-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  line-height: 1.25;
+}
+
+.a4-meta-end {
+  text-align: right;
+}
+
+.a4-meta-stacked .a4-meta-label {
+  font-weight: 700;
+}
+
+.a4-meta-stacked .a4-meta-value {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.a4-title-block {
+  text-align: center;
+  margin-bottom: 5.5mm;
+}
+
+.a4-title-block h3 {
+  margin: 0;
+  font-size: 11pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.a4-title-block p {
+  margin: 2px 0;
+  font-size: 10.5pt;
+}
+
+.a4-title-main {
+  margin: 4px 0 !important;
+  font-size: 12pt !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+}
+
+.a4-title-applicable {
+  font-size: 11.5pt !important;
+  font-weight: 700 !important;
+}
+
+.a4-statement {
+  margin: 0 0 5.5mm;
+  text-align: justify;
+  font-size: 11.25pt;
+  line-height: 1.45;
+}
+
+.a4-statement u {
+  font-weight: 700;
+  text-underline-offset: 1.5px;
+}
+
+.a4-body {
+  display: grid;
+  grid-template-columns: 1fr 42mm;
+  gap: 6mm;
+  align-items: start;
+  margin-top: 4mm;
+}
+
+.a4-specs {
+  margin: 0;
+}
+
+.a4-spec-row {
+  display: grid;
+  grid-template-columns: 48mm 1fr;
+  gap: 3mm;
+  margin-bottom: 2.4mm;
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+
+.a4-spec-row dt {
+  margin: 0;
+  font-weight: 700;
+}
+
+.a4-spec-row dt::after {
+  content: ":";
+}
+
+.a4-spec-row dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.a4-amount-value {
+  line-height: 1.25;
+}
+
+.a4-qr-wrap {
+  box-sizing: border-box;
+  width: 38mm;
+  margin: 0 auto;
+  padding: 4.5mm 4mm 3.5mm;
+  text-align: center;
+  border: 0.2mm solid #b4b9c5;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.a4-qr-wrap img {
+  width: 27mm;
+  height: 27mm;
+  display: block;
+  margin: 0;
+  flex-shrink: 0;
+  background: transparent;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.a4-qr-wrap img.is-ready {
+  opacity: 1;
+}
+
+/* PDF capture (off-screen) must not hide QR before html2canvas */
+.pdf-capture-root .a4-qr-wrap img {
+  opacity: 1;
+  transition: none;
+  image-rendering: auto;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.pdf-capture-root {
+  padding: 0;
+  background: #fff;
+  min-height: 297mm;
+}
+
+.pdf-capture-root .a4-cert {
+  box-shadow: none;
+  transform: none;
+}
+
+.a4-qr-caption {
+  margin: 2.5mm 0 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: #1a1a1a;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.a4-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14mm;
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+
+.a4-sign {
+  width: 58mm;
+  flex: 0 0 58mm;
+  text-align: center;
+}
+
+.a4-sign p {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.a4-sign-district {
+  margin-top: 1mm;
+}
+
+@media screen {
+  .print-page-frame {
+    aspect-ratio: 210 / 297;
+    overflow: hidden;
+    filter: drop-shadow(0 22px 40px rgba(15, 23, 42, 0.16));
+  }
+
+  .print-page-frame .a4-cert {
+    box-shadow: none;
+    transform: scale(calc(100cqw / 210mm));
+    transform-origin: top left;
+  }
+}
+
+@media (max-width: 1100px) {
+  .print-lockup-copy {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .print-shell {
+    padding: 12px 14px 28px;
+  }
+
+  .print-toolbar {
+    top: 12px;
+    padding: 12px 14px;
+  }
+
+  .print-toolbar-copy {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .print-toolbar-actions {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html.is-print-route,
+  html.is-print-route body,
+  body {
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-shell {
+    background: #fff;
+    padding: 0;
+  }
+
+  .print-stage {
+    padding: 0;
+  }
+
+  .print-page-frame {
+    width: 210mm;
+    margin: 0;
+    overflow: visible;
+    filter: none;
+    aspect-ratio: auto;
+  }
+
+  .print-page-frame .a4-cert,
+  .a4-cert {
+    box-shadow: none;
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    margin: 0;
+    transform: none;
+  }
+
+  .a4-cert-bg {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

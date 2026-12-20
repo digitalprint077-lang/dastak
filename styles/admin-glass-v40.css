@@ -1,0 +1,1707 @@
+/* Dastak admin skin inspired by glass night-sky dashboards (original CSS; not third-party source). */
+
+:root {
+  --ag-h: 318;
+  --ag-s: 82%;
+  --ag-gold: #e8c48a;
+}
+
+html[data-theme="dark"] .admin-shell.admin-ui-v2.admin-glass-v40,
+html[data-theme="light"] .admin-shell.admin-ui-v2.admin-glass-v40,
+.admin-shell.admin-ui-v2.admin-glass-v40 {
+  --ag-bg0: hsl(var(--ag-h) calc(var(--ag-s) * 0.42) 7%);
+  --ag-bg1: hsl(var(--ag-h) calc(var(--ag-s) * 0.5) 11%);
+  --ag-bg2: hsl(var(--ag-h) calc(var(--ag-s) * 0.55) 16%);
+  --ag-glass: hsl(0 0% 100% / 0.07);
+  --ag-glass-strong: hsl(0 0% 100% / 0.12);
+  --ag-stroke: hsl(var(--ag-h) 45% 88% / 0.16);
+  --ag-stroke-strong: hsl(var(--ag-h) 50% 86% / 0.28);
+  --ag-text: hsl(var(--ag-h) 35% 96%);
+  --ag-muted: hsl(var(--ag-h) 28% 88% / 0.62);
+  --ag-accent: hsl(var(--ag-h) var(--ag-s) 68%);
+  --ag-accent-2: var(--ag-gold);
+  --ag-accent-soft: hsl(var(--ag-h) var(--ag-s) 65% / 0.2);
+  --ag-accent-mid: hsl(var(--ag-h) var(--ag-s) 62%);
+  --ag-glow: hsl(var(--ag-h) var(--ag-s) 60% / 0.32);
+  --ag-rim: hsl(var(--ag-h) 55% 78% / 0.22);
+  --ag-ok: #34d399;
+  --ag-danger: #fb7185;
+  --ag-rail-w: 272px;
+  --admin-surface: hsl(0 0% 100% / 0.08);
+  --admin-border: var(--ag-stroke);
+  --admin-accent-soft: var(--ag-accent-soft);
+  --text: var(--ag-muted);
+  --text-dark: var(--ag-text);
+  --text-muted: var(--ag-muted);
+  --surface: hsl(0 0% 100% / 0.08);
+  --surface-elevated: hsl(0 0% 100% / 0.12);
+  --surface-muted: hsl(0 0% 100% / 0.06);
+  --border: var(--ag-stroke);
+  --border-soft: hsl(var(--ag-h) 40% 85% / 0.1);
+  --dastak-teal: var(--ag-accent);
+  --dastak-lagune: hsl(var(--ag-h) calc(var(--ag-s) * 0.85) 78%);
+  color: var(--ag-text) !important;
+  background-color: var(--ag-bg0) !important;
+  background-image:
+    radial-gradient(1200px 700px at 12% -10%, var(--ag-glow), transparent 55%),
+    radial-gradient(900px 600px at 88% 8%, color-mix(in srgb, var(--ag-gold) 22%, transparent), transparent 50%),
+    radial-gradient(800px 500px at 70% 90%, hsl(calc(var(--ag-h) + 40) 55% 55% / 0.18), transparent 55%),
+    linear-gradient(160deg, var(--ag-bg0), var(--ag-bg1) 45%, var(--ag-bg2)) !important;
+  min-height: 100vh;
+  display: grid !important;
+  grid-template-columns: var(--ag-rail-w) minmax(0, 1fr) !important;
+  gap: 14px !important;
+  padding: 14px !important;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.45s ease, color 0.35s ease;
+}
+
+html[data-theme="dark"] .admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"],
+html[data-theme="light"] .admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"],
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] {
+  overflow: visible !important;
+}
+
+/* —— Sky atmosphere (aurora + stars + meteor + horizon + grain) —— */
+.admin-shell.admin-glass-v40 .ag-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  will-change: transform;
+  opacity: 0.55;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-a1 {
+  width: 42vw;
+  height: 42vw;
+  left: -8%;
+  top: -12%;
+  background: radial-gradient(circle, hsl(var(--ag-h) var(--ag-s) 62% / 0.55), transparent 68%);
+  animation: ag-sky-1 28s ease-in-out infinite alternate;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-a2 {
+  width: 36vw;
+  height: 36vw;
+  right: -6%;
+  top: 18%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ag-gold) 45%, transparent), transparent 68%);
+  animation: ag-sky-2 34s ease-in-out infinite alternate;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-a3 {
+  width: 40vw;
+  height: 40vw;
+  left: 28%;
+  bottom: -18%;
+  background: radial-gradient(circle, hsl(calc(var(--ag-h) + 48) 58% 58% / 0.35), transparent 68%);
+  animation: ag-sky-3 32s ease-in-out infinite alternate;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -8%;
+  height: 42%;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%, hsl(var(--ag-h) var(--ag-s) 48% / 0.28), transparent 70%),
+    linear-gradient(180deg, transparent 20%, hsl(var(--ag-h) 40% 8% / 0.55) 100%);
+  filter: blur(2px);
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-meteor {
+  position: absolute;
+  top: 12%;
+  left: -8%;
+  width: 140px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fff 40%, color-mix(in srgb, var(--ag-gold) 70%, #fff), transparent);
+  box-shadow: 0 0 12px 2px hsl(var(--ag-h) var(--ag-s) 70% / 0.45);
+  opacity: 0;
+  transform: rotate(-18deg);
+  animation: ag-sky-meteor 11s ease-in-out 2.5s infinite;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-stars {
+  position: absolute;
+  inset: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
+  animation: ag-sky-tw var(--dur, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 42%, transparent 40%, hsl(var(--ag-h) 40% 4% / 0.55) 100%);
+}
+
+.admin-shell.admin-glass-v40 .ag-sky-grain {
+  position: absolute;
+  inset: -20%;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: ag-sky-grain 8s steps(2) infinite;
+}
+
+@keyframes ag-sky-1 {
+  100% {
+    transform: translate3d(14vw, 10vh, 0) scale(1.15);
+  }
+}
+
+@keyframes ag-sky-2 {
+  100% {
+    transform: translate3d(-18vw, -8vh, 0) scale(0.9);
+  }
+}
+
+@keyframes ag-sky-3 {
+  100% {
+    transform: translate3d(20vw, -12vh, 0) scale(1.2);
+  }
+}
+
+@keyframes ag-sky-tw {
+  0% {
+    opacity: calc(var(--a, 0.6) * 0.15);
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: var(--a, 0.6);
+    transform: scale(1.15);
+  }
+}
+
+@keyframes ag-sky-meteor {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-18deg);
+  }
+  80% {
+    opacity: 0.95;
+  }
+  92% {
+    opacity: 0;
+    transform: translate3d(78vw, 32vh, 0) rotate(-18deg);
+  }
+}
+
+@keyframes ag-sky-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-2%, 1%);
+  }
+  100% {
+    transform: translate(1%, -1%);
+  }
+}
+
+/* —— Lucide icon wells —— */
+.admin-shell.admin-glass-v40 {
+  --ag-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.admin-shell.admin-glass-v40 .ag-icon-well {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.3s var(--ag-spring), background 0.2s ease;
+}
+
+.admin-shell.admin-glass-v40 .ag-icon-well-rose {
+  background: var(--ag-accent-soft);
+  color: hsl(var(--ag-h) 55% 90%);
+}
+.admin-shell.admin-glass-v40 .ag-icon-well-mint {
+  background: rgba(52, 211, 153, 0.18);
+  color: #a7f3d0;
+}
+.admin-shell.admin-glass-v40 .ag-icon-well-teal {
+  background: rgba(45, 212, 191, 0.18);
+  color: #99f6e4;
+}
+.admin-shell.admin-glass-v40 .ag-icon-well-amber {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde68a;
+}
+.admin-shell.admin-glass-v40 .ag-icon-well-cyan {
+  background: rgba(34, 211, 238, 0.18);
+  color: #a5f3fc;
+}
+.admin-shell.admin-glass-v40 .ag-icon-well-violet {
+  background: rgba(167, 139, 250, 0.2);
+  color: #ddd6fe;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-menu-summary:hover .ag-icon-well,
+.admin-shell.admin-glass-v40 .admin-ov-summary-card:hover .ag-icon-well {
+  transform: scale(1.08);
+}
+
+.admin-shell.admin-glass-v40 .ag-icon-in,
+.admin-shell.admin-glass-v40 .admin-rail-link-icon,
+.admin-shell.admin-glass-v40 .admin-title-icon {
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-link,
+.admin-shell.admin-glass-v40 .admin-rail-link-btn,
+.admin-shell.admin-glass-v40 .admin-rail-menu-summary,
+.admin-shell.admin-glass-v40 .admin-ov-summary-card,
+.admin-shell.admin-glass-v40 .admin-context-cta,
+.admin-shell.admin-glass-v40 .btn {
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.3s var(--ag-spring), box-shadow 0.25s ease;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-link-btn:active,
+.admin-shell.admin-glass-v40 .admin-context-cta:active,
+.admin-shell.admin-glass-v40 .btn:active {
+  transform: scale(0.96);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-chevron.ag-chev {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+  transition: transform 0.25s var(--ag-spring);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-menu[open] > .admin-rail-menu-summary .ag-chev {
+  transform: rotate(180deg);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-search svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail,
+html[data-theme="dark"] .admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail {
+  position: relative !important;
+  z-index: 2;
+  width: auto !important;
+  min-height: calc(100vh - 28px) !important;
+  max-height: calc(100vh - 28px) !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch;
+  gap: 0;
+  color: var(--ag-text) !important;
+  top: auto !important;
+  overflow: visible !important;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-brand-block {
+  padding: 4px 8px 10px;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-logo-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--ag-stroke-strong);
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-wordmark {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-tagline,
+.admin-shell.admin-glass-v40 .admin-rail-section-label {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-search {
+  margin: 0 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--ag-stroke);
+  background: rgba(0, 0, 0, 0.18);
+  padding: 9px 12px;
+  color: var(--ag-muted);
+  font-size: 13px;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-search kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--ag-stroke);
+  border-radius: 8px;
+  padding: 2px 6px;
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-body {
+  overflow: auto;
+  min-height: 0;
+  padding: 0 2px;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-link,
+.admin-shell.admin-glass-v40 .admin-rail-link-btn,
+.admin-shell.admin-glass-v40 .admin-rail-menu-summary {
+  color: var(--ag-text);
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-link:hover,
+.admin-shell.admin-glass-v40 .admin-rail-link-btn:hover,
+.admin-shell.admin-glass-v40 .admin-rail-menu-summary:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-link.is-active,
+.admin-shell.admin-glass-v40 .admin-rail-link-btn.is-active {
+  background: var(--ag-accent-soft);
+  border-color: hsl(var(--ag-h) var(--ag-s) 65% / 0.35);
+  color: hsl(var(--ag-h) 55% 94%);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-service-copy strong,
+.admin-shell.admin-glass-v40 .admin-rail-account-copy strong {
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-service-copy em,
+.admin-shell.admin-glass-v40 .admin-rail-account-copy em {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-foot {
+  margin-top: auto;
+  border-top: 1px solid var(--ag-stroke);
+  padding-top: 10px;
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-account-row,
+.admin-shell.admin-glass-v40 .admin-rail-account-action,
+.admin-shell.admin-glass-v40 .theme-toggle {
+  color: var(--ag-text);
+  border-color: var(--ag-stroke);
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.admin-shell.admin-glass-v40 .admin-rail-account-pill {
+  background: var(--ag-accent-soft);
+  color: hsl(var(--ag-h) 55% 90%);
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-frame,
+html[data-theme="dark"] .admin-shell.admin-ui-v2.admin-glass-v40 .admin-frame {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: calc(100vh - 28px);
+  border-radius: 28px !important;
+  border: 1px solid var(--ag-stroke) !important;
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.1), hsl(0 0% 100% / 0.03)) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 60px hsl(var(--ag-h) 40% 4% / 0.28),
+    inset 0 1px 0 var(--ag-rim);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+
+.admin-shell.admin-glass-v40 .admin-context-bar {
+  border-bottom: 1px solid var(--ag-stroke);
+  background: transparent;
+  padding: 18px 22px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-shell.admin-glass-v40 .admin-context-title {
+  color: var(--ag-text);
+  font-family: "Fraunces", "Iowan Old Style", Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.admin-shell.admin-glass-v40 .admin-context-lead,
+.admin-shell.admin-glass-v40 .admin-topbar-meta {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.admin-shell.admin-glass-v40 .admin-topbar-clock {
+  font-size: 13px;
+  color: var(--ag-muted);
+  white-space: nowrap;
+}
+
+.admin-shell.admin-glass-v40 .admin-topbar-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ag-bg0);
+  background: linear-gradient(135deg, hsl(var(--ag-h) calc(var(--ag-s) * 0.85) 78%), var(--ag-gold));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.admin-shell.admin-glass-v40 .admin-context-cta,
+.admin-shell.admin-glass-v40 .btn.btn-primary {
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--ag-accent), hsl(var(--ag-h) var(--ag-s) 58%));
+  color: var(--ag-bg0);
+  font-weight: 800;
+  box-shadow: 0 10px 28px var(--ag-glow);
+}
+
+.admin-shell.admin-glass-v40 .admin-frame-body {
+  padding: 18px 22px 28px;
+  overflow: auto;
+  min-height: 0;
+}
+
+.admin-shell.admin-glass-v40 .admin-site-off-banner {
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: #fde68a;
+}
+
+/* Overview */
+.admin-shell.admin-glass-v40 .admin-overview-page {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-head,
+.admin-shell.admin-glass-v40 .admin-ov-head-lead {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-kicker {
+  color: var(--ag-accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-greet {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  color: var(--ag-text);
+  margin: 4px 0 6px;
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-date,
+.admin-shell.admin-glass-v40 .admin-ov-summary-sub,
+.admin-shell.admin-glass-v40 .admin-ov-panel-desc {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-mast-stats,
+.admin-shell.admin-glass-v40 .admin-ov-clock {
+  border: 1px solid var(--ag-stroke);
+  background: var(--ag-glass);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-mast-stats dd,
+.admin-shell.admin-glass-v40 .admin-ov-clock-time,
+.admin-shell.admin-glass-v40 .admin-ov-summary-value,
+.admin-shell.admin-glass-v40 .admin-ov-panel-title,
+.admin-shell.admin-glass-v40 .admin-ov-summary-label {
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-summary-card,
+.admin-shell.admin-glass-v40 .admin-ov-panel,
+.admin-shell.admin-glass-v40 .admin-list-panel,
+.admin-shell.admin-glass-v40 .admin-editor-hero,
+.admin-shell.admin-glass-v40 .admin-form-panel,
+.admin-shell.admin-glass-v40 .admin-analytics-panel {
+  border: 1px solid var(--ag-stroke);
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.12), hsl(0 0% 100% / 0.05));
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 18px 40px hsl(var(--ag-h) 40% 4% / 0.22),
+    inset 0 1px 0 var(--ag-rim);
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-summary-card:hover {
+  border-color: var(--ag-stroke-strong);
+  transform: translateY(-2px);
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-summary-icon {
+  background: var(--ag-accent-soft);
+  color: hsl(var(--ag-h) 55% 90%);
+}
+
+.admin-shell.admin-glass-v40 .admin-ov-empty,
+.admin-shell.admin-glass-v40 .muted,
+.admin-shell.admin-glass-v40 .admin-list-panel-count,
+.admin-shell.admin-glass-v40 .admin-editor-status-detail,
+.admin-shell.admin-glass-v40 .form-field-hint,
+.admin-shell.admin-glass-v40 .admin-editor-kicker {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .admin-list-panel-title,
+.admin-shell.admin-glass-v40 .admin-editor-title,
+.admin-shell.admin-glass-v40 .admin-form-panel-title,
+.admin-shell.admin-glass-v40 .form-label,
+.admin-shell.admin-glass-v40 .cert-list-name {
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .form-control,
+.admin-shell.admin-glass-v40 .form-field input,
+.admin-shell.admin-glass-v40 .form-field select,
+.admin-shell.admin-glass-v40 .form-field textarea,
+.admin-shell.admin-glass-v40 .admin-list-search-input {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: var(--ag-stroke);
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .form-control:focus,
+.admin-shell.admin-glass-v40 .form-field input:focus,
+.admin-shell.admin-glass-v40 .form-field select:focus,
+.admin-shell.admin-glass-v40 .form-field textarea:focus,
+.admin-shell.admin-glass-v40 .admin-list-search-input:focus {
+  border-color: hsl(var(--ag-h) var(--ag-s) 65% / 0.55);
+  box-shadow: 0 0 0 3px hsl(var(--ag-h) var(--ag-s) 65% / 0.18);
+}
+
+.admin-shell.admin-glass-v40 .form-field-icon {
+  color: hsl(var(--ag-h) 45% 86% / 0.72);
+}
+
+.admin-shell.admin-glass-v40 .admin-filter-chip,
+.admin-shell.admin-glass-v40 .admin-btn-pill,
+.admin-shell.admin-glass-v40 .admin-kpi-chip,
+.admin-shell.admin-glass-v40 .cert-badge,
+.admin-shell.admin-glass-v40 .admin-section-nav-link {
+  border-color: var(--ag-stroke);
+  background: rgba(0, 0, 0, 0.16);
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .admin-filter-chip.is-active,
+.admin-shell.admin-glass-v40 .admin-section-nav-link.is-active,
+.admin-shell.admin-glass-v40 .admin-btn-pill-primary {
+  background: var(--ag-accent-soft);
+  border-color: hsl(var(--ag-h) var(--ag-s) 65% / 0.4);
+  color: hsl(var(--ag-h) 55% 94%);
+}
+
+.admin-shell.admin-glass-v40 .cert-list-item:hover {
+  background: hsl(var(--ag-h) var(--ag-s) 65% / 0.08);
+}
+
+.admin-shell.admin-glass-v40 .dastak-datepicker-card {
+  background: var(--ag-bg1);
+  border-color: var(--ag-stroke-strong);
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .admin-form-panel::before {
+  background: linear-gradient(90deg, var(--ag-accent), color-mix(in srgb, var(--ag-gold) 55%, transparent));
+}
+
+/* —— Side panel: dock ↔ open spring —— */
+html[data-theme="dark"] .admin-shell.admin-ui-v2.admin-glass-v40,
+html[data-theme="light"] .admin-shell.admin-ui-v2.admin-glass-v40,
+.admin-shell.admin-ui-v2.admin-glass-v40 {
+  --ag-rail-open: 310px;
+  --ag-rail-dock: 84px;
+  --ag-rail-white: 56px;
+  --ag-workspace: #f7f7f5;
+  --ag-rail-dur: 0.78s;
+  --ag-rail-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ag-rail-w: var(--ag-rail-open);
+  grid-template-columns: var(--ag-rail-w) minmax(0, 1fr) !important;
+  transition: grid-template-columns var(--ag-rail-dur) var(--ag-rail-spring);
+}
+
+html[data-theme="dark"] .admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"],
+html[data-theme="light"] .admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"],
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] {
+  --ag-rail-w: var(--ag-rail-dock);
+  grid-template-columns: var(--ag-rail-dock) minmax(0, 1fr) !important;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail.ag-rail-draw {
+  width: 100% !important;
+  clip-path: inset(100% -40px -40px);
+  animation: none;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40.is-rail-ready .admin-rail.ag-rail-draw {
+  animation: ag-rail-draw 0.9s var(--ag-rail-spring) both;
+}
+
+@keyframes ag-rail-draw {
+  0% {
+    clip-path: inset(100% -40px -40px);
+  }
+  100% {
+    clip-path: inset(-40px);
+  }
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-brand {
+  position: relative;
+  gap: 8px;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-brand-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .ag-rail-toggle {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  color: hsl(var(--ag-h) 55% 90%);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px var(--ag-stroke);
+  transition: transform 0.3s var(--ag-rail-spring), background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .ag-rail-toggle:hover {
+  background: var(--ag-accent-soft);
+  transform: scale(1.06);
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .ag-rail-toggle:active {
+  transform: scale(0.92);
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .ag-rail-text {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.28s ease,
+    transform var(--ag-rail-dur) var(--ag-rail-spring),
+    max-width var(--ag-rail-dur) var(--ag-rail-spring),
+    margin var(--ag-rail-dur) var(--ag-rail-spring),
+    padding var(--ag-rail-dur) var(--ag-rail-spring);
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-link-btn,
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-menu-summary,
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-account-row,
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-account-action,
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-search,
+.admin-shell.admin-ui-v2.admin-glass-v40 .theme-toggle {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-link-btn.is-active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  z-index: -1;
+  animation: ag-rail-pill 0.45s var(--ag-rail-spring) both;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active,
+.admin-shell.admin-ui-v2.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active {
+  overflow: visible !important;
+  isolation: auto;
+}
+
+@keyframes ag-rail-pill {
+  from {
+    transform: scaleX(0.55);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* Animated submenu open/close */
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-subnav {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.42s var(--ag-rail-spring),
+    opacity 0.28s ease,
+    margin 0.3s ease;
+  margin: 0;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-menu[open] > .admin-rail-subnav {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-subnav > * {
+  overflow: hidden;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-subnav .admin-rail-link-btn {
+  transform: translateX(-6px);
+  opacity: 0.35;
+  transition:
+    transform 0.35s var(--ag-rail-spring),
+    opacity 0.3s ease,
+    background 0.2s ease;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-menu[open] > .admin-rail-subnav .admin-rail-link-btn {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-menu[open] > .admin-rail-subnav .admin-rail-link-btn:nth-child(1) {
+  transition-delay: 0.04s;
+}
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-menu[open] > .admin-rail-subnav .admin-rail-link-btn:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.admin-shell.admin-ui-v2.admin-glass-v40 .admin-rail-menu[open] > .admin-rail-subnav .admin-rail-link-btn:nth-child(3) {
+  transition-delay: 0.12s;
+}
+
+/* Dock mode: icon bead rail */
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-rail-text {
+  opacity: 0;
+  transform: translateX(-8px);
+  max-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail {
+  align-items: center;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-brand-block,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-body,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-foot,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-workspace,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-primary,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-account {
+  width: 100%;
+  align-items: center;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-brand {
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-rail-toggle {
+  margin-left: 0;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-search,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-link-btn,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-menu-summary,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-account-row,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-account-action,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .theme-toggle {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin-inline: auto;
+  justify-content: center;
+  border-radius: 999px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-search {
+  width: 48px;
+  padding: 0 !important;
+  justify-content: center;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-menu[open] > .admin-rail-subnav {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-account-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-account-pill,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-section-label,
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail-tagline {
+  display: none;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-icon-well {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+}
+
+/* —— Glass rail: open shell (pane + white bar inside) + dock —— */
+.admin-shell.admin-glass-v40 .ag-keystone-rail {
+  --ag-pane-radius: 34px;
+  gap: 0 !important;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-shell {
+  --ag-shell-pad-r: 10px;
+  --ag-pocket: #ffffff;
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(100vh - 28px);
+  display: none;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 14px var(--ag-shell-pad-r) 14px 14px;
+  border-radius: var(--ag-pane-radius);
+  border: 1px solid var(--ag-stroke);
+  background:
+    linear-gradient(165deg, hsl(var(--ag-h) calc(var(--ag-s) * 0.55) 14% / 0.72), hsl(var(--ag-h) calc(var(--ag-s) * 0.45) 8% / 0.88)),
+    hsl(var(--ag-h) 40% 8% / 0.55);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow:
+    0 28px 60px hsl(var(--ag-h) 40% 4% / 0.4),
+    inset 0 1px 0 var(--ag-rim);
+  overflow: hidden;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  border-radius: inherit;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="open"] .ag-rail-shell {
+  display: flex;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="open"] .ag-rail-dock {
+  display: none;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-rail-shell {
+  display: none;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .ag-rail-pane {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 2px 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-shell > .ag-rail-whitebar {
+  position: relative;
+  z-index: 1;
+  width: var(--ag-rail-white);
+  flex: 0 0 var(--ag-rail-white);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2px 0 2px 0;
+  padding: 14px 6px 18px;
+  /* flat left edge so active pocket can merge flush (capsule left broke the join) */
+  border-radius: 0 28px 28px 0;
+  background: var(--ag-pocket);
+  color: #1c1c1a;
+  box-shadow: none;
+  border: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-icons,
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-label {
+  position: relative;
+  z-index: 2;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  color: #6b6b66;
+  background: transparent;
+  transition: transform 0.25s var(--ag-spring), background 0.2s ease, color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #222;
+  transform: scale(1.06);
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-btn.is-active {
+  color: #fff;
+  background: linear-gradient(145deg, hsl(var(--ag-h) var(--ag-s) 42%), hsl(var(--ag-h) var(--ag-s) 30%));
+  box-shadow: 0 10px 22px hsl(var(--ag-h) var(--ag-s) 28% / 0.45);
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-whitebar-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  margin-top: auto;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: rgba(28, 28, 26, 0.38);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-height: calc(100vh - 28px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0.05)),
+    hsl(var(--ag-h) 35% 10% / 0.45);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  box-shadow:
+    0 24px 50px hsl(var(--ag-h) 40% 4% / 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1);
+  overflow: visible;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-rail-dock {
+  display: flex;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  color: hsl(var(--ag-h) 30% 88% / 0.85);
+  background: transparent;
+  flex-shrink: 0;
+  transition:
+    transform 0.32s var(--ag-spring),
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease;
+  z-index: 1;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn.is-active {
+  background: #fff;
+  color: hsl(var(--ag-h) 40% 14%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn.is-warn {
+  color: #fb923c;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn:hover,
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn:focus-visible {
+  transform: scale(1.48);
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  outline: none;
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn.is-active:hover,
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn.is-active:focus-visible {
+  background: #fff;
+  color: hsl(var(--ag-h) 40% 14%);
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px) scale(0.92);
+  white-space: nowrap;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: hsl(var(--ag-h) 30% 8% / 0.92);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s var(--ag-spring);
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn:hover::after,
+.admin-shell.admin-glass-v40 .ag-rail-dock-btn:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.admin-shell.admin-glass-v40 .ag-rail-dock-expand {
+  margin-top: auto;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-brand-block {
+  padding: 2px 4px 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-logo-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-wordmark {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-brand-sub {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ag-muted);
+  white-space: nowrap;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-search {
+  position: relative;
+  z-index: 1;
+  margin: 0 2px 4px;
+  border-radius: 999px;
+  padding: 11px 14px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn {
+  position: relative;
+  padding: 12px 16px;
+  gap: 12px;
+  justify-content: flex-start;
+  color: #fff;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn .admin-rail-link-label {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* —— Pocket merge: active + whitebar = one white shape with dark scoops —— */
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active {
+  --ag-pocket-r: 14px;
+  /* fixed left radius — 999px on tall open menus drew a giant left arc */
+  border-radius: 24px 0 0 24px !important;
+  border-color: transparent !important;
+  margin-right: 0 !important;
+  padding-right: 20px !important;
+  box-shadow: none !important;
+  z-index: 4;
+  overflow: visible !important;
+  color: #141413;
+  /* cut dark scoops into the white at the whitebar join (not additive blobs) */
+  background-color: var(--ag-pocket) !important;
+  background-image:
+    radial-gradient(circle at 100% 0, transparent var(--ag-pocket-r), var(--ag-pocket) calc(var(--ag-pocket-r) + 0.5px)),
+    radial-gradient(circle at 100% 100%, transparent var(--ag-pocket-r), var(--ag-pocket) calc(var(--ag-pocket-r) + 0.5px)) !important;
+  background-size: 100% 50% !important;
+  background-position: top left, bottom left !important;
+  background-repeat: no-repeat !important;
+}
+
+/* kill pill shimmer + old box-shadow scoop ears */
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active::before,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active::before,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active::after,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active::after {
+  content: none !important;
+  display: none !important;
+  box-shadow: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active .admin-rail-link-label,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active .admin-rail-link-icon,
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn.is-active .admin-rail-link-icon svg {
+  color: #141413;
+  stroke: #141413;
+}
+
+/* inactive pills stay fully rounded — gap before white bar */
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-primary .admin-rail-link-btn:not(.is-active),
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service:not(.is-active) {
+  margin-right: 12px;
+  border-radius: 999px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, border-radius 0.28s ease;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service[open]:not(.is-active) {
+  border-radius: 28px;
+  background: rgba(0, 0, 0, 0.32);
+  border-color: rgba(255, 255, 255, 0.12);
+  z-index: 2;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active {
+  overflow: visible !important;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active > .admin-rail-menu-summary {
+  color: #141413;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-service-copy strong {
+  color: #141413;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-service-copy em {
+  color: rgba(28, 28, 26, 0.55);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-chevron {
+  color: rgba(28, 28, 26, 0.5);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-subnav::before {
+  background: rgba(28, 28, 26, 0.14);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-sublink {
+  color: rgba(28, 28, 26, 0.62);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-subdot {
+  background: rgba(28, 28, 26, 0.22);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-sublink.is-active {
+  color: #141413;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu.admin-rail-service.is-active .admin-rail-sublink:hover {
+  color: #141413;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu[open]:not(.is-active) > .admin-rail-menu-summary {
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu[open]:not(.is-active) .admin-rail-service-copy strong {
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu[open]:not(.is-active) .admin-rail-service-copy em {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu[open]:not(.is-active) .admin-rail-chevron {
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu-summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-service-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-service-copy strong {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-service-copy em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-subnav {
+  padding: 0 10px 12px 22px;
+  position: relative;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-menu[open] > .admin-rail-subnav {
+  margin-top: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-subnav::before {
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 4px;
+  bottom: 16px;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-sublink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ag-muted);
+  padding: 7px 8px;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  position: relative;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-subdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px transparent;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.25s var(--ag-spring);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-sublink.is-active {
+  color: var(--ag-text);
+  background: transparent;
+  border-color: transparent;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-sublink.is-active .admin-rail-subdot {
+  background: hsl(var(--ag-h) var(--ag-s) 58%);
+  box-shadow: 0 0 0 4px hsl(var(--ag-h) var(--ag-s) 58% / 0.22);
+  transform: scale(1.15);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-sublink:hover {
+  color: var(--ag-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-foot {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  border-top: 0;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-row {
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ag-bg0);
+  background: linear-gradient(135deg, hsl(var(--ag-h) calc(var(--ag-s) * 0.85) 78%), var(--ag-gold));
+  flex-shrink: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-meta strong {
+  font-size: 13px;
+  color: var(--ag-text);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-meta em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ag-muted);
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-card .admin-rail-account-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.admin-shell.admin-glass-v40 .ag-keystone-rail .admin-rail-account-card .admin-rail-account-action {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--ag-stroke);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-keystone-rail {
+  gap: 0 !important;
+  justify-content: center;
+  overflow: visible !important;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .admin-rail {
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="open"] .ag-keystone-rail .ag-rail-shell {
+  width: 100%;
+}
+
+/* —— Theme colour dots —— */
+.admin-shell.admin-glass-v40 .ag-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--ag-stroke);
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.admin-shell.admin-glass-v40 .ag-theme-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-theme-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--dot, #e879c0);
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 transparent;
+  transition: transform 0.25s var(--ag-spring), box-shadow 0.25s ease;
+}
+
+.admin-shell.admin-glass-v40 .ag-theme-dot:hover {
+  transform: scale(1.18);
+}
+
+.admin-shell.admin-glass-v40 .ag-theme-dot.is-active {
+  transform: scale(1.22);
+  box-shadow:
+    0 0 0 2px var(--ag-bg0),
+    0 0 0 4px color-mix(in srgb, var(--dot) 75%, white);
+}
+
+.admin-shell.admin-glass-v40 .ag-theme-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ag-muted);
+  min-width: 0;
+}
+
+.admin-shell.admin-glass-v40 .ag-theme-mode {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-theme-row {
+  width: 48px;
+  margin-inline: auto;
+  flex-direction: column;
+  padding: 10px 6px;
+  gap: 8px;
+  border-radius: 999px;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-theme-dots {
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-theme-label {
+  display: none;
+}
+
+.admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] .ag-theme-mode.theme-toggle {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  margin-inline: 0;
+}
+
+@media (max-width: 1100px) {
+  .admin-shell.admin-glass-v40,
+  .admin-shell.admin-ui-v2.admin-glass-v40,
+  .admin-shell.admin-ui-v2.admin-glass-v40[data-rail="dock"] {
+    grid-template-columns: 1fr !important;
+    padding: 10px;
+  }
+
+  .admin-shell.admin-glass-v40 .admin-rail {
+    max-height: none;
+    min-height: 0;
+  }
+}

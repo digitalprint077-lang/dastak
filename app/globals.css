@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --dastak-cyan: #00c3d9;
+  --dastak-teal: #0f766e;
+  --dastak-ink: #14221c;
+  --dastak-muted: #5c6b64;
+  --dastak-mist: #f3fafb;
+  --dastak-line: #d7e4df;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", "Source Sans Pro", system-ui, sans-serif;
+  color: var(--dastak-ink);
+  background:
+    radial-gradient(circle at top left, rgba(0, 195, 217, 0.16), transparent 28%),
+    radial-gradient(circle at top right, rgba(18, 168, 124, 0.12), transparent 24%),
+    linear-gradient(180deg, #f7fcfc 0%, #eef6f4 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.home-hint-em {
+  color: var(--dastak-teal);
+  font-weight: 700;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

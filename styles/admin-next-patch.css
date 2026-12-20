@@ -1,0 +1,46 @@
+/* Small bridge styles so Next admin buttons/lists match legacy chrome */
+button.admin-rail-link,
+button.cert-list-item,
+button.admin-ov-summary-card {
+  appearance: none;
+  border: none;
+  background: inherit;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.admin-activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-muted, #f6fbfc) 88%, transparent);
+  margin-bottom: 8px;
+}
+
+.admin-activity-row-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-activity-row-copy strong {
+  font-size: 13px;
+}
+
+.admin-activity-row-copy em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-muted, #7b8499);
+}
+
+.admin-login-page .toast.show,
+.admin-shell ~ .toast.show,
+.toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
