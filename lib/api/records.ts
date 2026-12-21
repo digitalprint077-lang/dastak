@@ -33,15 +33,33 @@ export async function fetchArmsLicense(slug: string) {
   return getJson(`/api/arms-license/${encodeURIComponent(slug)}`);
 }
 
-export async function listCertificates(syncKey: string) {
-  const res = await fetch("/api/certificates?list=1", {
+async function readCertificateListPage(syncKey: string, page: number) {
+  const res = await fetch(`/api/certificates?list=1&page=${page}&limit=100`, {
     cache: "no-store",
     credentials: "same-origin",
     headers: { "X-Admin-Sync-Key": syncKey },
   });
-  if (!res.ok) return [];
-  const data = await res.json().catch(() => null);
-  return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+  if (!res.ok) return null;
+  return res.json().catch(() => null);
+}
+
+export async function listCertificates(syncKey: string) {
+  const first = await readCertificateListPage(syncKey, 1);
+  if (!first) return [];
+  const items = Array.isArray(first?.items) ? [...first.items] : Array.isArray(first) ? [...first] : [];
+  const totalPages = Math.max(1, Number(first?.totalPages) || 1);
+  for (let page = 2; page <= totalPages; page += 1) {
+    const next = await readCertificateListPage(syncKey, page);
+    const batch = Array.isArray(next?.items) ? next.items : [];
+    items.push(...batch);
+  }
+  const seen = new Set<string>();
+  return items.filter((row) => {
+    const token = String(row?.token || "");
+    if (!token || seen.has(token)) return false;
+    seen.add(token);
+    return true;
+  });
 }
 
 export async function listPermits(syncKey: string) {

@@ -225,8 +225,8 @@ export function normalizeRegistryItem(row: any, kind: string) {
     return {
       token,
       name: values["Applicant Name"] || row.applicant || "Untitled certificate",
-      primary: values["Registration Number"] || row.registration || "No registration",
-      chip: values["Certificate Number"] || "",
+      primary: values["Registration Number"] || row.registration || row.registrationNumber || "No registration",
+      chip: values["Certificate Number"] || row.certificateNumber || "",
       district: values.District || row.district || "",
       issueDate: values["Issue Date"] || row.issueDate || "",
       expiryDate: values["Expiry Date"] || row.expiryDate || "",
