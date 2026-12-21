@@ -176,15 +176,28 @@ export function AdminDashboardPage({
   }
 
   async function removeRow(kind: RecordKind, rowToken: string) {
-    const ok = await deleteRecord(kind, rowToken, syncKey);
-    setToast(ok ? "Deleted" : "Delete failed — try again");
-    if (!ok) return;
-    const drop = (rows: any[]) => rows.filter((row) => row.token !== rowToken);
-    if (kind === "certificate") setFitness(drop);
-    if (kind === "permit") setPermits(drop);
-    if (kind === "rta_permit") setRta(drop);
-    if (kind === "pta_renewal") setRenewals(drop);
-    if (kind === "arms_license") setArms(drop);
+    await removeRows(kind, [rowToken]);
+  }
+
+  async function removeRows(kind: RecordKind, tokens: string[]) {
+    const drop = (rows: any[], gone: Set<string>) => rows.filter((row) => !gone.has(row.token));
+    const gone = new Set<string>();
+    let failed = 0;
+    for (const rowToken of tokens) {
+      const ok = await deleteRecord(kind, rowToken, syncKey);
+      if (ok) gone.add(rowToken);
+      else failed += 1;
+    }
+    if (gone.size) {
+      if (kind === "certificate") setFitness((rows) => drop(rows, gone));
+      if (kind === "permit") setPermits((rows) => drop(rows, gone));
+      if (kind === "rta_permit") setRta((rows) => drop(rows, gone));
+      if (kind === "pta_renewal") setRenewals((rows) => drop(rows, gone));
+      if (kind === "arms_license") setArms((rows) => drop(rows, gone));
+    }
+    if (!gone.size) setToast("Delete failed — try again");
+    else if (failed) setToast(`Deleted ${gone.size}, ${failed} failed`);
+    else setToast(gone.size === 1 ? "Deleted" : `Deleted ${gone.size} records`);
   }
 
   const analyticsView =
@@ -353,6 +366,8 @@ export function AdminDashboardPage({
             statuses={registryConfig.statuses}
             navigate={navigate}
             onDelete={(rowToken) => void removeRow(registryConfig.deleteKind, rowToken)}
+            onDeleteMany={(tokens) => void removeRows(registryConfig.deleteKind, tokens)}
+            setToast={setToast}
           />
         ) : null}
       </AdminShell>

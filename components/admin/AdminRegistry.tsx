@@ -1,10 +1,33 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { IcoPlus, IcoSearch, IcoTrash } from "@/components/admin/icons";
+import { IcoDownload, IcoPlus, IcoPrint, IcoSearch, IcoTrash } from "@/components/admin/icons";
+import { CertA4Print } from "@/components/public/CertA4Print";
+import { PermitA4Print } from "@/components/public/PermitA4Print";
 import { SelectField } from "@/components/ui/SelectField";
-import { daysUntil } from "@/lib/api/records";
+import {
+  daysUntil,
+  fetchArmsLicense,
+  fetchCertificate,
+  fetchPermit,
+  fetchPtaRenewal,
+  fetchRtaPermit,
+  pickValues,
+} from "@/lib/api/records";
 import { normalizeRegistryItem } from "@/lib/admin-forms";
+import {
+  publicArmsPath,
+  publicCertPath,
+  publicCertPrintPath,
+  publicPermitPath,
+  publicPermitPrintPath,
+  publicRenewalPath,
+  publicRenewalPrintPath,
+  publicRtaPath,
+  publicRtaPrintPath,
+} from "@/lib/paths";
+import { downloadNodePdf } from "@/lib/pdf/download";
+import type { PermitPrintKind } from "@/lib/print/permit-data";
 
 function initials(name: string) {
   const parts = String(name || "—")
@@ -31,6 +54,67 @@ function expiryLabel(daysLeft: number | null) {
   return "";
 }
 
+function canPrint(kind: string) {
+  return kind !== "arms_license";
+}
+
+function printSlug(kind: string, item: { token: string; trackingId?: string }) {
+  return kind === "certificate" ? String(item.trackingId || item.token) : item.token;
+}
+
+function publicPath(kind: string, item: { token: string; trackingId?: string }) {
+  const slug = printSlug(kind, item);
+  if (kind === "certificate") return publicCertPath(slug);
+  if (kind === "permit") return publicPermitPath(item.token);
+  if (kind === "rta_permit") return publicRtaPath(item.token);
+  if (kind === "pta_renewal") return publicRenewalPath(item.token);
+  return publicArmsPath(item.token);
+}
+
+function printPath(kind: string, item: { token: string; trackingId?: string }) {
+  const slug = printSlug(kind, item);
+  if (kind === "certificate") return publicCertPrintPath(slug);
+  if (kind === "permit") return publicPermitPrintPath(item.token);
+  if (kind === "rta_permit") return publicRtaPrintPath(item.token);
+  if (kind === "pta_renewal") return publicRenewalPrintPath(item.token);
+  return "";
+}
+
+function permitPrintKind(kind: string): PermitPrintKind {
+  if (kind === "rta_permit") return "rta";
+  if (kind === "pta_renewal") return "renewal";
+  return "permit";
+}
+
+async function loadRegistryRecord(kind: string, token: string) {
+  if (kind === "certificate") return fetchCertificate(token);
+  if (kind === "permit") return fetchPermit(token);
+  if (kind === "rta_permit") return fetchRtaPermit(token);
+  if (kind === "pta_renewal") return fetchPtaRenewal(token);
+  return fetchArmsLicense(token);
+}
+
+function waitForPrintSheet() {
+  return new Promise<HTMLElement | null>((resolve) => {
+    const started = Date.now();
+    const tick = () => {
+      const host = document.querySelector(".orbit-reg-print-host");
+      const sheet = host?.querySelector<HTMLElement>(".a4-cert, .pta-sheet") || null;
+      const qr = sheet?.querySelector("img[src^='data:']");
+      if (sheet && qr) {
+        resolve(sheet);
+        return;
+      }
+      if (Date.now() - started > 8000) {
+        resolve(sheet);
+        return;
+      }
+      window.requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+
 export function AdminRegistry({
   title,
   rows,
@@ -46,6 +130,8 @@ export function AdminRegistry({
   statuses,
   navigate,
   onDelete,
+  onDeleteMany,
+  setToast,
 }: {
   title: string;
   rows: any[];
@@ -61,16 +147,22 @@ export function AdminRegistry({
   statuses: string[];
   navigate: (path: string) => void;
   onDelete: (token: string) => void;
+  onDeleteMany?: (tokens: string[]) => void;
+  setToast?: (msg: string | null) => void;
 }) {
   const [query, setQuery] = useState("");
   const [quick, setQuick] = useState("");
   const [district, setDistrict] = useState("");
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState("issue-desc");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [printJob, setPrintJob] = useState<{ slug: string; values: Record<string, string> } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
     if (q) setQuery(q);
+    setSelected([]);
   }, [view]);
 
   const items = useMemo(() => rows.map((row) => normalizeRegistryItem(row, kind)), [rows, kind]);
@@ -124,6 +216,54 @@ export function AdminRegistry({
 
   function openRecord(token: string) {
     navigate(`/admin/dashboard?view=${view}&token=${encodeURIComponent(token)}`);
+  }
+
+  const selectedItems = filtered.filter((item) => selected.includes(item.token));
+  const allVisibleSelected = filtered.length > 0 && filtered.every((item) => selected.includes(item.token));
+  const printable = canPrint(kind);
+
+  function toggleSelected(token: string) {
+    setSelected((current) => (current.includes(token) ? current.filter((id) => id !== token) : [...current, token]));
+  }
+
+  function toggleSelectAll() {
+    setSelected(allVisibleSelected ? [] : filtered.map((item) => item.token));
+  }
+
+  async function downloadSelected() {
+    if (!selectedItems.length || !printable || busy) return;
+    setBusy(true);
+    let saved = 0;
+    try {
+      for (const item of selectedItems) {
+        const record = await loadRegistryRecord(kind, item.token);
+        if (!record) continue;
+        const values = pickValues(record);
+        const slug = printSlug(kind, { token: item.token, trackingId: values["Tracking ID"] || item.trackingId });
+        setPrintJob({ slug, values });
+        const sheet = await waitForPrintSheet();
+        if (!sheet) continue;
+        const stem = String(item.chip || item.primary || slug).replace(/[^\w-]+/g, "_");
+        await downloadNodePdf(sheet, `${kind === "certificate" ? "form-i" : "permit"}-${stem}.pdf`);
+        saved += 1;
+      }
+      setToast?.(saved ? (saved === 1 ? "PDF downloaded" : `${saved} PDFs downloaded`) : "PDF download failed");
+    } catch {
+      setToast?.("PDF download failed");
+    } finally {
+      setPrintJob(null);
+      setBusy(false);
+    }
+  }
+
+  function deleteSelected() {
+    if (!selectedItems.length) return;
+    const label = selectedItems.length === 1 ? selectedItems[0].name : `${selectedItems.length} selected records`;
+    if (!window.confirm(`Delete ${label}?`)) return;
+    const tokens = selectedItems.map((item) => item.token);
+    if (onDeleteMany) onDeleteMany(tokens);
+    else tokens.forEach((token) => onDelete(token));
+    setSelected([]);
   }
 
   return (
@@ -223,6 +363,50 @@ export function AdminRegistry({
           </div>
         </div>
 
+        {filtered.length ? (
+          <div className="orbit-reg-bulk" role="toolbar" aria-label="Selected records">
+            <label className="orbit-reg-check">
+              <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAll} />
+              <span>Select all</span>
+            </label>
+            <p>{selectedItems.length} selected</p>
+            <div className="orbit-reg-bulk-actions">
+              {printable ? (
+                <button type="button" className="orbit-reg-bulk-btn" disabled={!selectedItems.length || busy} onClick={() => void downloadSelected()}>
+                  <IcoDownload /> {busy ? "Downloading…" : "Download"}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="orbit-reg-bulk-btn"
+                disabled={selectedItems.length !== 1}
+                onClick={() => {
+                  const item = selectedItems[0];
+                  if (!item) return;
+                  const href = printable ? printPath(kind, item) : publicPath(kind, item);
+                  if (href) window.open(href, "_blank", "noopener,noreferrer");
+                }}
+              >
+                <IcoPrint /> {printable ? "Print" : "Open"}
+              </button>
+              <button
+                type="button"
+                className="orbit-reg-bulk-btn"
+                disabled={selectedItems.length !== 1}
+                onClick={() => selectedItems[0] && openRecord(selectedItems[0].token)}
+              >
+                Open
+              </button>
+              <button type="button" className="orbit-reg-bulk-btn is-danger" disabled={!selectedItems.length} onClick={deleteSelected}>
+                <IcoTrash /> Delete
+              </button>
+              <button type="button" className="orbit-reg-bulk-btn is-ghost" disabled={!selectedItems.length} onClick={() => setSelected([])}>
+                Clear
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <div className="orbit-reg-list">
           {filtered.map((item, index) => {
             const daysLeft = daysUntil(item.expiryDate);
@@ -231,8 +415,17 @@ export function AdminRegistry({
             const meta = [item.district, item.chip, issueLabel ? `Issued ${issueLabel}` : "", item.trackingId || item.token]
               .filter(Boolean)
               .join(" · ");
+            const checked = selected.includes(item.token);
             return (
-              <article className="orbit-reg-row" key={item.token || index}>
+              <article className={`orbit-reg-row${checked ? " is-selected" : ""}`} key={item.token || index}>
+                <label className="orbit-reg-check orbit-reg-row-check">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    aria-label={`Select ${item.name}`}
+                    onChange={() => toggleSelected(item.token)}
+                  />
+                </label>
                 <button type="button" className="orbit-reg-open" onClick={() => openRecord(item.token)}>
                   <span className="orbit-reg-avatar" aria-hidden="true">
                     {initials(item.name)}
@@ -285,6 +478,22 @@ export function AdminRegistry({
           ) : null}
         </div>
       </section>
+      {printJob ? (
+        <div className="orbit-reg-print-host" aria-hidden="true">
+          {kind === "certificate" ? (
+            <CertA4Print token={printJob.slug} values={printJob.values} navigate={() => undefined} setToast={() => undefined} embedded />
+          ) : (
+            <PermitA4Print
+              kind={permitPrintKind(kind)}
+              token={printJob.slug}
+              values={printJob.values}
+              navigate={() => undefined}
+              setToast={() => undefined}
+              embedded
+            />
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

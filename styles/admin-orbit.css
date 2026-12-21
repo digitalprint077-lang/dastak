@@ -3411,9 +3411,102 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 
 .admin-shell.admin-orbit .orbit-reg-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px;
+  grid-template-columns: 36px minmax(0, 1fr) 40px;
   gap: 8px;
   align-items: stretch;
+}
+
+.admin-shell.admin-orbit .orbit-reg-row.is-selected .orbit-reg-open {
+  border-color: color-mix(in srgb, var(--orbit-teal) 45%, var(--orbit-line));
+  background: #f3fafb;
+}
+
+.admin-shell.admin-orbit .orbit-reg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--orbit-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-shell.admin-orbit .orbit-reg-row-check {
+  justify-content: center;
+}
+
+.admin-shell.admin-orbit .orbit-reg-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--orbit-teal);
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--orbit-line);
+  border-radius: 16px;
+  background: #f7fafb;
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk p {
+  margin: 0;
+  color: var(--orbit-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--orbit-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--orbit-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk-btn.is-danger {
+  color: #b42318;
+}
+
+.admin-shell.admin-orbit .orbit-reg-bulk-btn.is-ghost {
+  background: transparent;
+}
+
+.orbit-reg-print-host {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  width: 900px;
+  pointer-events: none;
+}
+
+.orbit-reg-print-host .print-toolbar,
+.orbit-reg-print-host .print-hint {
+  display: none;
 }
 
 .admin-shell.admin-orbit .orbit-reg-open {
@@ -3545,6 +3638,9 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-search,
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-selects .dastak-select > button,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-bulk,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-bulk-btn,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-row.is-selected .orbit-reg-open,
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-open,
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-delete,
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-reg-chips button,

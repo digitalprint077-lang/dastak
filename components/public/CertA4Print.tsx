@@ -24,20 +24,23 @@ export function CertA4Print({
   values,
   navigate,
   setToast,
+  embedded = false,
 }: {
   token: string;
   values: Record<string, string>;
   navigate: (path: string) => void;
   setToast: (msg: string | null) => void;
+  embedded?: boolean;
 }) {
   const d = useMemo(() => buildCertPrintData(token, values), [token, values]);
   const [qrSrc, setQrSrc] = useState("");
 
   useEffect(() => {
+    if (embedded) return;
     document.documentElement.classList.add("is-print-route");
     document.title = `${d.vehicleNo} · Form-I · Dastak`;
     return () => document.documentElement.classList.remove("is-print-route");
-  }, [d.vehicleNo]);
+  }, [d.vehicleNo, embedded]);
 
   useEffect(() => {
     let cancelled = false;

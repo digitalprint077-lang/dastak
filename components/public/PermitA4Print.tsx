@@ -40,23 +40,26 @@ export function PermitA4Print({
   values,
   navigate,
   setToast,
+  embedded = false,
 }: {
   kind: PermitPrintKind;
   token: string;
   values: Record<string, string>;
   navigate: (path: string) => void;
   setToast: (msg: string | null) => void;
+  embedded?: boolean;
 }) {
   const d = useMemo(() => buildPermitPrintData(kind, token, values), [kind, token, values]);
   const [qrSrc, setQrSrc] = useState("");
 
   useEffect(() => {
+    if (embedded) return;
     document.documentElement.classList.add("is-print-route");
     document.title = `${d.permitNo || "Permit"} · Print · Dastak`;
     return () => {
       document.documentElement.classList.remove("is-print-route");
     };
-  }, [d.permitNo]);
+  }, [d.permitNo, embedded]);
 
   useEffect(() => {
     let cancelled = false;

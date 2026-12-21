@@ -32,6 +32,8 @@ import {
   Smartphone,
   Monitor,
   QrCode,
+  Download,
+  Printer,
 } from "lucide-react";
 
 function wrap(IconCmp: LucideIcon, size = 18) {
@@ -70,6 +72,8 @@ export const IcoExpand = wrap(ChevronsRight);
 export const IcoPhone = wrap(Smartphone, 15);
 export const IcoDesktop = wrap(Monitor, 15);
 export const IcoScan = wrap(QrCode, 16);
+export const IcoDownload = wrap(Download, 16);
+export const IcoPrint = wrap(Printer, 16);
 
 /** Colored glass icon well for rail / cards */
 export function IconWell({
