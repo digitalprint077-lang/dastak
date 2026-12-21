@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { AdminDeskClock } from "@/components/admin/AdminDeskClock";
-import { IcoSearch, IcoTrash } from "@/components/admin/icons";
+import { IcoDesktop, IcoPhone, IcoPin, IcoScan, IcoSearch, IcoTrash } from "@/components/admin/icons";
 import { normalizeRegistryItem } from "@/lib/admin-forms";
 import { deleteLoginLocation, fetchLoginLocations } from "@/lib/api/login-locations";
 import { ADMIN_CHROME_EVENT, getAdminNotifyPrefs } from "@/lib/admin-prefs";
@@ -104,6 +104,23 @@ function whenLabel(row: any) {
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+function deviceKind(row: any) {
+  const raw = String(row?.deviceType || row?.deviceLabel || "").toLowerCase();
+  if (row?.isMobile || /phone|mobile|android|iphone|ipad/.test(raw)) return "phone";
+  return "desktop";
+}
+
+function deviceLabel(row: any) {
+  const kind = deviceKind(row);
+  const named = String(row?.deviceLabel || row?.deviceType || "").trim();
+  if (named) return named;
+  return kind === "phone" ? "Phone" : "Desktop";
+}
+
+function deviceMeta(row: any) {
+  return [deviceLabel(row), row?.browser, row?.os].map((part) => String(part || "").trim()).filter(Boolean).join(" · ");
 }
 
 function Donut({ slices }: { slices: { label: string; value: number; color: string }[] }) {
@@ -299,7 +316,7 @@ export function AdminOverview({
     const days = lastSevenDays();
     return days.map((day) =>
       scans.filter((row) => {
-        const raw = row.createdAt || row.created_at || row.at;
+        const raw = row.capturedAt || row.createdAt || row.created_at || row.at;
         if (!raw) return false;
         const d = new Date(raw);
         return !Number.isNaN(d.getTime()) && sameDay(d, day);
@@ -536,98 +553,125 @@ export function AdminOverview({
         </section>
 
         {showSignIns ? (
-        <section className="orbit-card">
-          <header className="orbit-card-head">
+        <section className="orbit-card orbit-staff">
+          <header className="orbit-feed-head">
+            <span className="orbit-feed-mark is-staff" aria-hidden="true">
+              <IcoPin />
+            </span>
             <div>
               <h2>Staff activity</h2>
-              <p>Sign-in locations</p>
+              <p>Latest sign-in locations</p>
             </div>
+            <strong>{locations.length}</strong>
           </header>
-          <div className="orbit-people">
-            {locations.slice(0, 5).map((row) => {
+          <div className="orbit-feed">
+            {locations.slice(0, 6).map((row) => {
               const href = mapHref(row);
-              const accuracy = accuracyLabel(row);
+              const phone = deviceKind(row) === "phone";
               return (
-                <div key={row.id || `${row.latitude}-${row.createdAt}`} className="orbit-person">
-                  <span>{staffPlace(row).replace(/^[^A-Za-z]+/, "").slice(0, 1) || "S"}</span>
-                  <div className="orbit-person-copy">
-                    <em>{staffPlace(row)}</em>
-                    <strong>{coordLabel(row)}</strong>
-                    <small>
-                      {[whenLabel(row), accuracy].filter(Boolean).join(" · ")}
-                    </small>
+                <article key={row.id || `${row.latitude}-${row.createdAt}`} className="orbit-feed-row">
+                  <span className={`orbit-feed-ico ${phone ? "is-phone" : "is-desktop"}`} aria-hidden="true">
+                    {phone ? <IcoPhone /> : <IcoDesktop />}
+                  </span>
+                  <div className="orbit-feed-copy">
+                    <strong>{staffPlace(row)}</strong>
+                    <span>{deviceMeta(row)}</span>
+                    <small>{[whenLabel(row), accuracyLabel(row), coordLabel(row)].filter(Boolean).join(" · ")}</small>
                   </div>
-                  {href ? (
-                    <a className="orbit-map-link" href={href} target="_blank" rel="noopener noreferrer">
-                      Map
-                    </a>
-                  ) : null}
-                  <button
-                    type="button"
-                    aria-label="Delete sign-in location"
-                    onClick={async () => {
-                      if (!window.confirm("Delete this sign-in location?")) return;
-                      const ok = await deleteLoginLocation(String(row.id), syncKey);
-                      if (ok) setLocations((prev) => prev.filter((item) => item.id !== row.id));
-                      setToast(ok ? "Sign-in location deleted" : "Could not delete location");
-                    }}
-                  >
-                    <IcoTrash />
-                  </button>
-                </div>
+                  <div className="orbit-feed-actions">
+                    {href ? (
+                      <a className="orbit-map-link" href={href} target="_blank" rel="noopener noreferrer">
+                        Map
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      aria-label="Delete sign-in location"
+                      onClick={async () => {
+                        if (!window.confirm("Delete this sign-in location?")) return;
+                        const ok = await deleteLoginLocation(String(row.id), syncKey);
+                        if (ok) setLocations((prev) => prev.filter((item) => item.id !== row.id));
+                        setToast(ok ? "Sign-in location deleted" : "Could not delete location");
+                      }}
+                    >
+                      <IcoTrash />
+                    </button>
+                  </div>
+                </article>
               );
             })}
-            {!locations.length ? <p className="orbit-empty">No sign-ins yet.</p> : null}
+            {!locations.length ? (
+              <div className="orbit-feed-empty">
+                <IcoPin />
+                <p>No sign-ins yet.</p>
+              </div>
+            ) : null}
           </div>
         </section>
         ) : null}
 
         <section className="orbit-card orbit-flow">
-          <header className="orbit-card-head">
+          <header className="orbit-feed-head">
+            <span className="orbit-feed-mark is-flow" aria-hidden="true">
+              <IcoScan />
+            </span>
             <div>
               <h2>Public flow</h2>
-              <p>QR scans from citizens</p>
+              <p>{scanWeek[6] || 0} scans today</p>
             </div>
             <strong>{scans.length}</strong>
           </header>
-          <div className="orbit-flow-bars" aria-hidden="true">
+          <div className="orbit-flow-week" aria-hidden="true">
             {scanWeek.map((n, i) => (
-              <i key={i} style={{ height: `${Math.max(8, (n / scanMax) * 48)}px`, opacity: n ? 1 : 0.28 }} />
+              <span key={i} className={i === scanWeek.length - 1 ? "is-today" : undefined}>
+                <i style={{ height: `${Math.max(10, (n / scanMax) * 52)}px` }} />
+                <em>{lastSevenDays()[i].toLocaleDateString(undefined, { weekday: "short" }).slice(0, 1)}</em>
+              </span>
             ))}
           </div>
-          <ul className="orbit-scan-list">
-            {scans.slice(0, 4).map((row) => {
+          <div className="orbit-feed">
+            {scans.slice(0, 5).map((row) => {
               const href = mapHref(row);
-              const accuracy = accuracyLabel(row);
+              const phone = deviceKind(row) === "phone";
               return (
-                <li key={row.id || `${row.token}-${row.createdAt}`}>
-                  <div className="orbit-scan-copy">
-                    <span>{row.label || row.token}</span>
-                    <strong>{coordLabel(row)}</strong>
-                    <small>{[whenLabel(row), accuracy].filter(Boolean).join(" · ")}</small>
+                <article key={row.id || `${row.token}-${row.createdAt}`} className="orbit-feed-row">
+                  <span className={`orbit-feed-ico ${phone ? "is-phone" : "is-desktop"}`} aria-hidden="true">
+                    {phone ? <IcoPhone /> : <IcoDesktop />}
+                  </span>
+                  <div className="orbit-feed-copy">
+                    <strong>{row.label || row.token || "QR scan"}</strong>
+                    <span>{deviceMeta(row)}</span>
+                    <small>{[whenLabel(row), accuracyLabel(row), coordLabel(row)].filter(Boolean).join(" · ")}</small>
                   </div>
-                  {href ? (
-                    <a className="orbit-map-link" href={href} target="_blank" rel="noopener noreferrer">
-                      Map
-                    </a>
-                  ) : null}
-                  <button
-                    type="button"
-                    aria-label="Delete QR scan"
-                    onClick={async () => {
-                      if (!window.confirm("Delete this QR scan?")) return;
-                      const ok = await deleteScanEvent(String(row.id), syncKey);
-                      if (ok) setScans((prev) => prev.filter((item) => item.id !== row.id));
-                      setToast(ok ? "QR scan deleted" : "Could not delete scan");
-                    }}
-                  >
-                    <IcoTrash />
-                  </button>
-                </li>
+                  <div className="orbit-feed-actions">
+                    {href ? (
+                      <a className="orbit-map-link" href={href} target="_blank" rel="noopener noreferrer">
+                        Map
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      aria-label="Delete QR scan"
+                      onClick={async () => {
+                        if (!window.confirm("Delete this QR scan?")) return;
+                        const ok = await deleteScanEvent(String(row.id), syncKey);
+                        if (ok) setScans((prev) => prev.filter((item) => item.id !== row.id));
+                        setToast(ok ? "QR scan deleted" : "Could not delete scan");
+                      }}
+                    >
+                      <IcoTrash />
+                    </button>
+                  </div>
+                </article>
               );
             })}
-            {!scans.length ? <li className="orbit-empty">No QR scans yet.</li> : null}
-          </ul>
+            {!scans.length ? (
+              <div className="orbit-feed-empty">
+                <IcoScan />
+                <p>No QR scans yet.</p>
+              </div>
+            ) : null}
+          </div>
         </section>
       </motion.aside>
     </motion.div>

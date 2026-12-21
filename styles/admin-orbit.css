@@ -5195,3 +5195,256 @@ button.orbit-rp-tr:hover {
     display: none;
   }
 }
+
+.orbit-feed-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.orbit-feed-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.orbit-feed-head h2 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.orbit-feed-head p {
+  margin: 2px 0 0;
+  color: var(--orbit-muted);
+  font-size: 11px;
+}
+
+.orbit-feed-head > strong {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #eef3f4;
+  color: var(--orbit-ink);
+  font-size: 12px;
+}
+
+.orbit-feed-mark,
+.orbit-feed-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.orbit-feed-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+}
+
+.orbit-feed-mark.is-staff {
+  background: #e7f3e4;
+  color: #2f6a38;
+}
+
+.orbit-feed-mark.is-flow {
+  background: #e5f2f6;
+  color: #2c6d85;
+}
+
+.orbit-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.orbit-feed-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid var(--orbit-line);
+  border-radius: 16px;
+  background: #fbfcfd;
+}
+
+.orbit-feed-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+}
+
+.orbit-feed-ico.is-phone {
+  background: #eef6ea;
+  color: #2f6a38;
+}
+
+.orbit-feed-ico.is-desktop {
+  background: #eef3f6;
+  color: #2c6d85;
+}
+
+.orbit-feed-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.orbit-feed-copy strong,
+.orbit-feed-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbit-feed-copy small {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.orbit-feed-copy strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.orbit-feed-copy span {
+  color: #3d515a;
+  font-size: 11px;
+}
+
+.orbit-feed-copy small {
+  color: var(--orbit-muted);
+  font-size: 10px;
+}
+
+.orbit-feed-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.orbit-feed-actions button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--orbit-muted);
+  cursor: pointer;
+}
+
+.orbit-feed-actions button:hover {
+  background: #fdecea;
+  color: #b42318;
+}
+
+.orbit-feed-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: #f7fafb;
+  color: var(--orbit-muted);
+  text-align: center;
+}
+
+.orbit-feed-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.orbit-flow-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 78px;
+  margin: 0 0 12px;
+  padding: 8px 8px 6px;
+  border-radius: 16px;
+  background: #f4f8f9;
+}
+
+.orbit-flow-week span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.orbit-flow-week i {
+  display: block;
+  width: 100%;
+  max-width: 18px;
+  border-radius: 7px 7px 3px 3px;
+  background: #9ecfe0;
+}
+
+.orbit-flow-week span.is-today i {
+  background: #2c6d85;
+}
+
+.orbit-flow-week em {
+  color: var(--orbit-muted);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.orbit-flow-week span.is-today em {
+  color: var(--orbit-teal);
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-head > strong,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-row,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-empty,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-flow-week {
+  background: #1a2327;
+  border-color: var(--orbit-line);
+  color: var(--orbit-ink);
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-mark.is-staff,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-ico.is-phone {
+  background: #24352a;
+  color: #b7e0b4;
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-mark.is-flow,
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-ico.is-desktop {
+  background: #1d3038;
+  color: #b7d7e2;
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-feed-copy span {
+  color: #d5e0e4;
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-flow-week i {
+  background: #3d6574;
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-flow-week span.is-today i {
+  background: #8ec9de;
+}
+
+@media (max-width: 720px) {
+  .orbit-feed-row {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .orbit-feed-actions {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+}
