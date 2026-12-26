@@ -1,3 +1,5 @@
+import { certificateNumberMatches } from "../../lib/cert-number.js";
+
 /** Cloudflare D1 — live certificate store (instant save, no redeploy). */
 
 export function d1Configured(env) {
@@ -67,6 +69,12 @@ export async function d1GetCertificate(db, slugOrToken) {
     .bind(id)
     .first();
   if (row) return rowToPayload(row);
+
+  const listed = await db.prepare(`SELECT token, status, values_json FROM certificates`).all();
+  for (const candidate of listed?.results || []) {
+    const parsed = rowToPayload(candidate);
+    if (certificateNumberMatches(parsed?.values, id)) return parsed;
+  }
 
   return null;
 }

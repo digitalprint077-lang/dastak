@@ -16,6 +16,7 @@ import {
 } from "@/lib/api/records";
 import { reportQrScan } from "@/lib/api/scan-events";
 import { isRecordsDisabledCached } from "@/lib/site-status";
+import { certificateNumberForDistrict } from "@/lib/admin-ids";
 import { applyValidityToValues } from "@/lib/validity";
 
 type Kind = "cert" | "permit" | "rta" | "renewal" | "arms";
@@ -85,7 +86,10 @@ export function RecordView({
 
   const values = useMemo(() => {
     const next = pickValues(record);
-    return kind === "cert" ? applyValidityToValues("certificate", next) : next;
+    if (kind !== "cert") return next;
+    const dated = applyValidityToValues("certificate", next);
+    dated["Certificate Number"] = certificateNumberForDistrict(dated["Certificate Number"] || "", dated.District || "");
+    return dated;
   }, [kind, record]);
   const status = String(values["Certificate Status"] || values.Status || record?.status || "Issued").trim();
 

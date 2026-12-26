@@ -1,5 +1,6 @@
 import publishedSeed from "../public/published-certificates.json";
 import { getAdminSyncKey } from "./admin.js";
+import { certificateNumberMatches } from "../lib/cert-number.js";
 
 const staticCertFiles = import.meta.glob("../public/certs/*.json", {
   eager: true,
@@ -172,8 +173,7 @@ function findEntryInMap(map, slugOrToken) {
   if (map[needle]) return { token: needle, payload: map[needle] };
   for (const [token, payload] of Object.entries(map)) {
     const tracking = String(payload?.values?.["Tracking ID"] ?? "").trim();
-    const certNo = String(payload?.values?.["Certificate Number"] ?? "").trim();
-    if (tracking === needle || certNo === needle) {
+    if (tracking === needle || certificateNumberMatches(payload?.values, needle)) {
       return { token, payload };
     }
   }

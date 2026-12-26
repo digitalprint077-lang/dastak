@@ -1,5 +1,8 @@
 import { expiryFromIssue } from "@/lib/validity";
 import type { RecordKind } from "@/lib/api/records";
+import { certificateNumberForDistrict, certNumberPrefix, generateCertNumber } from "@/lib/cert-number.js";
+
+export { certificateNumberForDistrict, certNumberPrefix, generateCertNumber };
 
 const LINK_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
@@ -31,12 +34,6 @@ export function generateCertLinkId() {
 
 export function generateCertTrackingId() {
   return datedSeq("VF");
-}
-
-/** Matches old `generateCertificateNumber` — PES001VF + 8 digits. */
-export function generateCertNumber() {
-  const seq = String(Math.floor(10_000_000 + Math.random() * 90_000_000));
-  return `PES001VF${seq}`;
 }
 
 /** Matches old `generateTrackingId` — Application ID on Form-I / public URL. */
@@ -91,7 +88,7 @@ export function newRecordDefaults(kind: RecordKind, linkId: string) {
     return {
       status: "Issued",
       values: {
-        "Certificate Number": generateCertNumber(),
+        "Certificate Number": generateCertNumber(""),
         "Tracking ID": applicationId,
         "Applicant Name": "",
         "Father Name": "",

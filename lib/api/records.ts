@@ -1,3 +1,5 @@
+import { certificateNumberMatches } from "@/lib/cert-number.js";
+
 export type RecordKind = "certificate" | "permit" | "rta_permit" | "pta_renewal" | "arms_license";
 
 async function getJson(url: string) {
@@ -14,7 +16,20 @@ async function getJson(url: string) {
 export async function fetchCertificate(slug: string) {
   const api = await getJson(`/api/certificate/${encodeURIComponent(slug)}`);
   if (api) return api;
-  return getJson(`/certs/${encodeURIComponent(slug)}.json`);
+  const direct = await getJson(`/certs/${encodeURIComponent(slug)}.json`);
+  if (direct) return direct;
+  const bundle = await getJson("/published-certificates.json");
+  const certificates = bundle?.certificates && typeof bundle.certificates === "object" ? bundle.certificates : {};
+  const id = String(slug || "").trim();
+  if (certificates[id]) return { token: id, status: certificates[id].status || "Issued", values: certificates[id].values || {} };
+  for (const [token, payload] of Object.entries(certificates) as [string, any][]) {
+    const values = payload?.values || {};
+    const tracking = String(values["Tracking ID"] ?? "").trim();
+    if (tracking === id || certificateNumberMatches(values, id)) {
+      return { token, status: payload?.status || "Issued", values };
+    }
+  }
+  return null;
 }
 
 export async function fetchPermit(slug: string) {

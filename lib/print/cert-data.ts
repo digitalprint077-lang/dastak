@@ -1,6 +1,7 @@
 import { amountToWords, computeFitnessFee, isFitnessVerification } from "@/lib/fitness-fees";
 import { publicCertPath } from "@/lib/paths";
 import { formatAmountPrintLines, formatPrintDate } from "@/lib/print/format";
+import { certificateNumberForDistrict } from "@/lib/admin-ids";
 import { applyValidityToValues } from "@/lib/validity";
 
 export const CERT_PREVIEW_FIELDS = [
@@ -23,6 +24,7 @@ export const A4_CERT_BACKGROUND = "/images/a4-certificate-background.jpg";
 
 export function buildCertPrintData(token: string, rawValues: Record<string, string>) {
   const values = applyValidityToValues("certificate", rawValues);
+  values["Certificate Number"] = certificateNumberForDistrict(values["Certificate Number"] || "", values.District || "");
   const v = (key: string) => String(values[key] ?? "").trim();
   const district = v("District") || "Peshawar";
   const renewalFrom = formatPrintDate(v("Renewal From") || v("Issue Date"));

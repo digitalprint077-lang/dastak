@@ -1,4 +1,5 @@
 import { amountToWords } from "./amount-words.js";
+import { certNumberPrefix, certificateNumberForDistrict, certificateNumberMatches } from "../lib/cert-number.js";
 import { certificatePayloadMatchesSlug, decodeCertificateUrlHash } from "./cert-url-hash.js";
 import {
   buildPublishedBundle,
@@ -459,7 +460,7 @@ export function resolveCertificateToken(slug) {
   for (const token of listSavedTokens()) {
     const { values } = getCertificateForEdit(token);
     if (String(values["Tracking ID"] ?? "").trim() === id) return token;
-    if (String(values["Certificate Number"] ?? "").trim() === id) return token;
+    if (certificateNumberMatches(values, id)) return token;
     if (String(values["Serial Number"] ?? "").trim() === id) return token;
   }
   return id;
@@ -483,13 +484,15 @@ export function defaultCertificate() {
   };
 }
 
-export function generateCertificateNumber() {
+export { certNumberPrefix, certificateNumberForDistrict };
+
+export function generateCertificateNumber(district = "") {
   for (let attempt = 0; attempt < 24; attempt++) {
     const seq = String(Math.floor(10_000_000 + Math.random() * 90_000_000));
-    const number = `PES001VF${seq}`;
+    const number = `${certNumberPrefix(district)}${seq}`;
     if (!findTokenByField("Certificate Number", number)) return number;
   }
-  return `PES001VF${String(Date.now()).slice(-8)}`;
+  return `${certNumberPrefix(district)}${String(Date.now()).slice(-8)}`;
 }
 
 export function generateTrackingId() {
@@ -722,7 +725,7 @@ export function resolvePublicCertificateToken(slug) {
     for (const token of listSavedTokens()) {
       const { values } = getCertificateForEdit(token);
       if (String(values["Tracking ID"] ?? "").trim() === id) return token;
-      if (String(values["Certificate Number"] ?? "").trim() === id) return token;
+      if (certificateNumberMatches(values, id)) return token;
     }
   }
   const last = publicSlugVariants(slug).pop();
@@ -832,10 +835,11 @@ export function findTokenByField(label, value) {
   if (!needle) return null;
   for (const token of listSavedTokens()) {
     const { values } = getCertificateForEdit(token);
-    if (String(values[label] ?? "").trim() === needle) return token;
+    if (label === "Certificate Number" ? certificateNumberMatches(values, needle) : String(values[label] ?? "").trim() === needle) return token;
   }
   for (const [token, payload] of Object.entries(getMergedPublishedMap())) {
-    if (String(payload?.values?.[label] ?? "").trim() === needle) return token;
+    const values = payload?.values || {};
+    if (label === "Certificate Number" ? certificateNumberMatches(values, needle) : String(values[label] ?? "").trim() === needle) return token;
   }
   return null;
 }
@@ -1063,6 +1067,7 @@ export function getPrintData(token, origin = publicSiteOrigin()) {
   const v = (key) => values[key] || "";
   const district = v("District") || "Peshawar";
   applyCertificateValidity(values);
+  values["Certificate Number"] = certificateNumberForDistrict(values["Certificate Number"], values.District);
   const renewalFrom = formatPrintDate(v("Renewal From") || v("Issue Date"));
   const renewalTo = formatPrintDate(v("Renewal To") || v("Expiry Date"));
   let amount = v("Amount");

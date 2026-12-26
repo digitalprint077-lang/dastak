@@ -16,7 +16,7 @@ import {
   optionsForField,
 } from "@/lib/admin-forms";
 import { FieldIcon, UPPERCASE_FIELDS, isRequiredField } from "@/lib/admin-field-icons";
-import { generateCertApplicationId, generateCertNumber, generateLinkIdForKind, newRecordDefaults } from "@/lib/admin-ids";
+import { certificateNumberForDistrict, generateCertApplicationId, generateCertNumber, generateLinkIdForKind, newRecordDefaults } from "@/lib/admin-ids";
 import {
   deleteRecord,
   fetchArmsLicense,
@@ -237,6 +237,12 @@ export function AdminEditor({
         setStatus(data.status || "Issued");
         setLinkId(data.token || token);
         const nextValues = { ...(data.values || {}), "Tracking ID": data.values?.["Tracking ID"] || token };
+        if (kind === "certificate") {
+          nextValues["Certificate Number"] = certificateNumberForDistrict(
+            nextValues["Certificate Number"] || "",
+            nextValues.District || ""
+          );
+        }
         setValues(kind === "certificate" ? applyValidityToValues(kind, nextValues) : nextValues);
         const storedMonths = String(nextValues["Late Months"] || "").trim();
         if (storedMonths) setLateMonths(storedMonths);
@@ -269,6 +275,9 @@ export function AdminEditor({
         if (label === "Issue Date") {
           // Auto-fill Expiry Date from the service duration.
           draft = applyValidityToValues(kind, draft);
+        }
+        if (label === "District" && kind === "certificate") {
+          draft["Certificate Number"] = certificateNumberForDistrict(draft["Certificate Number"] || "", next);
         }
         return draft;
       });
@@ -385,7 +394,7 @@ export function AdminEditor({
         : String(values["Tracking ID"] || "").trim() || slug;
     const certificateNumber =
       kind === "certificate"
-        ? String(values["Certificate Number"] || "").trim() || generateCertNumber()
+        ? certificateNumberForDistrict(values["Certificate Number"] || "", values.District || "") || generateCertNumber(values.District || "")
         : values["Certificate Number"];
     const withValidity = applyValidityToValues(kind, {
       ...values,
@@ -604,7 +613,7 @@ export function AdminEditor({
                     <small>Form-I application ID and public follow URL.</small>
                   ) : null}
                   {kind === "certificate" && label === "Certificate Number" ? (
-                    <small>Printed certificate number on Form-I.</small>
+                    <small>Printed on Form-I. Nowshera starts with NOW020VF, Mardan with MRD001VF, and Peshawar with PES001VF.</small>
                   ) : null}
                   {label === "Amount" || label === "Amount In Words" ? (
                     <small>

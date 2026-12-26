@@ -1,3 +1,5 @@
+import { certificateNumberMatches } from "../../lib/cert-number.js";
+
 const KV_KEY = "published";
 
 export function emptyBundle() {
@@ -90,8 +92,7 @@ export function findEntry(bundle, slug) {
   }
   for (const [token, payload] of Object.entries(bundle.certificates)) {
     const tracking = String(payload?.values?.["Tracking ID"] ?? "").trim();
-    const certNo = String(payload?.values?.["Certificate Number"] ?? "").trim();
-    if (tracking === id || certNo === id) {
+    if (tracking === id || certificateNumberMatches(payload?.values, id)) {
       return { token, payload };
     }
   }

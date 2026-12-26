@@ -2,8 +2,11 @@
  * Local /api mock for Next.js dev. Does not modify Cloudflare Worker/functions.
  * Port 5179 — Next rewrites /api/* here during `next dev`.
  */
+import fs from "node:fs";
 import http from "node:http";
+import path from "node:path";
 import { URL } from "node:url";
+import { certificateNumberMatches } from "../lib/cert-number.js";
 
 const PORT = Number(process.env.DASTAK_API_PORT || 5180);
 const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || process.env.VITE_ADMIN_PASSWORD || "dastak-admin";
@@ -52,14 +55,33 @@ function listFrom(map) {
   return [...map.values()];
 }
 
+function rowMatches(row, slug) {
+  const values = row?.values || {};
+  return (
+    row?.token === slug ||
+    certificateNumberMatches(values, slug) ||
+    Object.values(values).some((value) => String(value).trim() === slug)
+  );
+}
+
+function findStaticCertificate(slug) {
+  const dir = path.join(process.cwd(), "public", "certs");
+  if (!fs.existsSync(dir)) return null;
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".json")) continue;
+    try {
+      const row = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      if (rowMatches(row, slug) || name === `${slug}.json`) return row;
+    } catch {
+      /* skip unreadable cert files */
+    }
+  }
+  return null;
+}
+
 function findIn(map, slug) {
   if (map.has(slug)) return map.get(slug);
-  return (
-    [...map.values()].find((row) => {
-      const values = row.values || {};
-      return Object.values(values).some((value) => String(value).trim() === slug);
-    }) || null
-  );
+  return [...map.values()].find((row) => rowMatches(row, slug)) || findStaticCertificate(slug);
 }
 
 const server = http.createServer(async (req, res) => {

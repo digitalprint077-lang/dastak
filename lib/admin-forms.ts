@@ -1,3 +1,4 @@
+import { certificateNumberForDistrict } from "@/lib/admin-ids";
 import { applyValidityToValues } from "@/lib/validity";
 
 export const CERTIFICATE_STATUS_OPTIONS = ["Issued", "Pending", "Under Review", "Revoked", "Expired"];
@@ -225,6 +226,7 @@ export function normalizeRegistryItem(row: any, kind: string) {
   const token = row.token || row.id || "";
   if (kind === "certificate") {
     const dated = applyValidityToValues("certificate", values);
+    dated["Certificate Number"] = certificateNumberForDistrict(dated["Certificate Number"] || "", dated.District || "");
     return {
       token,
       name: dated["Applicant Name"] || row.applicant || "Untitled certificate",
