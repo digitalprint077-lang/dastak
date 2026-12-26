@@ -389,7 +389,7 @@ const DEFAULT_VALUES = {
   "Seating Capacity": "3",
   "Vehicle Fuel Type": "PETROL",
   Amount: "1500",
-  "Amount In Words": "ONE THOUSAND FIVE HUNDRED ONLY",
+  "Amount In Words": "ONE THOUSAND FIVE HUNDRED",
   "Late Months": "",
   "Renewal From": "",
   "Renewal To": "",
@@ -1047,12 +1047,14 @@ export function printPath(token) {
   return `/vehiclefitness/${token}/print`;
 }
 
-/** Split amount words before HUNDRED ONLY for A4 print (FIVE stays on line 1). */
+/** Split amount words before HUNDRED for A4 print (FIVE stays on line 1). */
 export function formatAmountPrintLines(amount, amountWords) {
   const num = String(amount ?? "").trim();
-  const words = String(amountWords ?? "").trim();
+  const words = String(amountWords ?? "")
+    .replace(/\s+ONLY\s*$/i, "")
+    .trim();
   if (num && words) {
-    const split = words.match(/^(.+?\bFIVE)\s+(HUNDRED\s+ONLY)\s*$/i);
+    const split = words.match(/^(.+?\bFIVE)\s+(HUNDRED)\s*$/i);
     if (split) {
       return { line1: `${num} (${split[1]}`, line2: split[2] };
     }

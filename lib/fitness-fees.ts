@@ -183,5 +183,12 @@ export function amountToWords(amount: string | number) {
   if (!digits) return "";
   const n = Math.floor(Number(digits[0]));
   if (!Number.isFinite(n) || n < 0) return "";
-  return `${integerToWords(n)} ONLY`;
+  return integerToWords(n);
+}
+
+/** Drop a trailing ONLY from stored amount words. */
+export function stripAmountOnly(words: string) {
+  return String(words || "")
+    .replace(/\s+ONLY\s*$/i, "")
+    .trim();
 }

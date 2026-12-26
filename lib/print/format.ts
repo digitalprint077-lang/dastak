@@ -57,9 +57,11 @@ export function formatPrintDate(value: string) {
 
 export function formatAmountPrintLines(amount: string, amountWords: string) {
   const num = String(amount ?? "").trim();
-  const words = String(amountWords ?? "").trim();
+  const words = String(amountWords ?? "")
+    .replace(/\s+ONLY\s*$/i, "")
+    .trim();
   if (num && words) {
-    const split = words.match(/^(.+?\bFIVE)\s+(HUNDRED\s+ONLY)\s*$/i);
+    const split = words.match(/^(.+?\bFIVE)\s+(HUNDRED)\s*$/i);
     if (split) {
       return { line1: `${num} (${split[1]}`, line2: split[2] };
     }

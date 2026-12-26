@@ -58,7 +58,7 @@ function integerToWords(n) {
   return parts.join(" ");
 }
 
-/** e.g. 1500 → "ONE THOUSAND FIVE HUNDRED ONLY" */
+/** e.g. 1500 → "ONE THOUSAND FIVE HUNDRED" */
 export function amountToWords(amount) {
   const raw = String(amount ?? "").trim();
   if (!raw) return "";
@@ -66,5 +66,11 @@ export function amountToWords(amount) {
   if (!digits) return "";
   const n = Math.floor(Number(digits[0]));
   if (!Number.isFinite(n) || n < 0) return "";
-  return `${integerToWords(n)} ONLY`;
+  return integerToWords(n);
+}
+
+export function stripAmountOnly(words) {
+  return String(words || "")
+    .replace(/\s+ONLY\s*$/i, "")
+    .trim();
 }

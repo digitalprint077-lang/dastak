@@ -27,7 +27,7 @@ import {
   saveRecord,
   type RecordKind,
 } from "@/lib/api/records";
-import { amountToWords, isFitnessVerification, serviceToCertificateType } from "@/lib/fitness-fees";
+import { amountToWords, isFitnessVerification, serviceToCertificateType, stripAmountOnly } from "@/lib/fitness-fees";
 import {
   publicArmsPath,
   publicCertPath,
@@ -242,6 +242,7 @@ export function AdminEditor({
             nextValues["Certificate Number"] || "",
             nextValues.District || ""
           );
+          nextValues["Amount In Words"] = stripAmountOnly(nextValues["Amount In Words"] || "");
         }
         setValues(kind === "certificate" ? applyValidityToValues(kind, nextValues) : nextValues);
         const storedMonths = String(nextValues["Late Months"] || "").trim();
