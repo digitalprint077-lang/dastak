@@ -1,24 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   amountToWords,
   computeFitnessFee,
   formatFitnessRupees,
   getFitnessFeeSchedule,
+  isFitnessVerification,
   resetFitnessFeeSchedule,
   saveFitnessFeeSchedule,
 } from "@/lib/fitness-fees";
 
+function savedFeeAmount(value: string) {
+  const raw = String(value || "").replace(/,/g, "").trim();
+  if (!raw) return "";
+  const n = Math.round(Number(raw));
+  if (!Number.isFinite(n) || n < 0) return "";
+  return String(n);
+}
+
 export function FitnessFeeCalculator({
   kind,
   service,
+  amount,
   lateMonths,
   onLateMonthsChange,
   onFeeChange,
 }: {
   kind: string;
   service: string;
+  amount?: string;
   lateMonths: string;
   onLateMonthsChange: (months: string) => void;
   onFeeChange: (fee: { amount: number; words: string } | null) => void;
@@ -26,6 +37,20 @@ export function FitnessFeeCalculator({
   const [editing, setEditing] = useState(false);
   const [schedule, setSchedule] = useState(getFitnessFeeSchedule());
   const [draft, setDraft] = useState(getFitnessFeeSchedule());
+  const verification = isFitnessVerification(service);
+  const [customFee, setCustomFee] = useState("");
+  const customDirty = useRef(false);
+
+  useEffect(() => {
+    customDirty.current = false;
+    setCustomFee("");
+  }, [service, kind]);
+
+  useEffect(() => {
+    if (!verification || customDirty.current) return;
+    const saved = savedFeeAmount(amount || "");
+    if (saved) setCustomFee(saved);
+  }, [verification, amount]);
 
   const fee = useMemo(
     () =>
@@ -33,8 +58,9 @@ export function FitnessFeeCalculator({
         kind,
         service,
         months: lateMonths,
+        customFee: verification ? customFee : undefined,
       }),
-    [kind, service, lateMonths, schedule]
+    [kind, service, lateMonths, schedule, verification, customFee]
   );
 
   useEffect(() => {
@@ -71,15 +97,19 @@ export function FitnessFeeCalculator({
             <p className="fitness-fee-calc-note">
               {!fee
                 ? "Select HTV or LTV to calculate the fee."
-                : !fee.renewal
-                  ? "New fitness — own fee only."
-                  : "Enter late months if renewing after previous expiry."}
+                : fee.verification
+                  ? "Enter the custom fee for this certificate."
+                  : !fee.renewal
+                    ? "New fitness — own fee only."
+                    : "Enter late months if renewing after previous expiry."}
             </p>
           </div>
         </div>
         <div className="fitness-fee-calc-head-actions">
           <span className="fitness-fee-calc-badge">{fee?.kind || "—"}</span>
-          <span className="fitness-fee-calc-badge fitness-fee-calc-badge-soft">{fee ? (fee.renewal ? "Renewal" : "New fitness") : "—"}</span>
+          <span className="fitness-fee-calc-badge fitness-fee-calc-badge-soft">
+            {fee ? (fee.verification ? "Fitness + verification" : fee.renewal ? "Renewal" : "New fitness") : "—"}
+          </span>
           <button
             type="button"
             className="fitness-fee-update-btn"
@@ -174,9 +204,30 @@ export function FitnessFeeCalculator({
         </div>
       ) : null}
 
+      {verification ? (
+        <label className="fitness-fee-custom">
+          <span className="fitness-fee-metric-label">Custom fee</span>
+          <span className="fitness-fee-custom-input">
+            <span>Rs</span>
+            <input
+              className="form-control"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="Enter fee"
+              value={customFee}
+              onChange={(event) => {
+                customDirty.current = true;
+                setCustomFee(event.target.value.replace(/[^\d]/g, ""));
+              }}
+            />
+          </span>
+        </label>
+      ) : null}
+
       <div className="fitness-fee-calc-metrics">
         <div className="fitness-fee-metric">
-          <span className="fitness-fee-metric-label">Own fee</span>
+          <span className="fitness-fee-metric-label">{verification ? "Custom fee" : "Own fee"}</span>
           <strong className="fitness-fee-metric-value">{fee ? formatFitnessRupees(fee.ownFee) : "—"}</strong>
         </div>
         <div className="fitness-fee-metric">
@@ -233,7 +284,9 @@ export function FitnessFeeCalculator({
               : fee?.renewal
                 ? "No late months"
                 : fee
-                  ? "Not charged on new fitness"
+                  ? fee.verification
+                    ? "Not charged on fitness + verification"
+                    : "Not charged on new fitness"
                   : ""}
           </small>
         </div>

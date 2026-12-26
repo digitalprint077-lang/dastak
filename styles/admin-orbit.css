@@ -2457,6 +2457,42 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   cursor: pointer;
 }
 
+.admin-shell.admin-orbit .fitness-fee-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--orbit-card);
+}
+
+.admin-shell.admin-orbit .fitness-fee-custom-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--orbit-panel);
+  color: var(--orbit-ink);
+  font-weight: 800;
+}
+
+.admin-shell.admin-orbit .fitness-fee-custom-input .form-control {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px !important;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  color: var(--orbit-ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: left !important;
+}
+
 .admin-shell.admin-orbit .fitness-fee-calc-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

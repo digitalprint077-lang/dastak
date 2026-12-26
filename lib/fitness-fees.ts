@@ -73,6 +73,10 @@ export function isFitnessRenewal(serviceOrType: string) {
   return normalizeServiceType(serviceOrType) === "Renewal" || /renewal/i.test(String(serviceOrType || ""));
 }
 
+export function isFitnessVerification(serviceOrType: string) {
+  return normalizeServiceType(serviceOrType) === "New Fitness + Verification";
+}
+
 export function formatFitnessRupees(n: number) {
   return `Rs ${Number(n).toLocaleString("en-PK")}`;
 }
@@ -81,15 +85,18 @@ export function computeFitnessFee({
   kind,
   service,
   months,
+  customFee,
 }: {
   kind?: string;
   service?: string;
   months?: string | number;
+  customFee?: string | number | null;
 } = {}) {
   const normalizedKind = normalizeVehicleKind(kind || "");
   const schedule = getFitnessFeeSchedule()[normalizedKind as "HTV" | "LTV"];
   if (!schedule) return null;
   const renewal = isFitnessRenewal(service || "");
+  const verification = isFitnessVerification(service || "");
   let usedMonths = 0;
   if (renewal && months != null && months !== "") {
     const parsed = Math.floor(Number(months));
@@ -97,14 +104,19 @@ export function computeFitnessFee({
   }
   if (!renewal) usedMonths = 0;
   const fine = renewal ? usedMonths * schedule.monthlyFine : 0;
+  const custom = verification && customFee != null && String(customFee).trim() !== ""
+    ? parseFeeAmount(customFee, schedule.ownFee)
+    : null;
+  const ownFee = custom ?? schedule.ownFee;
   return {
     kind: normalizedKind,
     renewal,
-    ownFee: schedule.ownFee,
+    verification,
+    ownFee,
     monthlyFine: schedule.monthlyFine,
     months: usedMonths,
     fine,
-    amount: schedule.ownFee + fine,
+    amount: ownFee + fine,
   };
 }
 

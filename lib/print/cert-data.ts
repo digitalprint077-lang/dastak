@@ -1,4 +1,4 @@
-import { amountToWords, computeFitnessFee } from "@/lib/fitness-fees";
+import { amountToWords, computeFitnessFee, isFitnessVerification } from "@/lib/fitness-fees";
 import { publicCertPath } from "@/lib/paths";
 import { formatAmountPrintLines, formatPrintDate } from "@/lib/print/format";
 
@@ -28,10 +28,11 @@ export function buildCertPrintData(token: string, values: Record<string, string>
   let amount = v("Amount");
   let amountWords = v("Amount In Words");
   const lateMonths = Number(v("Late Months"));
-  if (Number.isFinite(lateMonths) && lateMonths > 0) {
+  const service = values.Service || values["Certificate Type"];
+  if (Number.isFinite(lateMonths) && lateMonths > 0 && !isFitnessVerification(service || "")) {
     const liveFee = computeFitnessFee({
       kind: values["Vehicle Kind"],
-      service: values.Service || values["Certificate Type"],
+      service,
       months: lateMonths,
     });
     if (liveFee) {

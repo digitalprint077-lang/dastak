@@ -599,6 +599,7 @@ export function AdminEditor({
                 <FitnessFeeCalculator
                   kind={values["Vehicle Kind"] || ""}
                   service={values.Service || ""}
+                  amount={values.Amount || ""}
                   lateMonths={lateMonths}
                   onLateMonthsChange={(months) => {
                     preserveAmountOnce.current = false;
