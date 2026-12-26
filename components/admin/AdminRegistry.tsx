@@ -15,6 +15,7 @@ import {
   pickValues,
 } from "@/lib/api/records";
 import { normalizeRegistryItem } from "@/lib/admin-forms";
+import { applyValidityToValues } from "@/lib/validity";
 import {
   publicArmsPath,
   publicCertPath,
@@ -238,7 +239,7 @@ export function AdminRegistry({
       for (const item of selectedItems) {
         const record = await loadRegistryRecord(kind, item.token);
         if (!record) continue;
-        const values = pickValues(record);
+        const values = kind === "certificate" ? applyValidityToValues("certificate", pickValues(record)) : pickValues(record);
         const slug = printSlug(kind, { token: item.token, trackingId: values["Tracking ID"] || item.trackingId });
         setPrintJob({ slug, values });
         const sheet = await waitForPrintSheet();

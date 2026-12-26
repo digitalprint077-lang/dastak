@@ -1,14 +1,22 @@
 import type { RecordKind } from "@/lib/api/records";
+import { isFitnessVerification } from "@/lib/fitness-fees";
 
 /** Matches old admin validity rules. */
 export const CERTIFICATE_VALIDITY_MONTHS = 6;
+export const FITNESS_VERIFICATION_VALIDITY_YEARS = 1;
 export const PTA_PERMIT_VALIDITY_YEARS = 3;
 export const RTA_PERMIT_VALIDITY_YEARS = 3;
 export const PTA_RENEWAL_VALIDITY_YEARS = 1;
 export const ARMS_VALIDITY_YEARS = 5;
 
-export function validityLabel(kind: RecordKind) {
-  if (kind === "certificate") return `${CERTIFICATE_VALIDITY_MONTHS} months from issue date`;
+export function certificateValidityLabel(service = "") {
+  return isFitnessVerification(service)
+    ? `${FITNESS_VERIFICATION_VALIDITY_YEARS} year from issue date`
+    : `${CERTIFICATE_VALIDITY_MONTHS} months from issue date`;
+}
+
+export function validityLabel(kind: RecordKind, service = "") {
+  if (kind === "certificate") return certificateValidityLabel(service);
   if (kind === "permit") return `${PTA_PERMIT_VALIDITY_YEARS} years from issue date`;
   if (kind === "rta_permit") return `${RTA_PERMIT_VALIDITY_YEARS} years from issue date`;
   if (kind === "pta_renewal") return `${PTA_RENEWAL_VALIDITY_YEARS} year from issue date`;
@@ -44,10 +52,14 @@ function addCalendarDays(iso: string, days: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export function expiryFromIssue(kind: RecordKind, issueValue: string) {
+export function expiryFromIssue(kind: RecordKind, issueValue: string, service = "") {
   const issue = String(issueValue || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(issue)) return "";
-  if (kind === "certificate") return addCalendarMonths(issue, CERTIFICATE_VALIDITY_MONTHS);
+  if (kind === "certificate") {
+    return isFitnessVerification(service)
+      ? addCalendarYears(issue, FITNESS_VERIFICATION_VALIDITY_YEARS)
+      : addCalendarMonths(issue, CERTIFICATE_VALIDITY_MONTHS);
+  }
   if (kind === "permit") return addCalendarYears(issue, PTA_PERMIT_VALIDITY_YEARS);
   if (kind === "rta_permit") return addCalendarYears(issue, RTA_PERMIT_VALIDITY_YEARS);
   if (kind === "pta_renewal") return addCalendarYears(issue, PTA_RENEWAL_VALIDITY_YEARS);
@@ -59,7 +71,7 @@ export function applyValidityToValues(kind: RecordKind, values: Record<string, s
   const next = { ...values };
   const issue = String(next["Issue Date"] || "").trim();
   if (!issue) return next;
-  const expiry = expiryFromIssue(kind, issue);
+  const expiry = expiryFromIssue(kind, issue, next.Service || next["Certificate Type"] || "");
   if (!expiry) return next;
   next["Expiry Date"] = expiry;
 

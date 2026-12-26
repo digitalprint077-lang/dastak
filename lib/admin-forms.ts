@@ -1,3 +1,5 @@
+import { applyValidityToValues } from "@/lib/validity";
+
 export const CERTIFICATE_STATUS_OPTIONS = ["Issued", "Pending", "Under Review", "Revoked", "Expired"];
 export const APPLICATION_STATUS_OPTIONS = [
   "Application Submitted",
@@ -222,17 +224,18 @@ export function normalizeRegistryItem(row: any, kind: string) {
   const values = row?.values || {};
   const token = row.token || row.id || "";
   if (kind === "certificate") {
+    const dated = applyValidityToValues("certificate", values);
     return {
       token,
-      name: values["Applicant Name"] || row.applicant || "Untitled certificate",
-      primary: values["Registration Number"] || row.registration || row.registrationNumber || "No registration",
-      chip: values["Certificate Number"] || row.certificateNumber || "",
-      district: values.District || row.district || "",
-      issueDate: values["Issue Date"] || row.issueDate || "",
-      expiryDate: values["Expiry Date"] || row.expiryDate || "",
-      status: row.status || values["Certificate Status"] || "Issued",
-      trackingId: values["Tracking ID"] || row.trackingId || "",
-      values,
+      name: dated["Applicant Name"] || row.applicant || "Untitled certificate",
+      primary: dated["Registration Number"] || row.registration || row.registrationNumber || "No registration",
+      chip: dated["Certificate Number"] || row.certificateNumber || "",
+      district: dated.District || row.district || "",
+      issueDate: dated["Issue Date"] || row.issueDate || "",
+      expiryDate: dated["Expiry Date"] || row.expiryDate || "",
+      status: row.status || dated["Certificate Status"] || "Issued",
+      trackingId: dated["Tracking ID"] || row.trackingId || "",
+      values: dated,
     };
   }
   if (kind === "arms_license") {

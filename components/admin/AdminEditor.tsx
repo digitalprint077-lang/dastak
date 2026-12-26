@@ -39,7 +39,7 @@ import {
   publicRtaPath,
   publicRtaPrintPath,
 } from "@/lib/paths";
-import { applyValidityToValues, validityLabel } from "@/lib/validity";
+import { applyValidityToValues, certificateValidityLabel, validityLabel } from "@/lib/validity";
 
 function initials(name: string) {
   const parts = String(name || "—")
@@ -141,10 +141,11 @@ function FieldControl({
   );
 }
 
-function expiryHintText(kind: RecordKind, issue: string, expiry: string) {
+function expiryHintText(kind: RecordKind, issue: string, expiry: string, service = "") {
   if (kind === "certificate") {
-    if (issue && expiry) return `Certificate valid until ${expiry} (six months from issue date).`;
-    return "Valid for six months from issue date when auto-filled.";
+    const span = isFitnessVerification(service) ? "one year" : "six months";
+    if (issue && expiry) return `Certificate valid until ${expiry} (${span} from issue date).`;
+    return `Valid for ${span} from issue date when auto-filled.`;
   }
   if (kind === "arms_license") {
     if (issue && expiry) return `License valid until ${expiry} (5 years from issue date).`;
@@ -158,9 +159,9 @@ function expiryHintText(kind: RecordKind, issue: string, expiry: string) {
   return "Valid for 3 years from issue date.";
 }
 
-function sectionDesc(kind: RecordKind, section: { title: string; desc: string }) {
+function sectionDesc(kind: RecordKind, section: { title: string; desc: string }, service = "") {
   if (section.title === "Certificate" && kind === "certificate") {
-    return `Numbers, dates, and application workflow · ${validityLabel(kind)}`;
+    return `Numbers, dates, and application workflow · ${certificateValidityLabel(service)}`;
   }
   if (section.title === "Permit") {
     return `Permit number, type, and ${validityLabel(kind)}`;
@@ -236,7 +237,7 @@ export function AdminEditor({
         setStatus(data.status || "Issued");
         setLinkId(data.token || token);
         const nextValues = { ...(data.values || {}), "Tracking ID": data.values?.["Tracking ID"] || token };
-        setValues(nextValues);
+        setValues(kind === "certificate" ? applyValidityToValues(kind, nextValues) : nextValues);
         const storedMonths = String(nextValues["Late Months"] || "").trim();
         if (storedMonths) setLateMonths(storedMonths);
         preserveAmountOnce.current = Boolean(String(nextValues.Amount || "").trim());
@@ -262,11 +263,11 @@ export function AdminEditor({
         }
         if (label === "Service" && kind === "certificate") {
           draft["Certificate Type"] = serviceToCertificateType(next);
-          // Re-apply 6-month validity so Renewal From/To follow Issue → Expiry.
+          // Re-apply validity so Expiry and Renewal From/To follow the service.
           draft = applyValidityToValues(kind, draft);
         }
         if (label === "Issue Date") {
-          // Always auto-fill Expiry Date (+6 months for fitness certificates).
+          // Auto-fill Expiry Date from the service duration.
           draft = applyValidityToValues(kind, draft);
         }
         return draft;
@@ -566,7 +567,7 @@ export function AdminEditor({
               <span className="orbit-ed-step">{index + 2}</span>
               <div>
                 <h3>{section.title}</h3>
-                <p>{sectionDesc(kind, section)}</p>
+                <p>{sectionDesc(kind, section, values.Service || "")}</p>
               </div>
             </div>
             <div className="orbit-ed-grid">
@@ -594,11 +595,11 @@ export function AdminEditor({
                   {label === "Issue Date" ? (
                     <small>
                       {kind === "certificate"
-                        ? "Expiry Date auto-fills to 6 months from this date."
+                        ? `Expiry Date auto-fills to ${isFitnessVerification(values.Service || "") ? "1 year" : "6 months"} from this date.`
                         : `Auto-fills expiry · ${validityLabel(kind)}`}
                     </small>
                   ) : null}
-                  {label === "Expiry Date" ? <small id="admin-expiry-hint">{expiryHintText(kind, issue, expiry)}</small> : null}
+                  {label === "Expiry Date" ? <small id="admin-expiry-hint">{expiryHintText(kind, issue, expiry, values.Service || "")}</small> : null}
                   {kind === "certificate" && label === "Tracking ID" ? (
                     <small>Form-I application ID and public follow URL.</small>
                   ) : null}
