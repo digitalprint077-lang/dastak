@@ -38,19 +38,26 @@ export function FitnessFeeCalculator({
   const [schedule, setSchedule] = useState(getFitnessFeeSchedule());
   const [draft, setDraft] = useState(getFitnessFeeSchedule());
   const verification = isFitnessVerification(service);
-  const [customFee, setCustomFee] = useState("");
+  const [customFee, setCustomFee] = useState(() => savedFeeAmount(amount || ""));
   const customDirty = useRef(false);
 
   useEffect(() => {
     customDirty.current = false;
-    setCustomFee("");
-  }, [service, kind]);
+    setCustomFee(verification ? savedFeeAmount(amount || "") : "");
+    // Seed from the amount present when the service or kind changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service, kind, verification]);
 
   useEffect(() => {
-    if (!verification || customDirty.current) return;
+    if (!verification) return;
     const saved = savedFeeAmount(amount || "");
+    if (saved && saved === customFee) {
+      customDirty.current = false;
+      return;
+    }
+    if (customDirty.current) return;
     if (saved) setCustomFee(saved);
-  }, [verification, amount]);
+  }, [verification, amount, customFee]);
 
   const fee = useMemo(
     () =>
@@ -68,13 +75,14 @@ export function FitnessFeeCalculator({
       onFeeChange(null);
       return;
     }
+    if (fee.verification && !customFee) return;
     onFeeChange({ amount: fee.amount, words: amountToWords(fee.amount) });
-  }, [fee, onFeeChange]);
+  }, [fee, customFee, onFeeChange]);
 
   const monthsNum = Math.max(0, Math.floor(Number(lateMonths) || 0));
 
   return (
-    <aside className={`fitness-fee-calc form-field-span${fee?.renewal ? " is-renewal" : fee ? " is-new" : ""}${editing ? " is-editing" : ""}`}>
+    <aside className={`fitness-fee-calc form-field-span${fee?.renewal ? " is-renewal" : fee?.verification ? " is-verification" : fee ? " is-new" : ""}${editing ? " is-editing" : ""}`}>
       <div className="fitness-fee-calc-head">
         <div className="fitness-fee-calc-title-wrap">
           <span className="fitness-fee-calc-icon" aria-hidden="true">
@@ -105,23 +113,23 @@ export function FitnessFeeCalculator({
             </p>
           </div>
         </div>
-        <div className="fitness-fee-calc-head-actions">
-          <span className="fitness-fee-calc-badge">{fee?.kind || "—"}</span>
-          <span className="fitness-fee-calc-badge fitness-fee-calc-badge-soft">
-            {fee ? (fee.verification ? "Fitness + verification" : fee.renewal ? "Renewal" : "New fitness") : "—"}
-          </span>
-          <button
-            type="button"
-            className="fitness-fee-update-btn"
-            aria-expanded={editing}
-            onClick={() => {
-              setDraft(getFitnessFeeSchedule());
-              setEditing((v) => !v);
-            }}
-          >
-            <span>{editing ? "Close" : "Update fee"}</span>
-          </button>
-        </div>
+      </div>
+      <div className="fitness-fee-calc-head-actions">
+        <span className="fitness-fee-calc-badge">{fee?.kind || "—"}</span>
+        <span className="fitness-fee-calc-badge fitness-fee-calc-badge-soft">
+          {fee ? (fee.verification ? "Fitness + verification" : fee.renewal ? "Renewal" : "New fitness") : "—"}
+        </span>
+        <button
+          type="button"
+          className="fitness-fee-update-btn"
+          aria-expanded={editing}
+          onClick={() => {
+            setDraft(getFitnessFeeSchedule());
+            setEditing((v) => !v);
+          }}
+        >
+          <span>{editing ? "Close" : "Update fee"}</span>
+        </button>
       </div>
 
       {editing ? (
@@ -223,91 +231,90 @@ export function FitnessFeeCalculator({
             />
           </span>
         </label>
-      ) : null}
+      ) : (
+        <div className="fitness-fee-calc-metrics">
+          <div className="fitness-fee-metric">
+            <span className="fitness-fee-metric-label">Own fee</span>
+            <strong className="fitness-fee-metric-value">{fee ? formatFitnessRupees(fee.ownFee) : "—"}</strong>
+          </div>
+          {fee?.renewal ? (
+            <>
+              <div className="fitness-fee-metric">
+                <span className="fitness-fee-metric-label">Monthly fine</span>
+                <strong className="fitness-fee-metric-value">{formatFitnessRupees(fee.monthlyFine)}</strong>
+              </div>
+              <div className="fitness-fee-metric fitness-fee-metric-months">
+                <label className="fitness-fee-metric-label" htmlFor="fitness-late-months">
+                  Late months
+                </label>
+                <div className="fitness-fee-months">
+                  <button
+                    type="button"
+                    className="fitness-fee-months-btn"
+                    aria-label="Decrease late months"
+                    onClick={() => onLateMonthsChange(String(Math.max(0, monthsNum - 1)))}
+                  >
+                    −
+                  </button>
+                  <input
+                    id="fitness-late-months"
+                    className="form-control fitness-fee-months-input"
+                    type="number"
+                    min={0}
+                    max={120}
+                    step={1}
+                    name="Late Months"
+                    value={lateMonths || "0"}
+                    inputMode="numeric"
+                    onChange={(e) => onLateMonthsChange(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="fitness-fee-months-btn"
+                    aria-label="Increase late months"
+                    onClick={() => onLateMonthsChange(String(Math.min(120, monthsNum + 1)))}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
 
-      <div className="fitness-fee-calc-metrics">
-        <div className="fitness-fee-metric">
-          <span className="fitness-fee-metric-label">{verification ? "Custom fee" : "Own fee"}</span>
-          <strong className="fitness-fee-metric-value">{fee ? formatFitnessRupees(fee.ownFee) : "—"}</strong>
-        </div>
-        <div className="fitness-fee-metric">
-          <span className="fitness-fee-metric-label">Monthly fine</span>
-          <strong className="fitness-fee-metric-value">{fee ? formatFitnessRupees(fee.monthlyFine) : "—"}</strong>
-        </div>
-        <div className="fitness-fee-metric fitness-fee-metric-months">
-          <label className="fitness-fee-metric-label" htmlFor="fitness-late-months">
-            Late months
-          </label>
-          <div className="fitness-fee-months">
-            <button
-              type="button"
-              className="fitness-fee-months-btn"
-              aria-label="Decrease late months"
-              disabled={!fee?.renewal}
-              onClick={() => onLateMonthsChange(String(Math.max(0, monthsNum - 1)))}
-            >
-              −
-            </button>
-            <input
-              id="fitness-late-months"
-              className="form-control fitness-fee-months-input"
-              type="number"
-              min={0}
-              max={120}
-              step={1}
-              name="Late Months"
-              value={lateMonths || "0"}
-              disabled={!fee?.renewal}
-              inputMode="numeric"
-              onChange={(e) => onLateMonthsChange(e.target.value)}
-            />
-            <button
-              type="button"
-              className="fitness-fee-months-btn"
-              aria-label="Increase late months"
-              disabled={!fee?.renewal}
-              onClick={() => onLateMonthsChange(String(Math.min(120, monthsNum + 1)))}
-            >
-              +
-            </button>
+      {fee?.renewal ? (
+        <div className="fitness-fee-calc-fine">
+          <span>Late fine</span>
+          <div>
+            <strong>{formatFitnessRupees(fee.fine)}</strong>
+            <small>
+              {fee.months > 0
+                ? `${formatFitnessRupees(fee.monthlyFine)} × ${fee.months} ${fee.months === 1 ? "month" : "months"}`
+                : "No late months"}
+            </small>
           </div>
         </div>
-      </div>
-
-      <div className="fitness-fee-calc-fine">
-        <span>Fine</span>
-        <div>
-          <strong>{fee ? formatFitnessRupees(fee.fine) : "—"}</strong>
-          <small>
-            {fee?.renewal && fee.months > 0
-              ? `${formatFitnessRupees(fee.monthlyFine)} × ${fee.months} ${fee.months === 1 ? "month" : "months"}`
-              : fee?.renewal
-                ? "No late months"
-                : fee
-                  ? fee.verification
-                    ? "Not charged on fitness + verification"
-                    : "Not charged on new fitness"
-                  : ""}
-          </small>
-        </div>
-      </div>
+      ) : null}
 
       <div className="fitness-fee-calc-total">
         <div>
           <span className="fitness-fee-calc-total-label">Amount</span>
-          <p className="fitness-fee-calc-words">{fee ? amountToWords(fee.amount) : ""}</p>
+          <p className="fitness-fee-calc-words">{fee ? amountToWords(fee.amount) : "Select a vehicle kind"}</p>
         </div>
         <strong className="fitness-fee-calc-total-value">{fee ? formatFitnessRupees(fee.amount) : "—"}</strong>
       </div>
 
-      <ul className="fitness-fee-calc-rate-chips">
-        <li className={fee?.kind === "HTV" ? "is-active" : ""}>
-          HTV · {formatFitnessRupees(schedule.HTV.ownFee)} + {schedule.HTV.monthlyFine.toLocaleString("en-PK")}/mo
-        </li>
-        <li className={fee?.kind === "LTV" ? "is-active" : ""}>
-          LTV · {formatFitnessRupees(schedule.LTV.ownFee)} + {schedule.LTV.monthlyFine.toLocaleString("en-PK")}/mo
-        </li>
-      </ul>
+      {!verification ? (
+        <ul className="fitness-fee-calc-rate-chips">
+          <li className={fee?.kind === "HTV" ? "is-active" : ""}>
+            HTV · {formatFitnessRupees(schedule.HTV.ownFee)} + {schedule.HTV.monthlyFine.toLocaleString("en-PK")}/mo
+          </li>
+          <li className={fee?.kind === "LTV" ? "is-active" : ""}>
+            LTV · {formatFitnessRupees(schedule.LTV.ownFee)} + {schedule.LTV.monthlyFine.toLocaleString("en-PK")}/mo
+          </li>
+        </ul>
+      ) : null}
     </aside>
   );
 }

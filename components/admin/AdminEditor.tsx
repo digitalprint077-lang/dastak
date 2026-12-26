@@ -27,7 +27,7 @@ import {
   saveRecord,
   type RecordKind,
 } from "@/lib/api/records";
-import { serviceToCertificateType } from "@/lib/fitness-fees";
+import { amountToWords, isFitnessVerification, serviceToCertificateType } from "@/lib/fitness-fees";
 import {
   publicArmsPath,
   publicCertPath,
@@ -65,19 +65,21 @@ function FieldControl({
   kind,
   onChange,
   readOnly,
+  unlockAmount,
 }: {
   label: string;
   value: string;
   kind: RecordKind;
   onChange: (value: string) => void;
   readOnly?: boolean;
+  unlockAmount?: boolean;
 }) {
   const options = optionsForField(label, kind);
   const id = `field-${formSectionSlug(label)}`;
   const required = isRequiredField(label, kind);
   const isDate = isDateField(label);
   const isAmount = label === "Amount" || label === "Amount In Words";
-  const locked = readOnly || isAmount;
+  const locked = readOnly || (isAmount && !(unlockAmount && label === "Amount"));
 
   let control: React.ReactNode;
   if (options) {
@@ -248,11 +250,16 @@ export function AdminEditor({
 
   const onFieldChange = useCallback(
     (label: string, next: string) => {
-      if (kind === "certificate" && (label === "Vehicle Kind" || label === "Service")) {
+      if (kind === "certificate" && (label === "Vehicle Kind" || label === "Service" || label === "Amount")) {
         preserveAmountOnce.current = false;
       }
       setValues((prev) => {
         let draft = { ...prev, [label]: next };
+        if (label === "Amount" && kind === "certificate" && isFitnessVerification(prev.Service || "")) {
+          const digits = next.replace(/[^\d]/g, "");
+          draft.Amount = digits;
+          draft["Amount In Words"] = amountToWords(digits);
+        }
         if (label === "Service" && kind === "certificate") {
           draft["Certificate Type"] = serviceToCertificateType(next);
           // Re-apply 6-month validity so Renewal From/To follow Issue → Expiry.
@@ -277,12 +284,12 @@ export function AdminEditor({
         if (prev.Amount === amount && prev["Amount In Words"] === words && prev["Late Months"] === lateMonths) {
           return prev;
         }
-        if (preserveAmountOnce.current) {
+        const verification = isFitnessVerification(prev.Service || "");
+        if (preserveAmountOnce.current && !verification) {
           const saved = Math.round(Number(String(prev.Amount || "").replace(/,/g, "").trim()));
           if (Number.isFinite(saved) && String(prev.Amount || "").trim() !== "" && saved !== fee.amount) {
             return { ...prev, "Late Months": lateMonths };
           }
-          preserveAmountOnce.current = false;
         }
         return {
           ...prev,
@@ -577,7 +584,13 @@ export function AdminEditor({
                       </b>
                     ) : null}
                   </span>
-                  <FieldControl label={label} value={values[label] || ""} kind={kind} onChange={(next) => onFieldChange(label, next)} />
+                  <FieldControl
+                    label={label}
+                    value={values[label] || ""}
+                    kind={kind}
+                    unlockAmount={kind === "certificate" && isFitnessVerification(values.Service || "")}
+                    onChange={(next) => onFieldChange(label, next)}
+                  />
                   {label === "Issue Date" ? (
                     <small>
                       {kind === "certificate"
@@ -592,7 +605,15 @@ export function AdminEditor({
                   {kind === "certificate" && label === "Certificate Number" ? (
                     <small>Printed certificate number on Form-I.</small>
                   ) : null}
-                  {label === "Amount" || label === "Amount In Words" ? <small>Filled by the fee calculator.</small> : null}
+                  {label === "Amount" || label === "Amount In Words" ? (
+                    <small>
+                      {kind === "certificate" && isFitnessVerification(values.Service || "")
+                        ? label === "Amount"
+                          ? "Enter the custom fee for Fitness + Verification."
+                          : "Filled from the custom fee."
+                        : "Filled by the fee calculator."}
+                    </small>
+                  ) : null}
                 </label>
               ))}
               {kind === "certificate" && section.title === "Vehicle" ? (

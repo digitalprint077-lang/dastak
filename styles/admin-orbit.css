@@ -2367,19 +2367,19 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 .admin-shell.admin-orbit .fitness-fee-calc {
   grid-column: 1 / -1;
   margin: 8px 0 12px;
-  padding: 16px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--orbit-panel);
+  padding: 18px;
+  border: 1px solid var(--orbit-line);
+  border-radius: 22px;
+  background: var(--orbit-card);
   color: var(--orbit-ink);
+  box-shadow: 0 12px 28px -24px rgba(35, 47, 56, 0.45);
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-title-wrap {
@@ -2387,17 +2387,18 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  width: 100%;
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
-  border-radius: 12px;
-  color: var(--orbit-teal);
-  background: var(--orbit-card);
+  border-radius: 14px;
+  color: #fff;
+  background: var(--orbit-teal);
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-icon svg {
@@ -2423,8 +2424,13 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-shell.admin-orbit .fitness-fee-calc-head-actions .fitness-fee-update-btn {
+  margin-left: auto;
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-badge {
@@ -2434,7 +2440,8 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   text-transform: uppercase;
   padding: 5px 9px;
   border-radius: 999px;
-  background: var(--orbit-card);
+  border: 1px solid var(--orbit-line);
+  background: var(--orbit-panel);
   color: var(--orbit-teal);
 }
 
@@ -2445,9 +2452,10 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 .admin-shell.admin-orbit .fitness-fee-update-btn {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 6px;
-  border: 0;
-  background: var(--orbit-card);
+  border: 1px solid color-mix(in srgb, var(--orbit-teal) 28%, var(--orbit-line));
+  background: color-mix(in srgb, var(--orbit-teal) 10%, var(--orbit-card));
   color: var(--orbit-teal);
   font: inherit;
   font-size: 12px;
@@ -2460,36 +2468,46 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 .admin-shell.admin-orbit .fitness-fee-custom {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--orbit-card);
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .admin-shell.admin-orbit .fitness-fee-custom-input {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 12px;
-  border-radius: 12px;
+  gap: 10px;
+  min-height: 58px;
+  padding: 0 16px;
+  border: 1px solid var(--orbit-line);
+  border-radius: 16px;
   background: var(--orbit-panel);
   color: var(--orbit-ink);
+  font-weight: 800;
+}
+
+.admin-shell.admin-orbit .fitness-fee-custom-input:focus-within {
+  border-color: var(--orbit-teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orbit-teal) 16%, transparent);
+}
+
+.admin-shell.admin-orbit .fitness-fee-custom-input > span {
+  color: var(--orbit-muted);
+  font-size: 13px;
   font-weight: 800;
 }
 
 .admin-shell.admin-orbit .fitness-fee-custom-input .form-control {
   flex: 1;
   min-width: 0;
-  min-height: 42px !important;
+  min-height: 56px !important;
   padding: 0 !important;
   border: 0;
   background: transparent;
   color: var(--orbit-ink);
   font: inherit;
-  font-size: 1.05rem;
+  font-size: 1.45rem;
   font-weight: 800;
+  letter-spacing: -0.03em;
   text-align: left !important;
 }
 
@@ -2497,7 +2515,11 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
+}
+
+.admin-shell.admin-orbit .fitness-fee-calc.is-new .fitness-fee-calc-metrics {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .admin-shell.admin-orbit .fitness-fee-metric {
@@ -2506,8 +2528,9 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   gap: 6px;
   min-width: 0;
   padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--orbit-card);
+  border: 1px solid var(--orbit-line);
+  border-radius: 16px;
+  background: var(--orbit-panel);
 }
 
 .admin-shell.admin-orbit .fitness-fee-metric-label {
@@ -2584,7 +2607,9 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   justify-content: space-between;
   gap: 12px;
   margin-top: 10px;
-  padding: 0 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--orbit-panel);
   font-size: 13px;
   color: var(--orbit-muted);
 }
@@ -2613,9 +2638,10 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   justify-content: space-between;
   gap: 16px;
   margin-top: 12px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--orbit-card);
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--orbit-teal);
+  color: #fff;
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-total-label {
@@ -2624,7 +2650,7 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--orbit-teal);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-words {
@@ -2633,15 +2659,15 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--orbit-muted);
+  color: rgba(255, 255, 255, 0.86);
   line-height: 1.35;
 }
 
 .admin-shell.admin-orbit .fitness-fee-calc-total-value {
-  font-size: 1.55rem;
+  font-size: 1.7rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--orbit-teal);
+  color: #fff;
   line-height: 1;
   white-space: nowrap;
 }
@@ -2762,13 +2788,18 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 }
 
 @media (max-width: 820px) {
-  .admin-shell.admin-orbit .fitness-fee-calc-metrics {
+  .admin-shell.admin-orbit .fitness-fee-calc-metrics,
+  .admin-shell.admin-orbit .fitness-fee-calc.is-renewal .fitness-fee-calc-metrics {
     grid-template-columns: 1fr;
   }
 
   .admin-shell.admin-orbit .fitness-fee-calc-total {
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .admin-shell.admin-orbit .fitness-fee-calc-total-value {
+    font-size: 1.35rem;
   }
 }
 
@@ -4551,7 +4582,7 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
 
 .admin-shell.admin-orbit .orbit-ed .fitness-fee-calc {
   margin: 2px 0 0;
-  background: #f7fafb;
+  background: var(--orbit-card);
 }
 
 .admin-shell.admin-orbit .orbit-ed .fitness-fee-calc .form-control {
@@ -4630,10 +4661,23 @@ html:has(.admin-shell.admin-orbit) .dastak-datepicker-today {
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-ed-chips span,
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-ed .form-control,
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-ed .form-control-date,
-.admin-shell.admin-orbit[data-theme="dark"] .orbit-ed .fitness-fee-calc {
+.admin-shell.admin-orbit[data-theme="dark"] .orbit-ed .fitness-fee-calc,
+.admin-shell.admin-orbit[data-theme="dark"] .fitness-fee-custom-input,
+.admin-shell.admin-orbit[data-theme="dark"] .fitness-fee-metric,
+.admin-shell.admin-orbit[data-theme="dark"] .fitness-fee-calc-fine {
   background: #1a2327;
   color: var(--orbit-ink);
   border-color: var(--orbit-line);
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .fitness-fee-calc-badge,
+.admin-shell.admin-orbit[data-theme="dark"] .fitness-fee-update-btn {
+  background: #1a2327;
+  border-color: var(--orbit-line);
+}
+
+.admin-shell.admin-orbit[data-theme="dark"] .fitness-fee-calc-total {
+  background: #245c71;
 }
 
 .admin-shell.admin-orbit[data-theme="dark"] .orbit-ed-tabs button.is-on,
