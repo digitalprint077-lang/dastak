@@ -5643,7 +5643,8 @@ function bindActions() {
       if (event.target.getAttribute("name") === "Issue Date") {
         const expiryInput = form.querySelector(`[name="${cssEscape("Expiry Date")}"]`);
         if (expiryInput) {
-          expiryInput.value = expiryFromIssueDate(event.target.value);
+          const service = form.querySelector(`[name="${cssEscape("Service")}"]`)?.value || "";
+          expiryInput.value = expiryFromIssueDate(event.target.value, service);
         }
         updateExpiryHint(form);
         syncFitnessFee(form);

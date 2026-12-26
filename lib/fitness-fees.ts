@@ -56,7 +56,7 @@ export function normalizeVehicleKind(value: string) {
 export function normalizeServiceType(value: string) {
   const v = String(value ?? "").trim();
   if (!v) return "Renewal";
-  if (/new\s*fitness\s*\+\s*verification/i.test(v)) return "New Fitness + Verification";
+  if (/fitness\s*\+\s*verification/i.test(v)) return "New Fitness + Verification";
   if (/^new\s*fitness$/i.test(v)) return "New Fitness";
   if (/renewal/i.test(v)) return "Renewal";
   return v;

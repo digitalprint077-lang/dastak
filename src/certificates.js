@@ -117,7 +117,7 @@ export const CERTIFICATE_TYPE_OPTIONS = ["NEW FITNESS", "NEW FITNESS + VERIFICAT
 export function normalizeServiceType(value) {
   const v = String(value ?? "").trim();
   if (!v) return "Renewal";
-  if (/new\s*fitness\s*\+\s*verification/i.test(v)) return "New Fitness + Verification";
+  if (/fitness\s*\+\s*verification/i.test(v)) return "New Fitness + Verification";
   if (/^new\s*fitness$/i.test(v)) return "New Fitness";
   if (/renewal/i.test(v)) return "Renewal";
   return SERVICE_TYPE_OPTIONS.includes(v) ? v : "Renewal";
@@ -126,7 +126,7 @@ export function normalizeServiceType(value) {
 export function normalizeCertificateType(value) {
   const v = String(value ?? "").trim();
   if (!v) return "RENEWAL";
-  if (/new\s*fitness\s*\+\s*verification/i.test(v)) return "NEW FITNESS + VERIFICATION";
+  if (/fitness\s*\+\s*verification/i.test(v)) return "NEW FITNESS + VERIFICATION";
   if (/^new\s*fitness$/i.test(v)) return "NEW FITNESS";
   if (/renewal/i.test(v)) return "RENEWAL";
   return CERTIFICATE_TYPE_OPTIONS.includes(v) ? v : "RENEWAL";
@@ -204,6 +204,10 @@ export function isFitnessRenewal(serviceOrType) {
   const service = normalizeServiceType(serviceOrType);
   if (service === "Renewal") return true;
   return normalizeCertificateType(serviceOrType) === "RENEWAL";
+}
+
+export function isFitnessVerification(serviceOrType) {
+  return normalizeServiceType(serviceOrType) === "New Fitness + Verification";
 }
 
 function parseFeeDate(value) {
@@ -994,13 +998,14 @@ export function todayIsoDate() {
   return toDateInputValue(new Date().toISOString().slice(0, 10));
 }
 
-/** Expiry date = issue date + {@link CERTIFICATE_VALIDITY_MONTHS} months (calendar). */
-export function expiryFromIssueDate(issueValue) {
+/** Expiry date = issue date + service duration (1 year for Fitness + Verification, otherwise 6 months). */
+export function expiryFromIssueDate(issueValue, service = "") {
   const iso = toDateInputValue(issueValue);
   if (!iso) return "";
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  date.setMonth(date.getMonth() + CERTIFICATE_VALIDITY_MONTHS);
+  if (isFitnessVerification(service)) date.setFullYear(date.getFullYear() + 1);
+  else date.setMonth(date.getMonth() + CERTIFICATE_VALIDITY_MONTHS);
   const yy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
@@ -1009,7 +1014,10 @@ export function expiryFromIssueDate(issueValue) {
 
 export function applyCertificateValidity(values) {
   if (!values || !values["Issue Date"]) return values;
-  values["Expiry Date"] = expiryFromIssueDate(values["Issue Date"]);
+  const expiry = expiryFromIssueDate(values["Issue Date"], values.Service || values["Certificate Type"] || "");
+  values["Expiry Date"] = expiry;
+  values["Renewal From"] = values["Issue Date"];
+  values["Renewal To"] = expiry;
   return values;
 }
 
@@ -1054,8 +1062,9 @@ export function getPrintData(token, origin = publicSiteOrigin()) {
   const { values } = getCertificateForEdit(token);
   const v = (key) => values[key] || "";
   const district = v("District") || "Peshawar";
-  const renewalFrom = v("Renewal From") || formatPrintDate(v("Issue Date"));
-  const renewalTo = v("Renewal To") || formatPrintDate(v("Expiry Date"));
+  applyCertificateValidity(values);
+  const renewalFrom = formatPrintDate(v("Renewal From") || v("Issue Date"));
+  const renewalTo = formatPrintDate(v("Renewal To") || v("Expiry Date"));
   let amount = v("Amount");
   let amountWords = v("Amount In Words");
   const lateMonths = Number(v("Late Months"));

@@ -85,14 +85,9 @@ export function applyValidityToValues(kind: RecordKind, values: Record<string, s
   }
 
   if (kind === "certificate") {
-    const isRenewal =
-      String(next.Service || "").toLowerCase().includes("renewal") ||
-      String(next["Certificate Type"] || "").includes("RENEWAL");
-    if (isRenewal) {
-      // Keep Form-I renewal line in sync with the 6-month window.
-      next["Renewal From"] = issue;
-      next["Renewal To"] = expiry;
-    }
+    // Form-I always prints the validity window, so Renewal From/To follow the service duration.
+    next["Renewal From"] = issue;
+    next["Renewal To"] = expiry;
   }
 
   return next;
