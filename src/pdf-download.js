@@ -117,8 +117,14 @@ function canvasToPdfImage(canvas) {
 }
 
 function pdfFileName(token) {
-  const tracking = getPrintData(token).applicationId.replace(/[^\w-]+/g, "_");
-  return `vehicle-fitness-${tracking || token}.pdf`;
+  const data = getPrintData(token);
+  const registration = String(data.vehicleNo || "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (registration && registration !== "—") return `${registration}.pdf`;
+  const tracking = String(data.applicationId || token).replace(/[^\w-]+/g, "_");
+  return `${tracking || token}.pdf`;
 }
 
 function waitMs(ms) {

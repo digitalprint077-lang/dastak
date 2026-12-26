@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "@/styles/print-a4.css";
 import { A4_CERT_BACKGROUND, buildCertPrintData } from "@/lib/print/cert-data";
+import { certificatePdfFilename } from "@/lib/pdf/cert-filename";
 import { downloadNodePdf } from "@/lib/pdf/download";
 import { qrDataUrlWithLogo } from "@/lib/qr";
 
@@ -91,7 +92,7 @@ export function CertA4Print({
               const article = document.querySelector(".a4-cert") as HTMLElement | null;
               if (!article) return;
               try {
-                await downloadNodePdf(article, `form-i-${(d.certificateNo || token).replace(/[^\w-]+/g, "_")}.pdf`);
+                await downloadNodePdf(article, certificatePdfFilename(d.vehicleNo, d.certificateNo || token));
                 setToast("PDF downloaded");
               } catch {
                 setToast("PDF download failed");

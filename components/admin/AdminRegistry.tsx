@@ -27,6 +27,7 @@ import {
   publicRtaPath,
   publicRtaPrintPath,
 } from "@/lib/paths";
+import { certificatePdfFilename } from "@/lib/pdf/cert-filename";
 import { downloadNodePdf } from "@/lib/pdf/download";
 import type { PermitPrintKind } from "@/lib/print/permit-data";
 
@@ -244,8 +245,11 @@ export function AdminRegistry({
         setPrintJob({ slug, values });
         const sheet = await waitForPrintSheet();
         if (!sheet) continue;
-        const stem = String(item.chip || item.primary || slug).replace(/[^\w-]+/g, "_");
-        await downloadNodePdf(sheet, `${kind === "certificate" ? "form-i" : "permit"}-${stem}.pdf`);
+        const filename =
+          kind === "certificate"
+            ? certificatePdfFilename(values["Registration Number"] || item.primary, item.chip || slug)
+            : `permit-${String(item.chip || item.primary || slug).replace(/[^\w-]+/g, "_")}.pdf`;
+        await downloadNodePdf(sheet, filename);
         saved += 1;
       }
       setToast?.(saved ? (saved === 1 ? "PDF downloaded" : `${saved} PDFs downloaded`) : "PDF download failed");
