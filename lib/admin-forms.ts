@@ -178,6 +178,12 @@ export const ARMS_FORM_SECTIONS = [
   },
 ];
 
+export const PERMIT_CUSTOM_VALUE = "__custom__";
+
+export function isPermitChoiceField(label: string, kind: string) {
+  return (kind === "permit" || kind === "rta_permit" || kind === "pta_renewal") && (label === "Maker" || label === "Make" || label === "Laden Weight");
+}
+
 export function optionsForField(label: string, kind: "certificate" | "permit" | "rta_permit" | "pta_renewal" | "arms_license") {
   if (label === "District") {
     return kind === "certificate" ? DISTRICT_OPTIONS : PERMIT_DISTRICT_OPTIONS;

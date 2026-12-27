@@ -4535,6 +4535,13 @@ html[data-theme="dark"] .admin-login-page.admin-orbit-login .form-label {
   line-height: 1.4;
 }
 
+.admin-shell.admin-orbit .orbit-ed .orbit-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
 .admin-shell.admin-orbit .orbit-ed .form-input-wrap {
   position: relative;
   display: flex;

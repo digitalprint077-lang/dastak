@@ -10,8 +10,10 @@ import {
   FITNESS_FORM_SECTIONS,
   PERMIT_FORM_SECTIONS,
   PERMIT_STATUS_OPTIONS,
+  PERMIT_CUSTOM_VALUE,
   formSectionSlug,
   isDateField,
+  isPermitChoiceField,
   isTextareaField,
   optionsForField,
 } from "@/lib/admin-forms";
@@ -80,8 +82,72 @@ function FieldControl({
   const isDate = isDateField(label);
   const isAmount = label === "Amount" || label === "Amount In Words";
   const locked = readOnly || (isAmount && !(unlockAmount && label === "Amount"));
+  const choice = Boolean(options && isPermitChoiceField(label, kind));
+  const raw = String(value || "").trim();
+  const preset = Boolean(options && raw && options.includes(raw));
+  const [customOpen, setCustomOpen] = useState(() => Boolean(choice && raw && !preset));
+
+  useEffect(() => {
+    if (!choice) return;
+    if (raw && !preset) setCustomOpen(true);
+    if (preset) setCustomOpen(false);
+  }, [choice, preset, raw]);
 
   let control: React.ReactNode;
+  if (choice && options) {
+    const selectValue = customOpen || (raw && !preset) ? PERMIT_CUSTOM_VALUE : raw;
+    control = (
+      <div className="orbit-choice">
+        <div className={`form-input-wrap${locked ? " is-locked" : ""}`}>
+          <FieldIcon label={label} />
+          <SelectField
+            id={id}
+            className="form-control"
+            name={label}
+            value={selectValue}
+            required={required}
+            disabled={locked}
+            placeholder="Select…"
+            ariaLabel={label}
+            options={[
+              { value: "", label: "Select…" },
+              ...options.map((opt) => ({ value: opt, label: opt })),
+              { value: PERMIT_CUSTOM_VALUE, label: "Custom…" },
+            ]}
+            onChange={(next) => {
+              if (next === PERMIT_CUSTOM_VALUE) {
+                setCustomOpen(true);
+                if (preset) onChange("");
+                return;
+              }
+              setCustomOpen(false);
+              onChange(next);
+            }}
+          />
+        </div>
+        {customOpen ? (
+          <div className={`form-input-wrap${locked ? " is-locked" : ""}`}>
+            <FieldIcon label={label} />
+            <input
+              id={`${id}-custom`}
+              className="form-control"
+              name={`${label} custom`}
+              type="text"
+              value={preset ? "" : value || ""}
+              placeholder={`Enter custom ${label.toLowerCase()}`}
+              autoComplete="off"
+              readOnly={locked}
+              onChange={(e) => {
+                const next = label === "Maker" || label === "Make" ? e.target.value.toUpperCase() : e.target.value;
+                onChange(next);
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+    );
+    return control;
+  }
   if (options) {
     control = (
       <SelectField
