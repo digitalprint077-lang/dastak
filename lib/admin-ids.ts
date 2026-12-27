@@ -76,6 +76,9 @@ export function generateLinkIdForKind(kind: RecordKind) {
   return generatePermitLinkId();
 }
 
+export const DEFAULT_PERMIT_ROUTE =
+  "Bannu, Dera Ismail Khan, Hazara, Kohat, Malakand, Mardan, Peshawar";
+
 /** Seed create-form values like the old templates. */
 export function newRecordDefaults(kind: RecordKind, linkId: string) {
   const issue = todayIso();
@@ -140,6 +143,7 @@ export function newRecordDefaults(kind: RecordKind, linkId: string) {
       District: "Peshawar",
       "Seating Capacity": "3",
       Conditions: "As prescribed in MVO 1965 & MVR 1969.",
+      Route: kind === "pta_renewal" ? "" : DEFAULT_PERMIT_ROUTE,
       Secretary:
         kind === "rta_permit"
           ? "Secretary\nRegional Transport Authority\nKhyber Pakhtunkhwa"
