@@ -85,7 +85,18 @@ export const APPLICATION_STATUS_OPTIONS = [
   "On Hold",
 ];
 
-export const DISTRICT_OPTIONS = ["Peshawar", "Nowshera", "Mardan"];
+export const DISTRICT_OPTIONS = [
+  "Peshawar",
+  "Nowshera",
+  "Mardan",
+  "Charsadda",
+  "Dir Lower",
+  "Buner",
+  "Malakand",
+  "Swabi",
+  "Karak",
+  "Kohat",
+];
 
 export const FUEL_TYPE_OPTIONS = ["PETROL", "DIESEL", "CNG", "LPG"];
 

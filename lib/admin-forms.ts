@@ -10,7 +10,18 @@ export const APPLICATION_STATUS_OPTIONS = [
   "Rejected",
   "On Hold",
 ];
-export const DISTRICT_OPTIONS = ["Peshawar", "Nowshera", "Mardan"];
+export const DISTRICT_OPTIONS = [
+  "Peshawar",
+  "Nowshera",
+  "Mardan",
+  "Charsadda",
+  "Dir Lower",
+  "Buner",
+  "Malakand",
+  "Swabi",
+  "Karak",
+  "Kohat",
+];
 export const SERVICE_TYPE_OPTIONS = ["New Fitness", "New Fitness + Verification", "Renewal"];
 export const CERTIFICATE_TYPE_OPTIONS = ["NEW FITNESS", "NEW FITNESS + VERIFICATION", "RENEWAL"];
 export const VEHICLE_KIND_OPTIONS = ["HTV", "LTV"];
@@ -243,6 +254,7 @@ export function normalizeRegistryItem(row: any, kind: string) {
       expiryDate: dated["Expiry Date"] || row.expiryDate || "",
       status: row.status || dated["Certificate Status"] || "Issued",
       trackingId: dated["Tracking ID"] || row.trackingId || "",
+      remarks: String(dated.Remarks || row.remarks || "").trim(),
       values: dated,
     };
   }

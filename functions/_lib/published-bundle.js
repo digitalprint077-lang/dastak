@@ -167,6 +167,7 @@ function summarizeEntry(token, payload) {
     trackingId: String(values["Tracking ID"] ?? "").trim(),
     certificateNumber: String(values["Certificate Number"] ?? "").trim(),
     district: String(values["District"] ?? "").trim(),
+    remarks: String(values.Remarks ?? "").trim(),
     service: String(values["Service"] ?? "").trim(),
     issueDate,
     expiryDate: expiry,

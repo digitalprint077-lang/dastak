@@ -367,6 +367,17 @@ export function AdminDashboardPage({
             navigate={navigate}
             onDelete={(rowToken) => void removeRow(registryConfig.deleteKind, rowToken)}
             onDeleteMany={(tokens) => void removeRows(registryConfig.deleteKind, tokens)}
+            syncKey={syncKey}
+            onRemarkSaved={(rowToken, remarks) => {
+              if (registryConfig.kind !== "certificate") return;
+              setFitness((rows) =>
+                rows.map((row) =>
+                  row.token === rowToken
+                    ? { ...row, remarks, values: { ...(row.values || {}), Remarks: remarks } }
+                    : row
+                )
+              );
+            }}
             setToast={setToast}
           />
         ) : null}

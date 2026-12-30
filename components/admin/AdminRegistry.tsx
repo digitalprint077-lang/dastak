@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IcoDownload, IcoPlus, IcoPrint, IcoSearch, IcoTrash } from "@/components/admin/icons";
 import { CertA4Print } from "@/components/public/CertA4Print";
 import { PermitA4Print } from "@/components/public/PermitA4Print";
@@ -13,6 +13,7 @@ import {
   fetchPtaRenewal,
   fetchRtaPermit,
   pickValues,
+  saveRecord,
 } from "@/lib/api/records";
 import { normalizeRegistryItem } from "@/lib/admin-forms";
 import { applyValidityToValues } from "@/lib/validity";
@@ -133,6 +134,8 @@ export function AdminRegistry({
   navigate,
   onDelete,
   onDeleteMany,
+  syncKey,
+  onRemarkSaved,
   setToast,
 }: {
   title: string;
@@ -150,6 +153,8 @@ export function AdminRegistry({
   navigate: (path: string) => void;
   onDelete: (token: string) => void;
   onDeleteMany?: (tokens: string[]) => void;
+  syncKey?: string;
+  onRemarkSaved?: (token: string, remarks: string) => void;
   setToast?: (msg: string | null) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -160,6 +165,8 @@ export function AdminRegistry({
   const [selected, setSelected] = useState<string[]>([]);
   const [printJob, setPrintJob] = useState<{ slug: string; values: Record<string, string> } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [remarkDrafts, setRemarkDrafts] = useState<Record<string, string>>({});
+  const remarkSaving = useRef(new Set<string>());
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
@@ -187,7 +194,7 @@ export function AdminRegistry({
   const filtered = useMemo(() => {
     let list = items.filter((item) => {
       const days = daysUntil(item.expiryDate);
-      const search = [item.name, item.primary, item.chip, item.district, item.trackingId, item.token, item.status]
+      const search = [item.name, item.primary, item.chip, item.district, item.trackingId, item.token, item.status, item.remarks]
         .join(" ")
         .toLowerCase();
       let quickOk = true;
@@ -258,6 +265,54 @@ export function AdminRegistry({
     } finally {
       setPrintJob(null);
       setBusy(false);
+    }
+  }
+
+  function remarkValue(item: { token: string; remarks?: string }) {
+    return remarkDrafts[item.token] ?? item.remarks ?? "";
+  }
+
+  async function saveRemark(item: { token: string; remarks?: string }) {
+    if (kind !== "certificate" || !syncKey || remarkSaving.current.has(item.token)) return;
+    const next = remarkValue(item).trim();
+    const previous = String(item.remarks || "").trim();
+    if (next === previous) {
+      setRemarkDrafts((current) => {
+        if (!(item.token in current)) return current;
+        const copy = { ...current };
+        delete copy[item.token];
+        return copy;
+      });
+      return;
+    }
+    remarkSaving.current.add(item.token);
+    try {
+      const record = await fetchCertificate(item.token);
+      if (!record) {
+        setToast?.("Could not save remarks");
+        return;
+      }
+      const values = { ...pickValues(record), Remarks: next };
+      const token = String(record.token || item.token);
+      const ok = await saveRecord(
+        "certificate",
+        token,
+        { token, status: record.status || "Issued", values, updatedAt: new Date().toISOString() },
+        syncKey
+      );
+      if (!ok) {
+        setToast?.("Could not save remarks");
+        return;
+      }
+      onRemarkSaved?.(item.token, next);
+      setRemarkDrafts((current) => {
+        const copy = { ...current };
+        delete copy[item.token];
+        return copy;
+      });
+      setToast?.("Remarks saved");
+    } finally {
+      remarkSaving.current.delete(item.token);
     }
   }
 
@@ -431,6 +486,7 @@ export function AdminRegistry({
                     onChange={() => toggleSelected(item.token)}
                   />
                 </label>
+                <div className="orbit-reg-main">
                 <button type="button" className="orbit-reg-open" onClick={() => openRecord(item.token)}>
                   <span className="orbit-reg-avatar" aria-hidden="true">
                     {initials(item.name)}
@@ -448,6 +504,26 @@ export function AdminRegistry({
                   </span>
                   <span className="orbit-reg-go">Open</span>
                 </button>
+                {kind === "certificate" ? (
+                  <label className="orbit-reg-remark">
+                    <span>Remarks</span>
+                    <input
+                      type="text"
+                      value={remarkValue(item)}
+                      placeholder="Person name or note"
+                      autoComplete="off"
+                      onChange={(event) => setRemarkDrafts((current) => ({ ...current, [item.token]: event.target.value }))}
+                      onBlur={() => void saveRemark(item)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          event.currentTarget.blur();
+                        }
+                      }}
+                    />
+                  </label>
+                ) : null}
+                </div>
                 <button
                   className="orbit-reg-delete"
                   type="button"

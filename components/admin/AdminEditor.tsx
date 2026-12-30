@@ -680,7 +680,7 @@ export function AdminEditor({
                     <small>Form-I application ID and public follow URL.</small>
                   ) : null}
                   {kind === "certificate" && label === "Certificate Number" ? (
-                    <small>Printed on Form-I. Nowshera starts with NOW020VF, Mardan with MRD001VF, and Peshawar with PES001VF.</small>
+                    <small>Printed on Form-I. Nowshera starts with NOW020VF, Mardan with MRD001VF, and the other districts with PES001VF.</small>
                   ) : null}
                   {label === "Amount" || label === "Amount In Words" ? (
                     <small>
