@@ -115,17 +115,25 @@ function whenLabel(row: any) {
   return date.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
+function scanUserAgent(row: any) {
+  return String(row?.userAgent || row?.user_agent || "");
+}
+
 function deviceKind(row: any) {
   const raw = String(row?.deviceType || row?.deviceLabel || "").toLowerCase();
-  if (row?.isMobile || /phone|mobile|android|iphone|ipad/.test(raw)) return "phone";
+  const ua = scanUserAgent(row);
+  if (row?.isMobile || /phone|mobile|tablet|android|iphone|ipad/.test(raw)) return "phone";
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return "phone";
   return "desktop";
 }
 
 function deviceLabel(row: any) {
-  const kind = deviceKind(row);
-  const named = String(row?.deviceLabel || row?.deviceType || "").trim();
-  if (named) return named;
-  return kind === "phone" ? "Phone" : "Desktop";
+  const named = String(row?.deviceType || row?.deviceLabel || "").trim();
+  if (named && named !== "Unknown device") return named;
+  const ua = scanUserAgent(row);
+  if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) return "Tablet";
+  if (/Android|iPhone|iPod|Mobile/i.test(ua)) return "Phone";
+  return deviceKind(row) === "phone" ? "Phone" : "Desktop";
 }
 
 function deviceMeta(row: any) {
@@ -678,7 +686,7 @@ export function AdminOverview({
                   <div className="orbit-scan-card-copy">
                     <strong>{row.label || row.trackingId || row.token || "QR scan"}</strong>
                     <span>{[scanKindLabel(row.kind), deviceLabel(row), row.browser].map((part) => String(part || "").trim()).filter(Boolean).join(" · ")}</span>
-                    <small>{[whenLabel(row), href ? coordLabel(row) : "Location not shared"].filter(Boolean).join(" · ")}</small>
+                    <small>{[whenLabel(row), href ? coordLabel(row) : "Location not shared", href ? accuracyLabel(row) : ""].filter(Boolean).join(" · ")}</small>
                   </div>
                   <div className="orbit-feed-actions">
                     {href ? (

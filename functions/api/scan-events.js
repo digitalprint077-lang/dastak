@@ -1,5 +1,5 @@
 import { resolveAdminSyncKey } from "../_lib/env-bindings.js";
-import { addScanEvent, deleteScanEvent, listScanEvents } from "../_lib/scan-events.js";
+import { addScanEvent, deleteScanEvent, listScanEvents, updateScanLocation } from "../_lib/scan-events.js";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -49,6 +49,25 @@ export async function onRequestPost(context) {
   });
   if (!saved) return json({ error: "invalid" }, 400);
   return json({ ok: true, scan: saved }, 201);
+}
+
+export async function onRequestPatch(context) {
+  let body = {};
+  try {
+    body = await context.request.json();
+  } catch {
+    body = {};
+  }
+  const ok = await updateScanLocation(context.env, {
+    id: body?.id,
+    kind: body?.kind,
+    token: body?.token,
+    latitude: body?.latitude,
+    longitude: body?.longitude,
+    accuracy: body?.accuracy,
+  });
+  if (!ok) return json({ error: "invalid" }, 400);
+  return json({ ok: true });
 }
 
 export async function onRequestDelete(context) {

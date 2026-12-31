@@ -18,7 +18,7 @@ function requestScanLocation() {
       settled = true;
       resolve(value);
     };
-    const timer = window.setTimeout(() => finish(null), 2500);
+    const timer = window.setTimeout(() => finish(null), 12000);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         window.clearTimeout(timer);
@@ -38,9 +38,14 @@ function requestScanLocation() {
         window.clearTimeout(timer);
         finish(null);
       },
-      { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   });
+}
+
+function scanIdFromResponse(data) {
+  const id = data?.scan?.id ?? data?.id;
+  return id == null ? "" : String(id);
 }
 
 function shouldSkipScan(kind, token) {
@@ -71,7 +76,6 @@ export async function reportQrScan({ kind, token, label = "", trackingId = "" })
   if (shouldSkipScan(cleanKind, cleanToken)) return false;
 
   const device = readSignInDevice();
-  const location = await requestScanLocation();
   const res = await fetch("/api/scan-events", {
     method: "POST",
     credentials: "same-origin",
@@ -81,14 +85,29 @@ export async function reportQrScan({ kind, token, label = "", trackingId = "" })
       token: cleanToken,
       label,
       trackingId,
-      latitude: location?.latitude,
-      longitude: location?.longitude,
-      accuracy: location?.accuracy,
       ...device,
     }),
   });
   if (!res.ok) return false;
   markScanSent(cleanKind, cleanToken);
+  const saved = await res.json().catch(() => null);
+  const id = scanIdFromResponse(saved);
+  const location = await requestScanLocation();
+  if (id && location) {
+    await fetch("/api/scan-events", {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        kind: cleanKind,
+        token: cleanToken,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        accuracy: location.accuracy,
+      }),
+    }).catch(() => null);
+  }
   return true;
 }
 

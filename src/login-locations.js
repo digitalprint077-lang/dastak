@@ -35,9 +35,10 @@ export function readSignInDevice() {
       [/iPad; CPU OS ([\d_]+)/, (m) => `iPadOS ${m[1].replace(/_/g, ".")}`],
       [/Linux/, "Linux"],
     ]) || "Unknown OS";
+  const touchPoints = Number(navigator.maxTouchPoints || 0);
   const deviceType = /Mobi|Android.*Mobile|iPhone|iPod/i.test(ua)
     ? "Phone"
-    : /iPad|Tablet|Android(?!.*Mobile)/i.test(ua)
+    : /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1)
       ? "Tablet"
       : "Desktop";
   const language = String(navigator.language || "").trim() || "—";

@@ -17,6 +17,7 @@ import {
 import {
   onRequestGet as scanEventsGet,
   onRequestPost as scanEventsPost,
+  onRequestPatch as scanEventsPatch,
   onRequestDelete as scanEventsDelete,
 } from "../functions/api/scan-events.js";
 
@@ -37,6 +38,7 @@ export default {
       const context = { env, request };
       if (request.method === "GET") return scanEventsGet(context);
       if (request.method === "POST") return scanEventsPost(context);
+      if (request.method === "PATCH") return scanEventsPatch(context);
       if (request.method === "DELETE") return scanEventsDelete(context);
       return new Response("Method Not Allowed", { status: 405 });
     }

@@ -133,9 +133,32 @@ const server = http.createServer(async (req, res) => {
   if (path === "/api/scan-events") {
     if (method === "POST") {
       const body = JSON.parse((await readBody(req)) || "{}");
-      const row = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...body };
+      const ua = String(body.userAgent || "");
+      const deviceType =
+        String(body.deviceType || body.deviceLabel || "").trim() ||
+        (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? "Tablet" : /Android|iPhone|iPod|Mobile/i.test(ua) ? "Phone" : "Desktop");
+      const row = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...body, deviceType };
       store.scanEvents.unshift(row);
       json(res, 200, row);
+      return;
+    }
+    if (method === "PATCH") {
+      const body = JSON.parse((await readBody(req)) || "{}");
+      const row = store.scanEvents.find((item) => String(item.id) === String(body.id || ""));
+      const latitude = Number(body.latitude);
+      const longitude = Number(body.longitude);
+      if (!row || String(row.kind) !== String(body.kind || "") || String(row.token) !== String(body.token || "")) {
+        json(res, 400, { error: "invalid" });
+        return;
+      }
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        json(res, 400, { error: "invalid" });
+        return;
+      }
+      row.latitude = latitude;
+      row.longitude = longitude;
+      row.accuracy = Number.isFinite(Number(body.accuracy)) ? Number(body.accuracy) : null;
+      json(res, 200, { ok: true, scan: row });
       return;
     }
     if (!requireAdmin(req, res)) return;

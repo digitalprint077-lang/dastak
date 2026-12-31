@@ -1,15 +1,60 @@
+function matchFirst(ua: string, patterns: Array<[RegExp, string | ((match: RegExpMatchArray) => string)]>) {
+  for (const [re, label] of patterns) {
+    const match = ua.match(re);
+    if (match) return typeof label === "function" ? label(match) : label;
+  }
+  return "";
+}
+
 function readDevice() {
   if (typeof navigator === "undefined") {
-    return { userAgent: "", platform: "", deviceLabel: "Unknown device", isMobile: false };
+    return {
+      userAgent: "",
+      browser: "",
+      os: "",
+      deviceType: "Desktop",
+      deviceLabel: "Desktop",
+      language: "",
+      screen: "",
+      isMobile: false,
+    };
   }
   const ua = navigator.userAgent || "";
-  const platform = navigator.platform || "";
-  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const touchPoints = Number(navigator.maxTouchPoints || 0);
+  const browser =
+    matchFirst(ua, [
+      [/Edg\/([\d.]+)/, (m) => `Edge ${m[1]}`],
+      [/OPR\/([\d.]+)/, (m) => `Opera ${m[1]}`],
+      [/Chrome\/([\d.]+)/, (m) => `Chrome ${m[1]}`],
+      [/Firefox\/([\d.]+)/, (m) => `Firefox ${m[1]}`],
+      [/Version\/([\d.]+).*Safari/, (m) => `Safari ${m[1]}`],
+      [/Safari\/([\d.]+)/, (m) => `Safari ${m[1]}`],
+    ]) || "Unknown browser";
+  const os =
+    matchFirst(ua, [
+      [/Windows NT 10\.0/, "Windows 10/11"],
+      [/Windows NT 6\.3/, "Windows 8.1"],
+      [/Windows NT 6\.1/, "Windows 7"],
+      [/Mac OS X ([\d_]+)/, (m) => `macOS ${m[1].replace(/_/g, ".")}`],
+      [/Android ([\d.]+)/, (m) => `Android ${m[1]}`],
+      [/iPhone OS ([\d_]+)/, (m) => `iOS ${m[1].replace(/_/g, ".")}`],
+      [/iPad; CPU OS ([\d_]+)/, (m) => `iPadOS ${m[1].replace(/_/g, ".")}`],
+      [/Linux/, "Linux"],
+    ]) || "Unknown OS";
+  const tablet = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1);
+  const phone = /Mobi|Android.*Mobile|iPhone|iPod/i.test(ua);
+  const deviceType = phone ? "Phone" : tablet ? "Tablet" : "Desktop";
+  const width = Number(window.screen?.width) || 0;
+  const height = Number(window.screen?.height) || 0;
   return {
-    userAgent: ua,
-    platform,
-    deviceLabel: isMobile ? "Phone" : "Desktop",
-    isMobile,
+    userAgent: ua.slice(0, 240),
+    browser,
+    os: /Macintosh/i.test(ua) && touchPoints > 1 ? "iPadOS" : os,
+    deviceType,
+    deviceLabel: deviceType,
+    language: String(navigator.language || "").trim(),
+    screen: width && height ? `${width}×${height}` : "",
+    isMobile: deviceType !== "Desktop",
   };
 }
 
@@ -22,7 +67,7 @@ function requestScanLocation(): Promise<{ latitude: number; longitude: number; a
       settled = true;
       resolve(value);
     };
-    const timer = window.setTimeout(() => finish(null), 2500);
+    const timer = window.setTimeout(() => finish(null), 12000);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         window.clearTimeout(timer);
@@ -42,9 +87,14 @@ function requestScanLocation(): Promise<{ latitude: number; longitude: number; a
         window.clearTimeout(timer);
         finish(null);
       },
-      { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   });
+}
+
+function scanIdFromResponse(data: any) {
+  const id = data?.scan?.id ?? data?.id;
+  return id == null ? "" : String(id);
 }
 
 function shouldSkipScan(kind: string, token: string) {
@@ -85,7 +135,6 @@ export async function reportQrScan({
   if (shouldSkipScan(cleanKind, cleanToken)) return false;
 
   const device = readDevice();
-  const location = await requestScanLocation();
   const res = await fetch("/api/scan-events", {
     method: "POST",
     credentials: "same-origin",
@@ -95,14 +144,29 @@ export async function reportQrScan({
       token: cleanToken,
       label,
       trackingId,
-      latitude: location?.latitude,
-      longitude: location?.longitude,
-      accuracy: location?.accuracy,
       ...device,
     }),
   });
   if (!res.ok) return false;
   markScanSent(cleanKind, cleanToken);
+  const saved = await res.json().catch(() => null);
+  const id = scanIdFromResponse(saved);
+  const location = await requestScanLocation();
+  if (id && location) {
+    await fetch("/api/scan-events", {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        kind: cleanKind,
+        token: cleanToken,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        accuracy: location.accuracy,
+      }),
+    }).catch(() => null);
+  }
   return true;
 }
 

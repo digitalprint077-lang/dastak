@@ -38,11 +38,14 @@ function cleanText(value, max = 160) {
   return text.slice(0, max);
 }
 
-function cleanScan(input) {
-  const kind = cleanText(input?.kind, 40);
-  const token = cleanText(input?.token, 120);
-  if (!kind || !KINDS.has(kind) || !token) return null;
+function deviceFromUserAgent(userAgent) {
+  const ua = String(userAgent || "");
+  if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) return "Tablet";
+  if (/Android|iPhone|iPod|Mobile/i.test(ua)) return "Phone";
+  return ua ? "Desktop" : null;
+}
 
+function readLocation(input) {
   const latitude = Number(input?.latitude);
   const longitude = Number(input?.longitude);
   const hasLocation =
@@ -53,22 +56,39 @@ function cleanScan(input) {
     longitude >= -180 &&
     longitude <= 180;
   const accuracy = Number(input?.accuracy);
+  return {
+    latitude: hasLocation ? latitude : null,
+    longitude: hasLocation ? longitude : null,
+    accuracy: hasLocation && Number.isFinite(accuracy) ? accuracy : null,
+    hasLocation,
+  };
+}
+
+function cleanScan(input) {
+  const kind = cleanText(input?.kind, 40);
+  const token = cleanText(input?.token, 120);
+  if (!kind || !KINDS.has(kind) || !token) return null;
+
+  const location = readLocation(input);
+  const userAgent = cleanText(input?.userAgent ?? input?.user_agent, 240);
+  const deviceType =
+    cleanText(input?.deviceType ?? input?.device_type ?? input?.deviceLabel, 40) || deviceFromUserAgent(userAgent);
 
   return {
     kind,
     token,
     label: cleanText(input?.label, 160),
     trackingId: cleanText(input?.trackingId ?? input?.tracking_id, 120),
-    latitude: hasLocation ? latitude : null,
-    longitude: hasLocation ? longitude : null,
-    accuracy: hasLocation && Number.isFinite(accuracy) ? accuracy : null,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    accuracy: location.accuracy,
     capturedAt: String(input?.capturedAt || new Date().toISOString()),
     browser: cleanText(input?.browser, 80),
     os: cleanText(input?.os, 80),
-    deviceType: cleanText(input?.deviceType ?? input?.device_type, 40),
+    deviceType,
     language: cleanText(input?.language, 40),
     screen: cleanText(input?.screen, 40),
-    userAgent: cleanText(input?.userAgent ?? input?.user_agent, 240),
+    userAgent,
   };
 }
 
@@ -86,7 +106,7 @@ function normalizeRow(row) {
     capturedAt: row.capturedAt ?? row.captured_at,
     browser: row.browser ?? null,
     os: row.os ?? null,
-    deviceType: row.deviceType ?? row.device_type ?? null,
+    deviceType: row.deviceType ?? row.device_type ?? deviceFromUserAgent(row.userAgent ?? row.user_agent) ?? null,
     language: row.language ?? null,
     screen: row.screen ?? null,
     userAgent: row.userAgent ?? row.user_agent ?? null,
@@ -98,7 +118,7 @@ export async function addScanEvent(env, input) {
   const db = getD1(env);
   if (!scan || !db) return null;
   await ensureScanEventsTable(db);
-  await db
+  const result = await db
     .prepare(
       `INSERT INTO scan_events (
         kind, token, label, tracking_id,
@@ -123,7 +143,32 @@ export async function addScanEvent(env, input) {
       scan.userAgent
     )
     .run();
-  return scan;
+  return { ...scan, id: result?.meta?.last_row_id ?? null };
+}
+
+export async function updateScanLocation(env, input) {
+  const rowId = Number(input?.id);
+  const kind = cleanText(input?.kind, 40);
+  const token = cleanText(input?.token, 120);
+  const location = readLocation(input);
+  const db = getD1(env);
+  if (!db || !Number.isFinite(rowId) || rowId <= 0 || !kind || !KINDS.has(kind) || !token || !location.hasLocation) {
+    return false;
+  }
+  try {
+    await ensureScanEventsTable(db);
+    const result = await db
+      .prepare(
+        `UPDATE scan_events
+         SET latitude = ?, longitude = ?, accuracy = ?
+         WHERE id = ? AND kind = ? AND token = ?`
+      )
+      .bind(location.latitude, location.longitude, location.accuracy, rowId, kind, token)
+      .run();
+    return Number(result?.meta?.changes ?? 0) > 0;
+  } catch {
+    return false;
+  }
 }
 
 export async function deleteScanEvent(env, id) {
