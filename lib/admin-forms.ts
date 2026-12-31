@@ -242,7 +242,18 @@ export function normalizeRegistryItem(row: any, kind: string) {
   const values = row?.values || {};
   const token = row.token || row.id || "";
   if (kind === "certificate") {
-    const dated = applyValidityToValues("certificate", values);
+    const source = {
+      ...values,
+      District: values.District || row.district || "",
+      "Certificate Number": values["Certificate Number"] || row.certificateNumber || "",
+      "Registration Number": values["Registration Number"] || row.registration || row.registrationNumber || "",
+      "Applicant Name": values["Applicant Name"] || row.applicant || "",
+      "Tracking ID": values["Tracking ID"] || row.trackingId || "",
+      "Issue Date": values["Issue Date"] || row.issueDate || "",
+      "Expiry Date": values["Expiry Date"] || row.expiryDate || "",
+      Remarks: values.Remarks || row.remarks || "",
+    };
+    const dated = applyValidityToValues("certificate", source);
     dated["Certificate Number"] = certificateNumberForDistrict(dated["Certificate Number"] || "", dated.District || "");
     return {
       token,

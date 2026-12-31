@@ -113,7 +113,7 @@ export function CertA4Print({
 
       <div className="print-stage">
         <div className="print-page-frame">
-          <article className="a4-cert">
+          <article className="a4-cert" data-print-token={token} data-print-reg={d.vehicleNo}>
             <img className="a4-cert-bg" src={A4_CERT_BACKGROUND} alt="" crossOrigin="anonymous" />
             <div className="a4-cert-content">
               <header className="a4-header">

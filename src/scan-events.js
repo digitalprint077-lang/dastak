@@ -12,22 +12,33 @@ function requestScanLocation() {
     return Promise.resolve(null);
   }
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    const timer = window.setTimeout(() => finish(null), 2500);
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        window.clearTimeout(timer);
         const latitude = Number(position?.coords?.latitude);
         const longitude = Number(position?.coords?.longitude);
         if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-          resolve(null);
+          finish(null);
           return;
         }
-        resolve({
+        finish({
           latitude,
           longitude,
           accuracy: Number(position.coords.accuracy),
         });
       },
-      () => resolve(null),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+      () => {
+        window.clearTimeout(timer);
+        finish(null);
+      },
+      { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
     );
   });
 }

@@ -130,7 +130,7 @@ export function PermitA4Print({
 
       <div className="print-stage">
         <div className="print-page-frame">
-          <article className="pta-sheet">
+          <article className="pta-sheet" data-print-token={token}>
             <div className="pta-sheet-inner">
               <header className="pta-title">
                 <h1>SUMMARY TO BE CARRIED ON THE VEHICLE</h1>

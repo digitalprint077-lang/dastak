@@ -97,19 +97,23 @@ async function loadRegistryRecord(kind: string, token: string) {
   return fetchArmsLicense(token);
 }
 
-function waitForPrintSheet() {
+function waitForPrintSheet(expectedToken: string, expectedReg = "") {
   return new Promise<HTMLElement | null>((resolve) => {
     const started = Date.now();
     const tick = () => {
       const host = document.querySelector(".orbit-reg-print-host");
       const sheet = host?.querySelector<HTMLElement>(".a4-cert, .pta-sheet") || null;
+      const token = sheet?.getAttribute("data-print-token") || "";
+      const reg = sheet?.getAttribute("data-print-reg") || "";
       const qr = sheet?.querySelector("img[src^='data:']");
-      if (sheet && qr) {
+      const tokenOk = Boolean(expectedToken) && token === expectedToken;
+      const regOk = !expectedReg || !reg || reg === expectedReg || reg === "—";
+      if (sheet && qr && tokenOk && regOk) {
         resolve(sheet);
         return;
       }
       if (Date.now() - started > 8000) {
-        resolve(sheet);
+        resolve(tokenOk && regOk ? sheet : null);
         return;
       }
       window.requestAnimationFrame(tick);
@@ -249,12 +253,15 @@ export function AdminRegistry({
         if (!record) continue;
         const values = kind === "certificate" ? applyValidityToValues("certificate", pickValues(record)) : pickValues(record);
         const slug = printSlug(kind, { token: item.token, trackingId: values["Tracking ID"] || item.trackingId });
+        const registration = String(values["Registration Number"] || values["Vehicle Registration No"] || item.primary || "")
+          .trim()
+          .toUpperCase();
         setPrintJob({ slug, values });
-        const sheet = await waitForPrintSheet();
+        const sheet = await waitForPrintSheet(slug, kind === "certificate" ? registration : "");
         if (!sheet) continue;
         const filename =
           kind === "certificate"
-            ? certificatePdfFilename(values["Registration Number"] || item.primary, item.chip || slug)
+            ? certificatePdfFilename(registration || item.primary, item.chip || slug)
             : `permit-${String(item.chip || item.primary || slug).replace(/[^\w-]+/g, "_")}.pdf`;
         await downloadNodePdf(sheet, filename);
         saved += 1;

@@ -261,15 +261,20 @@ export function AdminOverview({
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    const load = async () => {
       const [locs, scanRows] = await Promise.all([fetchLoginLocations(syncKey), fetchScanEvents(syncKey)]);
       if (!cancelled) {
         setLocations(locs);
         setScans(scanRows);
       }
-    })();
+    };
+    void load();
+    const timer = window.setInterval(() => {
+      void load();
+    }, 8000);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, [syncKey]);
 
